@@ -236,16 +236,16 @@ false`. `tree-rules.json` và `property-panel.ts` mang thêm `allowFilters`. Fil
 `sources: ['Service']`, `allowFilters: ['serviceId']`, `imagePresets: { Service: ['800x600,cover'] }`,
 variant `ServiceHighlight01` `requiresProps: ['source']`. Manifest `ServiceGrid` giữ nguyên.
 - [x] Test: `generated/*` có `ServiceHighlight`; tập preset của `derivative-presets.json` không đổi
-- [ ] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1 _(đã gen + `registry:lock` 2026-11-26, đang chờ người duyệt)_
+- [ ] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1 _(đã gen + `registry:lock` 2026-11-26; **người TẠM duyệt 2026-11-27** — duyệt chính thức Registry (lock + generated, kể cả 2 câu hỏi: lỗi kép `PROP_INVALID`, lock chưa bảo vệ `allowFilters`) **gộp một lần ở cuối S1**)_
 - [x] Commit `feat(registry): manifest ServiceHighlight (CATALOG-001)`
 
 ## 9. Session S1: Backend
 
 ### T1: Dựng module `Catalog`
-- [ ] `Docs/architecture/dependency-map.json`: `Catalog.dependsOn = ["Shop","Media","Website"]`, sửa `_notes.Catalog` (#120)
-- [ ] `backend/docs/modules/catalog.md` mở bằng bảng Listing / Service / Product (yêu cầu `backend/CLAUDE.md`), ghi #119–#121
-- [ ] `AddOpenApi("catalog")` + `api.MapCatalogEndpoints()` ở `backend/src/Vsite.Api/Program.cs` (cạnh `:45-63` và `:226-231`)
-- [ ] `dotnet test backend/tests/ArchitectureTests` xanh · commit `chore(catalog): dựng module Catalog (#120)`
+- [x] `Docs/architecture/dependency-map.json`: `Catalog.dependsOn = ["Shop","Media","Website"]`, sửa `_notes.Catalog` (#120)
+- [x] `backend/docs/modules/catalog.md` mở bằng bảng Listing / Service / Product (yêu cầu `backend/CLAUDE.md`), ghi #119–#121
+- [x] `AddOpenApi("catalog")` + `api.MapCatalogEndpoints()` ở `backend/src/Vsite.Api/Program.cs` (cạnh `:45-63` và `:226-231`)
+- [x] `dotnet test backend/tests/ArchitectureTests` xanh · commit `chore(catalog): dựng module Catalog (#120)`
 
 ### T2: Entity + EF + migration
 `ShopServiceGroup` (int identity, `UNIQUE (Id, ShopId)`, `UNIQUE (ShopId, Slug)`); `Service` (uuid,
