@@ -68,6 +68,21 @@ describe('Zod ↔ JSON Schema equivalence (#60)', () => {
     assertEquivalent(serviceGridPropsSchema, propsSchemasJson.ServiceGrid, [
       { name: 'valid', value: { showPrice: true, columns: 3 } },
       { name: 'showPrice sai type', value: { showPrice: 'yes' } },
+      // CATALOG-001 R1 — binding phẳng
+      { name: 'binding đủ filter', value: { source: { source: 'Service', groupId: 2, sort: 'PriceAsc', take: 6 } } },
+      { name: 'binding groupId null', value: { source: { source: 'ServiceGroup', groupId: null } } },
+      { name: 'binding thiếu source', value: { source: { take: 6 } } },
+      { name: 'binding source rỗng {}', value: { source: {} } },
+      { name: 'binding source null', value: { source: { source: null } } },
+      { name: 'binding source không khai', value: { source: { source: 'Product' } } },
+      { name: 'binding key lạ', value: { source: { source: 'Service', foo: 1 } } },
+      { name: 'binding dạng cũ filters', value: { source: { source: 'Service', filters: { take: 6 } } } },
+      { name: 'binding take 13', value: { source: { source: 'Service', take: 13 } } },
+      { name: 'binding take 0', value: { source: { source: 'Service', take: 0 } } },
+      { name: 'binding take thập phân', value: { source: { source: 'Service', take: 2.5 } } },
+      { name: 'binding sort lạ', value: { source: { source: 'Service', sort: 'x' } } },
+      { name: 'binding groupId chuỗi', value: { source: { source: 'Service', groupId: '2' } } },
+      { name: 'binding serviceId ngoài allowFilters', value: { source: { source: 'Service', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b' } } },
     ]);
   });
 });

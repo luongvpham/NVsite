@@ -48,7 +48,7 @@
       "id": "c_servicegrid",
       "props": {
         "heading": "Dịch vụ nổi bật",
-        "source": { "filters": { "take": 3 } },
+        "source": { "source": "Service", "take": 3 },
         "showPrice": true,
         "columns": 3
       }

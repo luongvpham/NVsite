@@ -2,9 +2,7 @@
   "description": "Source \"Product\" có trong whitelist toàn cục nhưng ServiceGrid.source chỉ khai Service|ServiceGroup => từ chối (source phải ∈ sources khai ở prop).",
   "pageKind": "Composable",
   "expect": "invalid",
-  "errorCodes": [
-    "BINDING_SOURCE_NOT_ALLOWED"
-  ],
+  "errorCodes": ["BINDING_SOURCE_NOT_ALLOWED", "PROP_INVALID"],
   "tree": {
     "schemaVersion": 1,
     "id": "root",

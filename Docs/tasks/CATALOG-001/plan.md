@@ -227,10 +227,10 @@ Prop `binding` sinh ra kiểu `{ source: <union từ sources>; …filter từ al
 một bảng cố định trong codegen: `groupId` int|null · `serviceId` uuid string · `sort`
 `'SortOrder'|'PriceAsc'|'Newest'` · `take` int 1–12. Zod/JSON Schema tương ứng, `additionalProperties:
 false`. `tree-rules.json` và `property-panel.ts` mang thêm `allowFilters`. Filter ngoài bảng ⇒ codegen FAIL.
-- [ ] Test trước: `packages/builder-components/scripts/gen-registry.test.ts` — `source` bắt buộc; key ngoài `allowFilters` bị Zod từ chối; filter lạ ⇒ FAIL; `tree-rules` có `allowFilters`
-- [ ] FAIL → sửa `gen-registry.ts` → PASS (`pnpm --filter @vsite/builder-components test`)
-- [ ] `pnpm gen:registry` (kèm `check-additive`) xanh; BE còn đọc được artifact mới (`dotnet test backend/tests/ComponentSchemaTests`)
-- [ ] Commit `feat(registry): binding phẳng có source + allowFilters (CATALOG-001)`
+- [x] Test trước: `packages/builder-components/scripts/gen-registry.test.ts` — `source` bắt buộc; key ngoài `allowFilters` bị Zod từ chối; filter lạ ⇒ FAIL; `tree-rules` có `allowFilters`
+- [x] FAIL → sửa `gen-registry.ts` → PASS (`pnpm --filter @vsite/builder-components test`)
+- [x] `pnpm gen:registry` (kèm `check-additive`) xanh; BE còn đọc được artifact mới (`dotnet test backend/tests/ComponentSchemaTests`)
+- [x] Commit `feat(registry): binding phẳng có source + allowFilters (CATALOG-001)`
 
 ### R2: Manifest `ServiceHighlight`
 `sources: ['Service']`, `allowFilters: ['serviceId']`, `imagePresets: { Service: ['800x600,cover'] }`,

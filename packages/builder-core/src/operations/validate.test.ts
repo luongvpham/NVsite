@@ -211,7 +211,12 @@ describe('update', () => {
     expect(upd({ filters: {} })).toBe('BINDING_SOURCE_NOT_ALLOWED');
     expect(upd({ source: null })).toBe('BINDING_SOURCE_NOT_ALLOWED');
     expect(upd({ source: 'Service' })).toBe('OK');
-    expect(upd({ source: 'ServiceGroup', filters: { a: 1 } })).toBe('OK');
+    // CATALOG-001 R1 — binding phẳng { source, ...allowFilters }: dạng cũ `filters` và key lạ bị Zod (.strict()) từ chối
+    expect(upd({ source: 'ServiceGroup', take: 6 })).toBe('OK');
+    expect(upd({ source: 'Service', groupId: null, sort: 'PriceAsc', take: 12 })).toBe('OK');
+    expect(upd({ source: 'ServiceGroup', filters: { a: 1 } })).toBe('PROP_INVALID');
+    expect(upd({ source: 'Service', foo: 1 })).toBe('PROP_INVALID');
+    expect(upd({ source: 'Service', take: 99 })).toBe('PROP_INVALID');
   });
 
   it('prop đã sai sẵn không chặn việc sửa prop KHÁC (chỉ kiểm phần đang sửa)', () => {

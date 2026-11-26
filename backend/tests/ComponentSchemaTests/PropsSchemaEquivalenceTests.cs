@@ -60,6 +60,37 @@ public sealed class PropsSchemaEquivalenceTests
         yield return new object[] { "columns ngoài min/max", """{"columns":10}""", false };
     }
 
+    [Theory]
+    [MemberData(nameof(ServiceGridBindingCases))]
+    public void ServiceGrid_binding_ValidatesLikeZod(string caseName, string json, bool expectedValid)
+    {
+        var schema = GetSchema("ServiceGrid");
+        var element = JsonDocument.Parse(json).RootElement;
+
+        var result = schema.Evaluate(element);
+
+        Assert.True(result.IsValid == expectedValid, $"case '{caseName}': mong đợi {expectedValid}, JsonSchema.Net trả {result.IsValid}");
+    }
+
+    /// <summary>CATALOG-001 R1 — binding phẳng; cùng bộ case với schema-equivalence.test.ts.</summary>
+    public static IEnumerable<object[]> ServiceGridBindingCases()
+    {
+        yield return new object[] { "binding đủ filter", """{"source":{"source":"Service","groupId":2,"sort":"PriceAsc","take":6}}""", true };
+        yield return new object[] { "binding groupId null", """{"source":{"source":"ServiceGroup","groupId":null}}""", true };
+        yield return new object[] { "binding thiếu source", """{"source":{"take":6}}""", false };
+        yield return new object[] { "binding source rỗng {}", """{"source":{}}""", false };
+        yield return new object[] { "binding source null", """{"source":{"source":null}}""", false };
+        yield return new object[] { "binding source không khai", """{"source":{"source":"Product"}}""", false };
+        yield return new object[] { "binding key lạ", """{"source":{"source":"Service","foo":1}}""", false };
+        yield return new object[] { "binding dạng cũ filters", """{"source":{"source":"Service","filters":{"take":6}}}""", false };
+        yield return new object[] { "binding take 13", """{"source":{"source":"Service","take":13}}""", false };
+        yield return new object[] { "binding take 0", """{"source":{"source":"Service","take":0}}""", false };
+        yield return new object[] { "binding take thập phân", """{"source":{"source":"Service","take":2.5}}""", false };
+        yield return new object[] { "binding sort lạ", """{"source":{"source":"Service","sort":"x"}}""", false };
+        yield return new object[] { "binding groupId chuỗi", """{"source":{"source":"Service","groupId":"2"}}""", false };
+        yield return new object[] { "binding serviceId ngoài allowFilters", """{"source":{"source":"Service","serviceId":"3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b"}}""", false };
+    }
+
     private static JsonSchema GetSchema(string componentType)
     {
         var schemaNode = PropsSchemas.Value[componentType]

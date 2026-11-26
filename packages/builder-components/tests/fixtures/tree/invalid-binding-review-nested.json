@@ -2,9 +2,7 @@
   "description": "R3: Review nằm sâu (Section > Section > ServiceGrid) — walker phải đi mọi độ sâu.",
   "pageKind": "Composable",
   "expect": "invalid",
-  "errorCodes": [
-    "BINDING_SOURCE_NOT_ALLOWED"
-  ],
+  "errorCodes": ["BINDING_SOURCE_NOT_ALLOWED", "PROP_INVALID"],
   "tree": {
     "schemaVersion": 1,
     "id": "root",

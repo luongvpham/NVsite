@@ -130,7 +130,8 @@ Khoá `dangerous` **không phải profile** (đừng liệt kê nó như profile
 | `valid-richtext-reformatted` | valid + `expectedTree` + `expectSanitized` | — (R5) |
 | `valid-system-edit-content` (stored/incoming) | valid | — |
 | `invalid-library-image-id`, `invalid-other-shop-image-id`, `invalid-deleted-image-id` | invalid | `MEDIA_INVALID_IMAGE_REFERENCE` |
-| `invalid-binding-review`, `-nested`, `-in-list`, `invalid-binding-source-not-declared`, `-missing`, `-null` | invalid | `BINDING_SOURCE_NOT_ALLOWED` |
+| `invalid-binding-review-in-list` | invalid | `BINDING_SOURCE_NOT_ALLOWED` (type override — không qua props-schemas) |
+| `invalid-binding-review`, `-nested`, `invalid-binding-source-not-declared`, `-missing`, `-null` | invalid | `BINDING_SOURCE_NOT_ALLOWED` + `PROP_INVALID` (CATALOG-001 R1: JSON Schema của binding phẳng có `source` required + enum theo `sources` của prop, nên lớp shape cũng bắt) |
 | `invalid-link-url-*` (javascript, obfuscated, entity, data, vbscript, protocol-relative, bare-host, nonexternal-kind) | invalid | `LINK_URL_UNSAFE` |
 | `valid-link-urls` | valid | — |
 | `valid-link-urls` | valid | — |
