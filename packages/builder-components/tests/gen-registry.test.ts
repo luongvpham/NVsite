@@ -475,6 +475,58 @@ describe('binding phẳng (CATALOG-001 R1) — { source, ...filter theo allowFil
   );
 });
 
+describe('ServiceHighlight (CATALOG-001 R2) — manifest mới, bind một dịch vụ qua serviceId', () => {
+  const SERVICE_ID = '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b';
+
+  it('generated/* có ServiceHighlight: tree-rules, op-rules, registry-map, props-schemas.json', () => {
+    runGenRegistry();
+    const g = readGenerated();
+    const rules = JSON.parse(g['tree-rules.json'] ?? '{}') as {
+      types: Record<string, { variants: string[]; requiresProps: Record<string, string[]>; props: Record<string, unknown>; allowedInPageKinds: string[] }>;
+    };
+    const type = rules.types.ServiceHighlight;
+    expect(type?.variants).toEqual(['ServiceHighlight01']);
+    expect(type?.requiresProps).toEqual({ ServiceHighlight01: ['source'] });
+    expect(type?.allowedInPageKinds).toEqual(['Composable']);
+    expect(type?.props.source).toEqual({ kind: 'binding', sources: ['Service'], allowFilters: ['serviceId'] });
+    expect(g['op-rules.ts']).toContain('"ServiceHighlight": {');
+    expect(g['registry-map.ts']).toContain("import ServiceHighlight_ServiceHighlight01 from '../src/service-highlight/ServiceHighlight01';");
+    const schemas = JSON.parse(g['props-schemas.json'] ?? '{}') as Record<string, { properties: Record<string, unknown> }>;
+    expect(schemas.ServiceHighlight?.properties.source).toEqual({
+      type: 'object',
+      properties: {
+        source: { type: 'string', enum: ['Service'] },
+        serviceId: { type: 'string', pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' },
+      },
+      required: ['source'],
+      additionalProperties: false,
+    });
+  }, 60_000);
+
+  it('tập preset của derivative-presets.json KHÔNG đổi (Highlight dùng lại 800x600,cover của Service)', () => {
+    runGenRegistry();
+    const content = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'derivative-presets.json'), 'utf8')) as Record<string, string[]>;
+    expect(content).toEqual({
+      Service: ['800x600,cover'],
+      ServiceGroup: ['800x600,cover'],
+      Shop: ['320x96,inside', '96x96,cover'],
+    });
+  }, 60_000);
+
+  it('Zod: serviceId là uuid, chỉ nguồn Service, không nhận filter của lưới', async () => {
+    const { serviceHighlightPropsSchema } = await import('../generated/props-schemas');
+    const ok = (source: unknown) => serviceHighlightPropsSchema.safeParse({ source }).success;
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID })).toBe(true);
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID.toUpperCase() })).toBe(true);
+    expect(ok({ source: 'Service' })).toBe(true); // thiếu serviceId ⇒ khối rỗng (#121), không phải lỗi shape
+    expect(ok({ source: 'Service', serviceId: 'abc' })).toBe(false);
+    expect(ok({ source: 'Service', serviceId: 42 })).toBe(false);
+    expect(ok({ source: 'ServiceGroup', serviceId: SERVICE_ID })).toBe(false);
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID, take: 6 })).toBe(false);
+    expect(ok({ source: 'Service', groupId: 1 })).toBe(false);
+  });
+});
+
 describe('heroPropsSchema (generated) — validate SHAPE của prop', () => {
   it('rejects a value with the wrong type (overlayOpacity as string)', async () => {
     const { heroPropsSchema } = await import('../generated/props-schemas');

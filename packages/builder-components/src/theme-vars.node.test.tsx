@@ -15,6 +15,7 @@ const CASES: Record<string, Record<string, unknown>> = {
   'Gallery/Gallery01': { heading: 'Ảnh', items: [{ caption: 'Một' }, { caption: 'Hai' }] },
   'Gallery/Gallery02': { heading: 'Ảnh', items: [{ caption: 'Một' }] },
   'ServiceGrid/ServiceGrid01': { heading: 'Dịch vụ', showPrice: true },
+  'ServiceHighlight/ServiceHighlight01': { source: { source: 'Service', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b' } },
   'Section/Section01': { background: 'primary' },
   'Section/Section02': { background: 'primary' },
   'RichText/RichText01': { content: '<p>Xin chào</p>' },
@@ -30,7 +31,7 @@ const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}):
 const STATIC_CHROME_CLASSES = /\b(bg-primary|text-primary-foreground|text-muted-foreground|bg-muted|border-border|bg-white|text-black|bg-background|text-foreground)\b/;
 
 describe('mọi variant: không còn màu của chrome tĩnh', () => {
-  it('đủ 8 variant được phủ (thêm variant mới → phải thêm ca ở đây)', () => {
+  it('đủ 9 variant được phủ (thêm variant mới → phải thêm ca ở đây)', () => {
     expect(Object.keys(registryMap).sort()).toEqual(Object.keys(CASES).sort());
   });
 

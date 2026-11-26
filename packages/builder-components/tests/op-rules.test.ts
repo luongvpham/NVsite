@@ -19,9 +19,9 @@ describe('op-rules.ts (§1, §14 2.10) — data cho Operations Engine (Bước 5
 });
 
 describe('ai-tool-schema.json (§12) — enum không thể bịa (#17)', () => {
-  it('componentType enum khớp đúng 5 type đã đăng ký', () => {
+  it('componentType enum khớp đúng 6 type đã đăng ký', () => {
     expect(aiToolSchema.add_component.componentType.enum.sort()).toEqual(
-      ['Gallery', 'Hero', 'RichText', 'Section', 'ServiceGrid'].sort(),
+      ['Gallery', 'Hero', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight'].sort(),
     );
   });
 
@@ -32,7 +32,7 @@ describe('ai-tool-schema.json (§12) — enum không thể bịa (#17)', () => {
 
   it('aiSummaryTemplates có template cho mọi type', () => {
     expect(Object.keys(aiToolSchema.aiSummaryTemplates).sort()).toEqual(
-      ['Gallery', 'Hero', 'RichText', 'Section', 'ServiceGrid'].sort(),
+      ['Gallery', 'Hero', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight'].sort(),
     );
   });
 });

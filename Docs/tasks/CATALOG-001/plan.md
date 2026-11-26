@@ -235,9 +235,9 @@ false`. `tree-rules.json` và `property-panel.ts` mang thêm `allowFilters`. Fil
 ### R2: Manifest `ServiceHighlight`
 `sources: ['Service']`, `allowFilters: ['serviceId']`, `imagePresets: { Service: ['800x600,cover'] }`,
 variant `ServiceHighlight01` `requiresProps: ['source']`. Manifest `ServiceGrid` giữ nguyên.
-- [ ] Test: `generated/*` có `ServiceHighlight`; tập preset của `derivative-presets.json` không đổi
-- [ ] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1
-- [ ] Commit `feat(registry): manifest ServiceHighlight (CATALOG-001)`
+- [x] Test: `generated/*` có `ServiceHighlight`; tập preset của `derivative-presets.json` không đổi
+- [ ] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1 _(đã gen + `registry:lock` 2026-11-26, đang chờ người duyệt)_
+- [x] Commit `feat(registry): manifest ServiceHighlight (CATALOG-001)`
 
 ## 9. Session S1: Backend
 
