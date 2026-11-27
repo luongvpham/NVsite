@@ -306,6 +306,8 @@ public sealed class UploadHandlerTests : IDisposable
         public DbSet<Vsite.Domain.Website.Entities.PageDraft> PageDrafts => inner.PageDrafts;
         public DbSet<Vsite.Domain.Website.Entities.NavigationConfig> NavigationConfigs => inner.NavigationConfigs;
         public DbSet<Vsite.Domain.Website.Entities.SitePublication> SitePublications => inner.SitePublications;
+        public DbSet<Vsite.Domain.Catalog.Entities.ShopServiceGroup> ShopServiceGroups => inner.ShopServiceGroups;
+        public DbSet<Vsite.Domain.Catalog.Entities.Service> Services => inner.Services;
         public Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken) =>
             inner.BeginTransactionAsync(cancellationToken);
 
@@ -335,6 +337,8 @@ public sealed class UploadHandlerTests : IDisposable
         public DbSet<Vsite.Domain.Website.Entities.PageDraft> PageDrafts => inner.PageDrafts;
         public DbSet<Vsite.Domain.Website.Entities.NavigationConfig> NavigationConfigs => inner.NavigationConfigs;
         public DbSet<Vsite.Domain.Website.Entities.SitePublication> SitePublications => inner.SitePublications;
+        public DbSet<Vsite.Domain.Catalog.Entities.ShopServiceGroup> ShopServiceGroups => inner.ShopServiceGroups;
+        public DbSet<Vsite.Domain.Catalog.Entities.Service> Services => inner.Services;
         public Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken) =>
             inner.BeginTransactionAsync(cancellationToken);
 

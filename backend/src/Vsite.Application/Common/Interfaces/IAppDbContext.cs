@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Vsite.Domain.Catalog.Entities;
 using Vsite.Domain.Identity.Entities;
 using Vsite.Domain.Media.Entities;
 using Vsite.Domain.Website.Entities;
@@ -41,6 +42,10 @@ public interface IAppDbContext
     DbSet<PageDraft> PageDrafts { get; }
     DbSet<NavigationConfig> NavigationConfigs { get; }
     DbSet<SitePublication> SitePublications { get; }
+
+    // ---- Catalog ----
+    DbSet<ShopServiceGroup> ShopServiceGroups { get; }
+    DbSet<Service> Services { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 

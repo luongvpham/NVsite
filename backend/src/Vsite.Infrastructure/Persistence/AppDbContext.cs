@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Vsite.Application.Common.Interfaces;
 using Vsite.Domain.Abstractions;
+using Vsite.Domain.Catalog.Entities;
 using Vsite.Domain.Common;
 using Vsite.Domain.Identity.Entities;
 using Vsite.Domain.Media.Entities;
@@ -57,6 +58,10 @@ public sealed class AppDbContext(
     public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
     public DbSet<NavigationConfig> NavigationConfigs => Set<NavigationConfig>();
     public DbSet<SitePublication> SitePublications => Set<SitePublication>();
+
+    // ---- Catalog ----
+    public DbSet<ShopServiceGroup> ShopServiceGroups => Set<ShopServiceGroup>();
+    public DbSet<Service> Services => Set<Service>();
 
     /// <summary>
     /// snake_case cho MỌI tên bảng/cột/khoá/index (REFACTOR-DB-001) — bật Ở ĐÂY chứ không ở

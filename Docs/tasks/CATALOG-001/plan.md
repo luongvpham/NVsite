@@ -139,6 +139,12 @@ người rà lại ở Gate 2:
 | — | Endpoint công khai có **ETag/304**; `apps/web` giữ LRU theo host như `GET /api/site` | agent-uỷ-quyền |
 | — | FK `image_id` (nhóm + dịch vụ), `group_id`, `detail_page_id` là `ON DELETE SET NULL (cột)` bằng **SQL sửa tay** trong migration (EF khai `Restrict` cùng tên FK — mẫu `AddWebsiteModule.cs:141-159`) | agent-uỷ-quyền |
 
+**Chốt trong S1 (người, 2026-11-27):**
+
+| # | Chốt | Ai chốt |
+|---|---|---|
+| — | `ShopServiceGroup` **không kế thừa base entity** (mọi base có `Guid Id`): tự có `int Id` identity + `ShopId`, cài `IShopScoped` trực tiếp (Global Query Filter tenant vẫn tự áp), `CreatedAt`/`UpdatedAt` tự gán trong entity, không audit-by-user, **xoá cứng** (FK `SET NULL (group_id)` gỡ dịch vụ khỏi nhóm). Lệch `backend/CLAUDE.md` §"Entity nào kế thừa base class nào" — ghi changelog | người |
+
 **Bảng nguồn × filter** (resolver + Inspector đọc chung một hằng ở `packages/builder-components/src/binding/`):
 
 | Nguồn | `groupId` | `sort` | `take` | `serviceId` |
@@ -259,9 +265,9 @@ FK, để migration sau không thấy drift) rồi **sửa tay migration bằng 
 `og_image_id` ở `backend/src/Vsite.Infrastructure/Persistence/Migrations/20261015151020_AddWebsiteModule.cs:141-159`
 (kèm comment "ĐỪNG sinh lại"). Chép mẫu EF của `PageConfiguration.cs:60-66` mà quên SQL ⇒ ra `Restrict` ⇒
 job #117 lỗi FK mỗi đêm (R10). Global Query Filter tenant + xoá mềm.
-- [ ] Test trước: `backend/tests/IntegrationTests/Catalog/CatalogDbConstraintTests.cs` — FK ghép chặn chéo shop; xoá cứng page ⇒ `detail_page_id` NULL, `shop_id` còn; **xoá cứng `media_asset` ⇒ `image_id` của dịch vụ và của nhóm về NULL, `shop_id` còn** (R10); xoá cứng nhóm ⇒ `group_id` NULL; slug trùng 23505 · `CatalogTenantIsolationTests.cs` — shop A không thấy dữ liệu shop B
-- [ ] `dotnet ef migrations add AddCatalogServices …`; không còn pending model changes
-- [ ] Commit `feat(catalog): entity ShopServiceGroup + Service (#92, #121)`
+- [x] Test trước: `backend/tests/IntegrationTests/Catalog/CatalogDbConstraintTests.cs` — FK ghép chặn chéo shop; xoá cứng page ⇒ `detail_page_id` NULL, `shop_id` còn; **xoá cứng `media_asset` ⇒ `image_id` của dịch vụ và của nhóm về NULL, `shop_id` còn** (R10); xoá cứng nhóm ⇒ `group_id` NULL; slug trùng 23505 · `CatalogTenantIsolationTests.cs` — shop A không thấy dữ liệu shop B
+- [x] `dotnet ef migrations add AddCatalogServices …`; không còn pending model changes
+- [x] Commit `feat(catalog): entity ShopServiceGroup + Service (#92, #121)`
 
 ### T3: CRUD nhóm — `/api/shops/{shopId}/service-groups` (Owner)
 List / create / update / delete / reorder. Xoá nhóm ⇒ dịch vụ về `GroupId` NULL. Trả `serviceCount`.
