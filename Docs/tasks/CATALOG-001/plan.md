@@ -274,8 +274,8 @@ List / create / update / delete / reorder. Xoá nhóm ⇒ dịch vụ về `Grou
 Trần 20. Ảnh: `imageAssetId` phải là bản `Library` của shop; đảm bảo phái sinh `For("ServiceGroup")`
 (mẫu `UploadShopLogoHandler.cs:24-79`). Mọi ghi ⇒ xoá key bind cache **sau khi `SaveChangesAsync` thành
 công** (R13; interface đặt ở T3, cài ở T6). Xoá nhóm có cảnh báo — `GET …/service-groups/{id}/usages` (T8, R12).
-- [ ] Test trước: `ServiceGroupHandlerTests.cs`, `ServiceGroupEndpointTests.cs` — 401/403 không phải Owner; 422 slug trùng / vượt 20 / ảnh shop khác (R2); xoá nhóm giữ dịch vụ; ghi lỗi (rollback) ⇒ key **không** bị xoá, ghi thành công ⇒ key bị xoá sau commit
-- [ ] Commit `feat(catalog): CRUD nhóm dịch vụ`
+- [x] Test trước: `ServiceGroupHandlerTests.cs`, `ServiceGroupEndpointTests.cs` — 401/403 không phải Owner; 422 slug trùng / vượt 20 / ảnh shop khác (R2); xoá nhóm giữ dịch vụ; ghi lỗi (rollback) ⇒ key **không** bị xoá, ghi thành công ⇒ key bị xoá sau commit
+- [x] Commit `feat(catalog): CRUD nhóm dịch vụ`
 
 ### T4: CRUD dịch vụ — `/api/shops/{shopId}/services` (Owner)
 Như T3, thêm: `Description` qua `IRichTextSanitizer` profile `basic`, ≤ 5 000 ký tự **sau** sanitize

@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddImagingModule(configuration);
         services.AddMediaModule();
         services.AddWebsiteModule();
+        services.AddCatalogModule();
         services.AddJobOptions(configuration);
 
         return services;
@@ -137,6 +138,15 @@ public static class DependencyInjection
         return services;
     }
 
+    // ---- Catalog (CATALOG-001) ----
+    private static IServiceCollection AddCatalogModule(this IServiceCollection services)
+    {
+        services.AddScoped<Vsite.Application.Catalog.CatalogCommit>();
+        services.AddSingleton<Vsite.Application.Catalog.Interfaces.IServiceBindingCache, Vsite.Infrastructure.Catalog.ServiceBindingCache>();
+
+        return services;
+    }
+
     // ---- Media (T5, MEDIA-001) ----
     private static IServiceCollection AddMediaModule(this IServiceCollection services)
     {
@@ -145,6 +155,7 @@ public static class DependencyInjection
         // thread-safe/stateless, tests thay bằng FakeTimeProvider qua override DI khi cần.
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<MediaAssetWriter>();
+        services.AddScoped<IBusinessImageDerivatives, BusinessImageDerivatives>(); // CATALOG-001 — ảnh Library có sẵn + phái sinh
 
         // T8, MEDIA-001 (#77) — Public Contract cho Bước 5 (Website/PageDraft).
         services.AddScoped<IMediaReferenceValidator, MediaReferenceValidator>();
