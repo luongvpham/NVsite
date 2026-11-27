@@ -12,7 +12,8 @@ namespace ArchitectureTests;
 public sealed class PublishedSiteBoundaryTests
 {
     // Cả tên DbSet (PageDrafts/Pages/Themes) lẫn tên kiểu (Set<Page>(), .Include(w => w.Theme)).
-    private static readonly string[] Forbidden = ["PageDrafts?", "Pages?", "Themes?", "IgnoreQueryFilters"];
+    // CATALOG-001 (#109): dữ liệu bind sống đi endpoint riêng — handler này không được chạm bảng Catalog.
+    private static readonly string[] Forbidden = ["PageDrafts?", "Pages?", "Themes?", "IgnoreQueryFilters", "Services?", "ShopServiceGroups?"];
 
     private static readonly Regex Comments = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Compiled | RegexOptions.Singleline);
 

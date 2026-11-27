@@ -2,7 +2,9 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Net.Http.Headers;
 using Vsite.Api.Tenancy;
+using Vsite.Application.Catalog.Binding;
 using Vsite.Application.Catalog.Dtos;
 using Vsite.Application.Catalog.ServiceGroups;
 using Vsite.Application.Catalog.Services;
@@ -103,6 +105,12 @@ public static class CatalogEndpoints
             .OwnerOnly()
             .Produces<IReadOnlyList<ServiceDto>>();
 
+        services.MapGet("/binding-data", async (Guid shopId, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new GetOwnerServiceBindingDataQuery(), ct)))
+            .WithName("getOwnerServiceBindingData")
+            .OwnerOnly()
+            .Produces<ServiceBindingDataDto>();
+
         services.MapPost("", async (Guid shopId, CreateServiceCommand body, ISender sender, CancellationToken ct) =>
         {
             var service = await sender.Send(body, ct);
@@ -155,7 +163,30 @@ public static class CatalogEndpoints
 /// <summary>Endpoint công khai của Catalog — theo Host (#108), không gộp vào <c>GET /api/site</c> (#109). T6.</summary>
 internal static class PublicCatalogEndpoints
 {
+    /// <summary>
+    /// <c>GET /api/site/services</c> — khách vãng lai, không token, không tham số định danh: <c>TenantResolutionMiddleware</c> suy shop từ
+    /// Host (#108) và handler chỉ đọc <c>ITenantContext</c>; query string bị bỏ qua (R1). <c>no-cache</c> + ETag ⇒ 304 khi không đổi.
+    /// </summary>
     public static void Map(IEndpointRouteBuilder app)
     {
+        app.MapGet("/site/services", async (HttpContext http, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetPublicServiceBindingDataQuery(http.Request.Headers.IfNoneMatch.ToString()), ct);
+
+            http.Response.Headers.CacheControl = "no-cache";
+            if (result.ETag is not null)
+            {
+                http.Response.Headers[HeaderNames.ETag] = result.ETag;
+            }
+
+            return result.NotModified ? Results.StatusCode(StatusCodes.Status304NotModified) : Results.Ok(result.Body);
+        })
+            .WithName("getPublicServiceBindingData")
+            .WithTags("Site")
+            .WithGroupName("catalog")
+            .AllowAnonymous()
+            .Produces<ServiceBindingDataDto>()
+            .Produces(StatusCodes.Status304NotModified)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

@@ -115,6 +115,11 @@ public sealed class ServiceGroupHandlerTests(PostgresFixture postgres) : IAsyncL
     {
         public List<(Guid ShopId, List<int> GroupIdsVisible)> Calls { get; } = [];
 
+        public Task<CachedServiceBindingData?> GetAsync(Guid shopId, CancellationToken cancellationToken) =>
+            Task.FromResult<CachedServiceBindingData?>(null);
+
+        public Task SetAsync(Guid shopId, CachedServiceBindingData data, CancellationToken cancellationToken) => Task.CompletedTask;
+
         public async Task InvalidateAsync(Guid shopId, CancellationToken cancellationToken)
         {
             await using var other = WebsiteHandlerKit.NewDb(connectionString, shopId);

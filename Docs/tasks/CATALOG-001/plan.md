@@ -307,9 +307,9 @@ Lưu ý: job #117 **không** xét `Library` còn sống (`MediaOrphanCleanupJob.
   `{ etag, payload }`; ETag = hash payload, `If-None-Match` ⇒ 304. Xoá key **sau commit** ở T3/T4 và ở
   đường xoá mềm trang làm `DetailPageId` về NULL (T8) (R4, R13). Redis lỗi ⇒ đọc thẳng DB, không 500.
 - Owner `GET /api/shops/{shopId}/services/binding-data`: cùng shape, thêm `Draft` + `status`, không cache.
-- [ ] Thêm `Services`/`ServiceGroups` vào danh sách cấm của `PublishedSiteBoundaryTests.cs`
-- [ ] Test trước: `CatalogPublicBindingTests.cs` (R4, R5, R9 kể cả khi key còn trong Redis, R13, ETag/304, Redis lỗi) · `CatalogPublicBindingTenantTests.cs` (R1)
-- [ ] Commit `feat(catalog): endpoint dữ liệu bind công khai + Owner (#119)`
+- [x] Thêm `Services`/`ServiceGroups` vào danh sách cấm của `PublishedSiteBoundaryTests.cs`
+- [x] Test trước: `CatalogPublicBindingTests.cs` (R4, R5, R9 kể cả khi key còn trong Redis, R13, ETag/304, Redis lỗi) · `CatalogPublicBindingTenantTests.cs` (R1)
+- [x] Commit `feat(catalog): endpoint dữ liệu bind công khai + Owner (#119)`
 
 ### T7: Validate binding khi lưu draft (Website)
 `TreePropRule` thêm `AllowFilters` đọc từ `tree-rules.json`; `CheckBinding` (`PageTreeValidator.cs:470-481`)
