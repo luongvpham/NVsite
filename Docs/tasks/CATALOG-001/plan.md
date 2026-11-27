@@ -292,12 +292,12 @@ tập thiếu); `ServiceImageReferenceSource : IMediaReferenceSource`; thêm `Me
 `ServiceGroup` (media.v1 additive). Đăng ký ở `backend/src/Vsite.Infrastructure/DependencyInjection.cs:154-163`.
 Lưu ý: job #117 **không** xét `Library` còn sống (`MediaOrphanCleanupJob.cs:19`) — chỉ xoá mềm dịch vụ thì
 ảnh Library của nó **không** bị đánh dấu; nguồn usage chỉ có tác dụng khi Owner xoá mềm ảnh khỏi Library (R8).
-- [ ] Test trước: `ServiceMediaUsageTests.cs` (kịch bản R8, chạy `MediaOrphanCleanupJob` thật):
-  - [ ] ảnh Library gán cho dịch vụ **sống** → Owner xoá mềm ảnh khỏi Library → job chạy ⇒ **không** đánh dấu (nguồn usage giữ); tương tự với nhóm
-  - [ ] như trên nhưng dịch vụ **đã xoá mềm** ⇒ đánh dấu; chạy lại sau grace ⇒ record + file bị xoá, `service.image_id` về NULL, **không** log Warning FK (R10)
-  - [ ] ảnh Library **sống** của dịch vụ đã xoá mềm ⇒ không bị đánh dấu (Library sống không là ứng viên)
-  - [ ] `getAssetReferences` liệt kê dịch vụ/nhóm đang dùng ảnh
-- [ ] Commit `feat(catalog): đăng ký ảnh dịch vụ với Media (#117)`
+- [x] Test trước: `ServiceMediaUsageTests.cs` (kịch bản R8, chạy `MediaOrphanCleanupJob` thật):
+  - [x] ảnh Library gán cho dịch vụ **sống** → Owner xoá mềm ảnh khỏi Library → job chạy ⇒ **không** đánh dấu (nguồn usage giữ); tương tự với nhóm
+  - [x] như trên nhưng dịch vụ **đã xoá mềm** ⇒ đánh dấu; chạy lại sau grace ⇒ record + file bị xoá, `service.image_id` về NULL, **không** log Warning FK (R10)
+  - [x] ảnh Library **sống** của dịch vụ đã xoá mềm ⇒ không bị đánh dấu (Library sống không là ứng viên)
+  - [x] `getAssetReferences` liệt kê dịch vụ/nhóm đang dùng ảnh
+- [x] Commit `feat(catalog): đăng ký ảnh dịch vụ với Media (#117)`
 
 ### T6: Dữ liệu bind — công khai + Owner (#119)
 - Công khai `GET /api/site/services`: AllowAnonymous, tenant theo Host, guard audience `Shop` như

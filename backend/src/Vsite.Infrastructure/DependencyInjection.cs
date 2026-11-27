@@ -144,6 +144,10 @@ public static class DependencyInjection
         services.AddScoped<Vsite.Application.Catalog.CatalogCommit>();
         services.AddSingleton<Vsite.Application.Catalog.Interfaces.IServiceBindingCache, Vsite.Infrastructure.Catalog.ServiceBindingCache>();
 
+        // T5 (#117) — ảnh dịch vụ/nhóm: "đang dùng" cho job dọn ảnh mồ côi + tham chiếu cho cảnh báo xoá ảnh khỏi thư viện.
+        services.AddScoped<IMediaUsageSource, Vsite.Infrastructure.Catalog.ServiceImageUsageSource>();
+        services.AddScoped<IMediaReferenceSource, Vsite.Infrastructure.Catalog.ServiceImageReferenceSource>();
+
         return services;
     }
 

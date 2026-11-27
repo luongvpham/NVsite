@@ -10,8 +10,17 @@ public sealed record MediaReferencesDto(IReadOnlyList<MediaReferenceDto> Referen
 
 /// <summary><paramref name="PageId"/>/<paramref name="PageTitle"/> chỉ có với <see cref="MediaReferenceKind.PageDraft"/> và
 /// <see cref="MediaReferenceKind.PageOgImage"/> (additive, null với các kind khác). <paramref name="IsCurrent"/> chỉ có với
-/// <see cref="MediaReferenceKind.SitePublication"/>: <c>true</c> = bản đang chạy có chứa ảnh, <c>false</c> = chỉ còn ở bản cũ.</summary>
-public sealed record MediaReferenceDto(MediaReferenceKind Kind, Guid? PageId = null, string? PageTitle = null, bool? IsCurrent = null);
+/// <see cref="MediaReferenceKind.SitePublication"/>: <c>true</c> = bản đang chạy có chứa ảnh, <c>false</c> = chỉ còn ở bản cũ.
+/// <paramref name="ServiceId"/> chỉ có với <see cref="MediaReferenceKind.Service"/>, <paramref name="ServiceGroupId"/> chỉ có với
+/// <see cref="MediaReferenceKind.ServiceGroup"/>; <paramref name="Name"/> là tên dịch vụ/nhóm (CATALOG-001, additive).</summary>
+public sealed record MediaReferenceDto(
+    MediaReferenceKind Kind,
+    Guid? PageId = null,
+    string? PageTitle = null,
+    bool? IsCurrent = null,
+    Guid? ServiceId = null,
+    int? ServiceGroupId = null,
+    string? Name = null);
 
 /// <summary>Enum serialize dạng string (Quyết định #19) qua `JsonStringEnumConverter` global.</summary>
 public enum MediaReferenceKind
@@ -22,4 +31,10 @@ public enum MediaReferenceKind
     PageOgImage,
     WebsiteOgImage,
     WebsiteFavicon,
+
+    /// <summary>Ảnh của một dịch vụ chưa xoá (CATALOG-001).</summary>
+    Service,
+
+    /// <summary>Ảnh của một nhóm dịch vụ (CATALOG-001).</summary>
+    ServiceGroup,
 }
