@@ -1,6 +1,6 @@
 # vsite — Thiết Kế Entity: Service (Phase 2)
 
-> **STATUS:** `SPEC` · **Tasks:** `DESIGN-STEP5-PREP,DESIGN-ROADMAP-001` · **Changelog:** `—` · **Stale:** `—`
+> **STATUS:** `IMPLEMENTED` · **Tasks:** `CATALOG-001,DESIGN-STEP5-PREP,DESIGN-ROADMAP-001` · **Changelog:** `Docs/tasks/CATALOG-001/changelog.md` · **Stale:** `CATALOG-001 mới xong backend (S1, chờ Gate 1) — Frontend (màn Dịch vụ, Inspector, ServiceGrid/ServiceHighlight thật) chưa code · ShopServiceGroup có Id int identity, không kế thừa base entity, không audit-by-user, xoá CỨNG (dịch vụ về không nhóm qua FK SET NULL) · không có cột ViewCount · giá là numeric(12,0) số nguyên VND · binding trong tree là PHẲNG { source, groupId?, sort?, take? } / { source, serviceId }, không có { filters } · dữ liệu bind đọc qua GET /api/site/services theo Host (Redis 60s, #119), không gộp GET /api/site · ServiceList/PriceTable/ServiceGroupTabs và nguồn menu serviceGroup:{id} chưa làm (Bước C)`
 > **Cửa vào:** [`00-INDEX.md`](00-INDEX.md)
 
 > **Tài liệu liên quan:** `01-project-ideal.md` (§2.1, §5.2) · `02-tech-stack-and-decision.md` (#33, #34, #38) · `04-listing-and-review-design.md` (§4 — `Listing.TargetPageId`) · `05-website-builder-and-product-design.md` (#54)

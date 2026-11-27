@@ -333,9 +333,9 @@ resolver bỏ qua, Inspector ẩn). Đồng bộ kiểm FE ở `packages/builder
 - [x] Commit `feat(website,catalog): cảnh báo xoá dịch vụ/trang đang được dùng (#120, #121)`
 
 ### T9: Kết thúc S1
-- [ ] `dotnet test backend/vsite.sln` (Docker) — không có Docker ⇒ ghi `Docs/DOCKER-TEST-DEBT.md`
-- [ ] `pnpm contract:export catalog website media` → skill `contract-sync` → `contract-diff.md` → Gate 1 (#89)
-- [ ] `changelog.md` + banner `STATUS` của `06-service-design.md` (DoD) · `backend/docs/modules/media.md` §5 thêm nguồn Catalog
+- [x] `dotnet test backend/vsite.sln` (Docker) — không có Docker ⇒ ghi `Docs/DOCKER-TEST-DEBT.md`
+- [ ] `pnpm contract:export catalog website media` → skill `contract-sync` → `contract-diff.md` → Gate 1 (#89) _(export + diff + Orval thử xong 2026-11-27; **DỪNG ở Gate 1**: Q1–Q4 chờ người)_
+- [x] `changelog.md` + banner `STATUS` của `06-service-design.md` (DoD) · `backend/docs/modules/media.md` §5 thêm nguồn Catalog
 
 ## 10. Session S2: Frontend (mở SAU Gate 1)
 

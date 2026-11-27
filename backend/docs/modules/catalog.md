@@ -19,7 +19,7 @@
 
 ## 1. Trạng thái
 
-CATALOG-001 đang làm (S1 — backend). Plan: `Docs/tasks/CATALOG-001/plan.md`. Quyết định: **#119** (Binding Resolver — endpoint
+CATALOG-001: **S1 (backend) đã code, chờ Gate 1**; S2 (frontend) chưa mở. Changelog: `Docs/tasks/CATALOG-001/changelog.md`. Plan: `Docs/tasks/CATALOG-001/plan.md`. Quyết định: **#119** (Binding Resolver — endpoint
 công khai theo Host, Redis 60 s, resolver thuần ở FE), **#120** (`Catalog.dependsOn += Website`; Website công bố port, Catalog
 hiện thực), **#121** (hiển thị theo `Status`, khối rỗng ẩn, xoá mềm + cảnh báo).
 
@@ -29,3 +29,33 @@ hiện thực), **#121** (hiển thị theo `Status`, khối rỗng ẩn, xoá m
   trang/dịch vụ đi qua port do Website khai (`Vsite.Application.Website.Interfaces`), Catalog cài ở `Vsite.Infrastructure.Catalog`.
 - Ảnh: Catalog cài `IMediaUsageSource`/`IMediaReferenceSource` của Media (job dọn ảnh mồ côi #117 phải thấy ảnh dịch vụ đang dùng).
 - `GET /api/site` (Website) **không** chạm bảng Catalog (#109, `PublishedSiteBoundaryTests`) — dữ liệu bind sống đi endpoint riêng.
+
+## 3. Entity
+
+| Entity | Base | Id | Xoá | Ghi chú |
+|---|---|---|---|---|
+| `ShopServiceGroup` | **không** base — cài `IShopScoped` trực tiếp | `int` identity (= `binding.groupId`) | **cứng** | tự giữ `CreatedAt`/`UpdatedAt`, không audit-by-user (lệch có chủ đích, người chốt 2026-11-27) |
+| `Service` | `TenantAuditableEntity` | `Guid` | mềm (#121) | `Status` = `ServiceStatus` (`Draft`/`Active`/`Hidden`, string) |
+
+FK ghép cùng shop (#92), cả bốn **`ON DELETE SET NULL (cột)`** — SQL sửa tay trong migration `AddCatalogServices` (model khai
+`Restrict` cùng tên FK để không drift). **Đừng sinh lại migration mà mất đoạn SQL đó**: job dọn ảnh #117 và purge trang xoá cứng đích.
+
+## 4. Endpoint (đều Owner — `CATALOG_OWNER_REQUIRED`, trừ dòng cuối)
+
+`/shops/{shopId}/service-groups` (list/create/update/delete/`order`/`{id}/usages`) · `/shops/{shopId}/services`
+(list/create/update/delete/`order`/`{id}/usages`/`binding-data`) · `GET /site/services` (**công khai**, theo Host).
+
+- **Lưu luôn qua `CatalogCommit`**: `MediaAssetWriter.SaveChangesAsync` (dọn file phái sinh nếu lưu lỗi) rồi xoá key
+  `site:services:{shopId:N}` **sau commit** (R13). Lệnh ghi mới của Catalog phải đi qua đây.
+- Ảnh: `imageAssetId` là bản Library của shop; `IBusinessImageDerivatives` (Media) bảo đảm phái sinh `For("Service")`/`For("ServiceGroup")`.
+- 422 theo field: `CatalogUnprocessableException` ⇒ `params.errors[] { path, code, message }`; "không tồn tại" và "của shop khác" cùng một mã (R2).
+- Trần: 20 nhóm, 100 dịch vụ (`CatalogLimits`).
+
+## 5. Port qua module
+
+| Port | Khai ở | Cài ở | Dùng cho |
+|---|---|---|---|
+| `IMediaUsageSource`, `IMediaReferenceSource` | Media | `Infrastructure/Catalog/ServiceImageSources.cs` | job ảnh mồ côi #117, cảnh báo xoá ảnh |
+| `IBusinessImageDerivatives` | Media | `Application/Media/BusinessImageDerivatives.cs` | phái sinh ảnh dịch vụ/nhóm |
+| `IServiceBindingUsageFinder` | Website | `Infrastructure/Website/ServiceBindingUsageFinder.cs` (jsonb trong SQL) | `…/usages` |
+| `IPageReferenceSource` | Website | `Infrastructure/Catalog/ServiceDetailPageReferenceSource.cs` | cảnh báo xoá trang + gỡ `DetailPageId` khi xoá mềm trang |
