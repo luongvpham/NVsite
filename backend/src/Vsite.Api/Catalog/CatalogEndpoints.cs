@@ -8,6 +8,8 @@ using Vsite.Application.Catalog.Binding;
 using Vsite.Application.Catalog.Dtos;
 using Vsite.Application.Catalog.ServiceGroups;
 using Vsite.Application.Catalog.Services;
+using Vsite.Application.Catalog.Usages;
+using Vsite.Application.Website.Interfaces;
 using Vsite.Domain.Catalog.Enums;
 using Vsite.Domain.Authorization;
 
@@ -87,6 +89,13 @@ public static class CatalogEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
 
+        groups.MapGet("/{groupId:int}/usages", async (Guid shopId, int groupId, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new GetServiceGroupUsagesQuery(groupId), ct)))
+            .WithName("getServiceGroupUsages")
+            .OwnerOnly()
+            .Produces<IReadOnlyList<BindingUsageDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         groups.MapDelete("/{groupId:int}", async (Guid shopId, int groupId, ISender sender, CancellationToken ct) =>
         {
             await sender.Send(new DeleteServiceGroupCommand(groupId), ct);
@@ -135,6 +144,13 @@ public static class CatalogEndpoints
             .Produces<ServiceDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
+
+        services.MapGet("/{serviceId:guid}/usages", async (Guid shopId, Guid serviceId, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new GetServiceUsagesQuery(serviceId), ct)))
+            .WithName("getServiceUsages")
+            .OwnerOnly()
+            .Produces<IReadOnlyList<BindingUsageDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         services.MapDelete("/{serviceId:guid}", async (Guid shopId, Guid serviceId, ISender sender, CancellationToken ct) =>
         {

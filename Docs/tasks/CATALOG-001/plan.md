@@ -329,8 +329,8 @@ resolver bỏ qua, Inspector ẩn). Đồng bộ kiểm FE ở `packages/builder
 - `IPageReferenceSource` (Website), Catalog cài `ServiceDetailPageReferenceSource`;
   `GET /api/shops/{shopId}/website/pages/{pageId}/references` (website.v1 additive). Xoá mềm trang ⇒
   set `DetailPageId = NULL` qua port (G4; FK chỉ bắt xoá cứng) ⇒ **xoá key bind cache sau commit** (R13).
-- [ ] Test trước: `ServiceUsageEndpointTests.cs` (R7, R12 + tenant), `PageReferencesEndpointTests.cs`, xoá trang ⇒ `DetailPageId` NULL **và** endpoint công khai không còn `detailPage` ngay lần đọc kế tiếp
-- [ ] Commit `feat(website,catalog): cảnh báo xoá dịch vụ/trang đang được dùng (#120, #121)`
+- [x] Test trước: `ServiceUsageEndpointTests.cs` (R7, R12 + tenant), `PageReferencesEndpointTests.cs`, xoá trang ⇒ `DetailPageId` NULL **và** endpoint công khai không còn `detailPage` ngay lần đọc kế tiếp
+- [x] Commit `feat(website,catalog): cảnh báo xoá dịch vụ/trang đang được dùng (#120, #121)`
 
 ### T9: Kết thúc S1
 - [ ] `dotnet test backend/vsite.sln` (Docker) — không có Docker ⇒ ghi `Docs/DOCKER-TEST-DEBT.md`
