@@ -64,7 +64,7 @@ public sealed class ServiceHandlerTests(PostgresFixture postgres) : IAsyncLifeti
         var sanitizer = new RichTextSanitizer(new SanitizeProfileCatalog(TreeFixtures.Config("sanitize-profiles.json")));
 
         var dto = await new CreateServiceHandler(db, tenant, new NoImages(), sanitizer, commit)
-            .Handle(new CreateServiceCommand($"Dịch vụ {Guid.NewGuid():N}"), default);
+            .Handle(new CreateServiceCommand($"Dịch vụ {Guid.NewGuid():N}", Vsite.Domain.Catalog.Enums.ServiceStatus.Draft), default);
         await new DeleteServiceHandler(db, tenant, commit).Handle(new DeleteServiceCommand(dto.Id), default);
 
         Assert.Equal(2, cache.Calls.Count);

@@ -27,6 +27,7 @@ public sealed record ReorderServicesRequest(IReadOnlyList<Guid> Ids);
 /// <summary>Body sửa toàn bộ dịch vụ (PUT) — <c>Id</c> lấy từ route. <c>Slug</c> null ⇒ giữ slug hiện tại; field khác null ⇒ xoá giá trị.</summary>
 public sealed record UpdateServiceRequest(
     string Name,
+    ServiceStatus Status,
     string? Slug = null,
     int? GroupId = null,
     string? ShortDescription = null,
@@ -37,12 +38,11 @@ public sealed record UpdateServiceRequest(
     int? DurationMinutes = null,
     Guid? ImageAssetId = null,
     Guid? DetailPageId = null,
-    ServiceStatus Status = ServiceStatus.Draft,
     bool IsFeatured = false)
 {
     public UpdateServiceCommand ToCommand(Guid id) => new(
-        id, Name, Slug, GroupId, ShortDescription, Description, PriceFrom, PriceTo, PriceNote, DurationMinutes, ImageAssetId,
-        DetailPageId, Status, IsFeatured);
+        id, Name, Status, Slug, GroupId, ShortDescription, Description, PriceFrom, PriceTo, PriceNote, DurationMinutes, ImageAssetId,
+        DetailPageId, IsFeatured);
 }
 
 /// <summary>

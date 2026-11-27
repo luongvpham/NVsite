@@ -48,6 +48,7 @@ public interface IServiceFields
 
 public sealed record CreateServiceCommand(
     string Name,
+    ServiceStatus Status,
     string? Slug = null,
     int? GroupId = null,
     string? ShortDescription = null,
@@ -58,12 +59,12 @@ public sealed record CreateServiceCommand(
     int? DurationMinutes = null,
     Guid? ImageAssetId = null,
     Guid? DetailPageId = null,
-    ServiceStatus Status = ServiceStatus.Draft,
     bool IsFeatured = false) : IRequest<ServiceDto>, IServiceFields;
 
 public sealed record UpdateServiceCommand(
     Guid Id,
     string Name,
+    ServiceStatus Status,
     string? Slug = null,
     int? GroupId = null,
     string? ShortDescription = null,
@@ -74,7 +75,6 @@ public sealed record UpdateServiceCommand(
     int? DurationMinutes = null,
     Guid? ImageAssetId = null,
     Guid? DetailPageId = null,
-    ServiceStatus Status = ServiceStatus.Draft,
     bool IsFeatured = false) : IRequest<ServiceDto>, IServiceFields;
 
 /// <summary>Kiểm hình thức (422 <c>VALIDATION_ERROR</c>). Luật cần DB/sanitize nằm ở <see cref="ServiceWriter"/> (422 theo field).</summary>
