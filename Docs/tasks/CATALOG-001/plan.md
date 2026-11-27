@@ -283,8 +283,8 @@ Như T3, thêm: `Description` qua `IRichTextSanitizer` profile `basic`, ≤ 5 00
 `detailPageId` phải là `Composable`, chưa xoá, cùng shop (R3); trần 100; slug tự sinh bỏ dấu (dùng lại
 `SlugRules` của Website nếu là public contract, không thì viết trong Catalog, ghi lý do ở changelog);
 xoá = xoá mềm (#121). Lỗi 422 trong `params.errors[]`.
-- [ ] Test trước: `ServiceHandlerTests.cs`, `ServiceEndpointTests.cs` — R2, R3, giá ngược, HTML độc bị gỡ, vượt 100, xoá mềm rồi tạo lại cùng slug được
-- [ ] Commit `feat(catalog): CRUD dịch vụ (#121)`
+- [x] Test trước: `ServiceHandlerTests.cs`, `ServiceEndpointTests.cs` — R2, R3, giá ngược, HTML độc bị gỡ, vượt 100, xoá mềm rồi tạo lại cùng slug được
+- [x] Commit `feat(catalog): CRUD dịch vụ (#121)`
 
 ### T5: Media — ảnh đang dùng + tham chiếu
 `ServiceImageUsageSource : IMediaUsageSource` (ảnh nhóm + dịch vụ **chưa xoá mềm**; ném chứ không trả

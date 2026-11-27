@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Routing;
 using Vsite.Api.Tenancy;
 using Vsite.Application.Catalog.Dtos;
 using Vsite.Application.Catalog.ServiceGroups;
+using Vsite.Application.Catalog.Services;
+using Vsite.Domain.Catalog.Enums;
 using Vsite.Domain.Authorization;
 
 namespace Vsite.Api.Catalog;
@@ -14,6 +16,30 @@ public sealed record UpdateServiceGroupRequest(string Name, string? Slug, string
 
 /// <summary>Thứ tự mới của MỌI nhóm của shop.</summary>
 public sealed record ReorderServiceGroupsRequest(IReadOnlyList<int> Ids);
+
+/// <summary>Thứ tự mới của MỌI dịch vụ chưa xoá của shop.</summary>
+public sealed record ReorderServicesRequest(IReadOnlyList<Guid> Ids);
+
+/// <summary>Body sửa toàn bộ dịch vụ (PUT) — <c>Id</c> lấy từ route. <c>Slug</c> null ⇒ giữ slug hiện tại; field khác null ⇒ xoá giá trị.</summary>
+public sealed record UpdateServiceRequest(
+    string Name,
+    string? Slug = null,
+    int? GroupId = null,
+    string? ShortDescription = null,
+    string? Description = null,
+    decimal? PriceFrom = null,
+    decimal? PriceTo = null,
+    string? PriceNote = null,
+    int? DurationMinutes = null,
+    Guid? ImageAssetId = null,
+    Guid? DetailPageId = null,
+    ServiceStatus Status = ServiceStatus.Draft,
+    bool IsFeatured = false)
+{
+    public UpdateServiceCommand ToCommand(Guid id) => new(
+        id, Name, Slug, GroupId, ShortDescription, Description, PriceFrom, PriceTo, PriceNote, DurationMinutes, ImageAssetId,
+        DetailPageId, Status, IsFeatured);
+}
 
 /// <summary>
 /// CATALOG-001 — endpoint Owner của module Catalog dưới <c>/api/shops/{shopId}/…</c> (nhóm dịch vụ, dịch vụ, dữ liệu bind cho
@@ -65,6 +91,49 @@ public static class CatalogEndpoints
             return Results.NoContent();
         })
             .WithName("deleteServiceGroup")
+            .OwnerOnly()
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        var services = app.MapGroup("/shops/{shopId:guid}/services").WithTags("Catalog").WithGroupName("catalog");
+
+        services.MapGet("", async (Guid shopId, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new ListServicesQuery(), ct)))
+            .WithName("listServices")
+            .OwnerOnly()
+            .Produces<IReadOnlyList<ServiceDto>>();
+
+        services.MapPost("", async (Guid shopId, CreateServiceCommand body, ISender sender, CancellationToken ct) =>
+        {
+            var service = await sender.Send(body, ct);
+            return Results.Created($"/api/shops/{shopId}/services/{service.Id}", service);
+        })
+            .WithName("createService")
+            .OwnerOnly()
+            .Produces<ServiceDto>(StatusCodes.Status201Created)
+            .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
+
+        services.MapPut("/order", async (Guid shopId, ReorderServicesRequest body, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new ReorderServicesCommand(body.Ids ?? []), ct)))
+            .WithName("reorderServices")
+            .OwnerOnly()
+            .Produces<IReadOnlyList<ServiceDto>>()
+            .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
+
+        services.MapPut("/{serviceId:guid}", async (Guid shopId, Guid serviceId, UpdateServiceRequest body, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(body.ToCommand(serviceId), ct)))
+            .WithName("updateService")
+            .OwnerOnly()
+            .Produces<ServiceDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
+
+        services.MapDelete("/{serviceId:guid}", async (Guid shopId, Guid serviceId, ISender sender, CancellationToken ct) =>
+        {
+            await sender.Send(new DeleteServiceCommand(serviceId), ct);
+            return Results.NoContent();
+        })
+            .WithName("deleteService")
             .OwnerOnly()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
