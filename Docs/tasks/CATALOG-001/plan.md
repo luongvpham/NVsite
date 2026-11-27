@@ -316,8 +316,9 @@ Lưu ý: job #117 **không** xét `Library` còn sống (`MediaOrphanCleanupJob.
 kiểm key ∈ `source` ∪ `allowFilters`, kiểu và khoảng giá trị (R6). **Không** kiểm `serviceId`/`groupId`
 có tồn tại (G3), **không** kiểm filter có áp dụng cho nguồn đang chọn không (bảng nguồn × filter ở §4 —
 resolver bỏ qua, Inspector ẩn). Đồng bộ kiểm FE ở `packages/builder-core/src/operations/props.ts:86-92`.
-- [ ] Test trước: `PageTreeValidatorTests.cs` thêm ca R6 · test builder-core tương ứng
-- [ ] Commit `feat(website): validate filter của binding (CATALOG-001)`
+- [x] Test trước: `PageTreeValidatorTests.cs` thêm ca R6 · test builder-core tương ứng
+- [x] Commit `feat(website): validate filter của binding (CATALOG-001)`
+- _Thực thi (2026-11-27, agent):_ R6 đã được JSON Schema sinh từ S0 chặn (`additionalProperties:false` + kiểu/khoảng ⇒ `PROP_INVALID` đúng path node) ở cả BE (`props-schemas.json`) lẫn FE (Zod `.strict()`). **Không** thêm kiểm trùng vào `CheckBinding`/`props.ts` (sẽ ra lỗi kép như câu hỏi S0); T7 chỉ thêm `TreePropRule.AllowFilters` + test R6 hai phía. Người rà ở Gate 2.
 
 ### T8: Cảnh báo xoá — port Website, Catalog hiện thực (#120)
 - `IServiceBindingUsageFinder` (Website): tìm node có `binding.serviceId == X` **hoặc** `binding.groupId == N`

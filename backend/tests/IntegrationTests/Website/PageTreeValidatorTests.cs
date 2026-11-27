@@ -304,4 +304,58 @@ public sealed class PageTreeValidatorTests
 
     private static string Tree(params string[] nodes) =>
         $$"""{ "schemaVersion": 1, "id": "root", "type": "Page", "children": [{{string.Join(",", nodes)}}] }""";
+    // ---------------------------------------------------------------- CATALOG-001 T7 — filter của binding (R6)
+
+    private static string GridTree(string binding) =>
+        $$$"""{"schemaVersion":1,"id":"root","type":"Page","children":[{"id":"c_grid1","type":"ServiceGrid","variant":"ServiceGrid01","props":{"source":{{{binding}}}}}]}""";
+
+    private static string HighlightTree(string binding) =>
+        $$$"""{"schemaVersion":1,"id":"root","type":"Page","children":[{"id":"c_highlight1","type":"ServiceHighlight","variant":"ServiceHighlight01","props":{"source":{{{binding}}}}}]}""";
+
+    [Theory]
+    [InlineData("""{"source":"Service","groupId":3,"sort":"PriceAsc","take":6}""")]
+    [InlineData("""{"source":"Service","groupId":null}""")]
+    [InlineData("""{"source":"ServiceGroup","sort":"SortOrder","take":12}""")]
+    [InlineData("""{"source":"Service","take":1}""")]
+    public void R6_valid_grid_binding_is_accepted(string binding)
+    {
+        var result = TreeFixtures.CreateValidator().Validate(GridTree(binding), PageKind.Composable);
+
+        Assert.True(result.IsValid, string.Join("; ", result.Errors.Select(e => $"{e.Path} {e.Code}")));
+    }
+
+    [Theory]
+    [InlineData("""{"source":"Service","take":99}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","take":0}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","take":2.5}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","sort":"x"}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","groupId":"3"}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","foo":1}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","filters":{"take":6}}""", "/children/0/props/source")]
+    [InlineData("""{"source":"Service","serviceId":"3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b"}""", "/children/0/props/source")]
+    public void R6_invalid_grid_binding_is_rejected_on_the_node_path(string binding, string pathPrefix)
+    {
+        var result = TreeFixtures.CreateValidator().Validate(GridTree(binding), PageKind.Composable);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Code == "PROP_INVALID" && e.Path.StartsWith(pathPrefix, StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Errors, e => e.Code == "BINDING_SOURCE_NOT_ALLOWED"); // source hợp lệ ⇒ chỉ lỗi shape
+    }
+
+    [Theory]
+    [InlineData("""{"source":"Service","serviceId":"3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b"}""", true)]
+    [InlineData("""{"source":"Service"}""", true)]
+    [InlineData("""{"source":"Service","serviceId":"abc"}""", false)]
+    [InlineData("""{"source":"Service","serviceId":42}""", false)]
+    [InlineData("""{"source":"Service","serviceId":"3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b","take":6}""", false)]
+    public void R6_highlight_service_id_must_be_a_uuid_and_grid_filters_are_rejected(string binding, bool valid)
+    {
+        var result = TreeFixtures.CreateValidator().Validate(HighlightTree(binding), PageKind.Composable);
+
+        Assert.Equal(valid, result.IsValid);
+        if (!valid)
+        {
+            Assert.Contains(result.Errors, e => e.Code == "PROP_INVALID" && e.Path.StartsWith("/children/0/props/source", StringComparison.Ordinal));
+        }
+    }
 }

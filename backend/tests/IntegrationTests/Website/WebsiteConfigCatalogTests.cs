@@ -89,6 +89,9 @@ public sealed class WebsiteConfigCatalogTests
         Assert.Equal("richText", richText.Props["content"].Kind);
         Assert.Equal("basic", richText.Props["content"].Profile);
         Assert.Equal(["Service", "ServiceGroup"], catalog.Types["ServiceGrid"].Props["source"].Sources);
+        Assert.Equal(["groupId", "sort", "take"], catalog.Types["ServiceGrid"].Props["source"].AllowFilters); // CATALOG-001 T7
+        Assert.Equal(["serviceId"], catalog.Types["ServiceHighlight"].Props["source"].AllowFilters);
+        Assert.Null(catalog.Types["Hero"].Props["title"].AllowFilters);
         Assert.Equal("image", catalog.Types["Gallery"].Props["items"].ItemProps!["image"].Kind);
         Assert.Equal(1, catalog.Types["Hero"].MaxPerPage);
         Assert.Equal(["image", "title"], catalog.Types["Hero"].RequiresProps["Hero01"]);
