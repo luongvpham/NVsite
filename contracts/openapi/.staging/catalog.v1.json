@@ -8,7 +8,7 @@
     "/api/site/services": {
       "get": {
         "tags": [
-          "Site"
+          "Catalog"
         ],
         "operationId": "getPublicServiceBindingData",
         "responses": {
@@ -1869,9 +1869,6 @@
     }
   },
   "tags": [
-    {
-      "name": "Site"
-    },
     {
       "name": "Catalog"
     }

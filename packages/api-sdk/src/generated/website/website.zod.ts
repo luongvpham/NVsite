@@ -108,6 +108,20 @@ export const deletePageParams = zod.object({
 })
 
 
+export const getPageReferencesParams = zod.object({
+  "shopId": zod.string().uuid(),
+  "pageId": zod.string().uuid()
+})
+
+export const getPageReferencesResponse = zod.object({
+  "references": zod.array(zod.object({
+  "kind": zod.enum(['Service']),
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}))
+})
+
+
 export const getPageDraftParams = zod.object({
   "shopId": zod.string().uuid(),
   "pageId": zod.string().uuid()

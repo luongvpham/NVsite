@@ -13,4 +13,6 @@ export const MediaReferenceKind = {
   PageOgImage: 'PageOgImage',
   WebsiteOgImage: 'WebsiteOgImage',
   WebsiteFavicon: 'WebsiteFavicon',
+  Service: 'Service',
+  ServiceGroup: 'ServiceGroup',
 } as const;

@@ -26,6 +26,7 @@ import type {
   NavigationDto,
   PageDraftDto,
   PageDto,
+  PageReferencesDto,
   ProblemDetails,
   PublicationDto,
   PublishWebsiteBody,
@@ -448,7 +449,100 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return useMutation(mutationOptions, queryClient);
     }
-    export const getPageDraft = (
+    export const getPageReferences = (
+    shopId: string,
+    pageId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PageReferencesDto>(
+      {url: `/api/shops/${shopId}/website/pages/${pageId}/references`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetPageReferencesQueryKey = (shopId?: string,
+    pageId?: string,) => {
+    return [
+    `/api/shops/${shopId}/website/pages/${pageId}/references`
+    ] as const;
+    }
+
+    
+export const getGetPageReferencesQueryOptions = <TData = Awaited<ReturnType<typeof getPageReferences>>, TError = ProblemDetails>(shopId: string,
+    pageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPageReferencesQueryKey(shopId,pageId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPageReferences>>> = ({ signal }) => getPageReferences(shopId,pageId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(shopId && pageId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPageReferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getPageReferences>>>
+export type GetPageReferencesQueryError = ProblemDetails
+
+
+export function useGetPageReferences<TData = Awaited<ReturnType<typeof getPageReferences>>, TError = ProblemDetails>(
+ shopId: string,
+    pageId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPageReferences>>,
+          TError,
+          Awaited<ReturnType<typeof getPageReferences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPageReferences<TData = Awaited<ReturnType<typeof getPageReferences>>, TError = ProblemDetails>(
+ shopId: string,
+    pageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPageReferences>>,
+          TError,
+          Awaited<ReturnType<typeof getPageReferences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPageReferences<TData = Awaited<ReturnType<typeof getPageReferences>>, TError = ProblemDetails>(
+ shopId: string,
+    pageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPageReferences<TData = Awaited<ReturnType<typeof getPageReferences>>, TError = ProblemDetails>(
+ shopId: string,
+    pageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPageReferences>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPageReferencesQueryOptions(shopId,pageId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+export const getPageDraft = (
     shopId: string,
     pageId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal

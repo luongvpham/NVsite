@@ -11,4 +11,10 @@ export interface MediaReferenceDto {
   pageTitle?: string | null;
   /** @nullable */
   isCurrent?: boolean | null;
+  /** @nullable */
+  serviceId?: string | null;
+  /** @nullable */
+  serviceGroupId?: number | null;
+  /** @nullable */
+  name?: string | null;
 }

@@ -134,4 +134,31 @@ export default defineConfig({
       override: { header },
     },
   },
+  // CATALOG-001 — dịch vụ + nhóm dịch vụ + dữ liệu bind (#119).
+  catalog: {
+    input: '../../contracts/openapi/catalog.v1.json',
+    output: {
+      mode: 'tags-split',
+      target: 'src/generated/catalog/catalog.ts',
+      schemas: 'src/generated/catalog/model',
+      client: 'react-query',
+      mock: { type: 'msw' },
+      override: {
+        mutator: {
+          path: './src/mutator/axios-instance.ts',
+          name: 'customInstance',
+        },
+        header,
+      },
+    },
+  },
+  catalogZod: {
+    input: '../../contracts/openapi/catalog.v1.json',
+    output: {
+      mode: 'single',
+      target: 'src/generated/catalog/catalog.zod.ts',
+      client: 'zod',
+      override: { header },
+    },
+  },
 });

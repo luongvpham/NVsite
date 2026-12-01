@@ -198,7 +198,8 @@ internal static class PublicCatalogEndpoints
             return result.NotModified ? Results.StatusCode(StatusCodes.Status304NotModified) : Results.Ok(result.Body);
         })
             .WithName("getPublicServiceBindingData")
-            .WithTags("Site")
+            // Tag "Catalog", không phải "Site": website.v1 đã có tag "Site" ⇒ barrel api-sdk ra hai getSiteMock trùng tên.
+            .WithTags("Catalog")
             .WithGroupName("catalog")
             .AllowAnonymous()
             .Produces<ServiceBindingDataDto>()
