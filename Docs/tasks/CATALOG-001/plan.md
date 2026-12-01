@@ -242,7 +242,7 @@ false`. `tree-rules.json` và `property-panel.ts` mang thêm `allowFilters`. Fil
 `sources: ['Service']`, `allowFilters: ['serviceId']`, `imagePresets: { Service: ['800x600,cover'] }`,
 variant `ServiceHighlight01` `requiresProps: ['source']`. Manifest `ServiceGrid` giữ nguyên.
 - [x] Test: `generated/*` có `ServiceHighlight`; tập preset của `derivative-presets.json` không đổi
-- [ ] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1 _(đã gen + `registry:lock` 2026-11-26; **người TẠM duyệt 2026-11-27** — duyệt chính thức Registry (lock + generated, kể cả 2 câu hỏi: lỗi kép `PROP_INVALID`, lock chưa bảo vệ `allowFilters`) **gộp một lần ở cuối S1**)_
+- [x] `pnpm gen:registry` → **dừng chờ người duyệt `registry.lock.json`** trước S1 _(tạm duyệt 2026-11-27, **duyệt chính thức 2026-12-01** cùng Gate 1)_
 - [x] Commit `feat(registry): manifest ServiceHighlight (CATALOG-001)`
 
 ## 9. Session S1: Backend
@@ -334,7 +334,7 @@ resolver bỏ qua, Inspector ẩn). Đồng bộ kiểm FE ở `packages/builder
 
 ### T9: Kết thúc S1
 - [x] `dotnet test backend/vsite.sln` (Docker) — không có Docker ⇒ ghi `Docs/DOCKER-TEST-DEBT.md`
-- [ ] `pnpm contract:export catalog website media` → skill `contract-sync` → `contract-diff.md` → Gate 1 (#89) _(export + diff + Orval thử xong 2026-11-27; **DỪNG ở Gate 1**: Q1–Q4 chờ người)_
+- [x] `pnpm contract:export catalog website media` → skill `contract-sync` → `contract-diff.md` → Gate 1 (#89) _(người duyệt 2026-12-01, đã promote + `gen:api`, `brief.md` viết)_
 - [x] `changelog.md` + banner `STATUS` của `06-service-design.md` (DoD) · `backend/docs/modules/media.md` §5 thêm nguồn Catalog
 
 ## 10. Session S2: Frontend (mở SAU Gate 1)

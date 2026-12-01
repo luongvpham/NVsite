@@ -1,7 +1,8 @@
 # CATALOG-001 — contract diff
 
-> Gate 1 (#89, trước production): có **câu hỏi mở** (Q1–Q4) và nhãn `BREAKING` (enum `MediaReferenceKind` thêm giá trị)
-> ⇒ **DỪNG chờ người duyệt** — chưa promote, chưa `gen:api`, chưa viết `brief.md`. Sinh bằng
+> **Gate 1 đã duyệt 2026-12-01** (người: "ok duyệt" — chấp nhận Q1–Q4 theo đề xuất). Đã promote `catalog.v1`/`website.v1`/`media.v1`
+> (`approvedBy: VietLuong Pham`) + `pnpm gen:api`. Sau duyệt đổi một chi tiết không ảnh hưởng shape: tag của `getPublicServiceBindingData`
+> `Site` → `Catalog` (trùng tag `Site` của website.v1 ⇒ barrel api-sdk có hai `getSiteMock`). Sinh bằng
 > `node tools/contract-sync/diff-report.mjs CATALOG-001 catalog website media`, phần dưới "UNCHANGED" điền tay.
 
 ## ⚠️ BREAKING / REMOVED
@@ -35,7 +36,7 @@
 
 ## Endpoint mới
 
-Document `catalog` (mới — `catalog.v1.json`, cần thêm dòng `contract.lock` khi promote), tag `Catalog`; trừ `getPublicServiceBindingData` (tag `Site`, document `catalog`) và `getPageReferences` (document `website`).
+Document `catalog` (mới — `catalog.v1.json`, cần thêm dòng `contract.lock` khi promote), tag `Catalog` (kể cả `getPublicServiceBindingData`); riêng `getPageReferences` ở document `website`.
 
 | operationId | Method + path | OK | Lỗi khai |
 |---|---|---|---|
@@ -52,7 +53,7 @@ Document `catalog` (mới — `catalog.v1.json`, cần thêm dòng `contract.loc
 | `updateService` | `PUT /api/shops/{shopId}/services/{serviceId}` | 200 `ServiceDto` | 401 · 403 · 404 `SERVICE_NOT_FOUND` · 422 |
 | `deleteService` | `DELETE /api/shops/{shopId}/services/{serviceId}` (xoá mềm) | 204 | 401 · 403 · 404 |
 | `getServiceUsages` | `GET /api/shops/{shopId}/services/{serviceId}/usages` | 200 `BindingUsageDto[]` | 401 · 403 · 404 |
-| `getPublicServiceBindingData` | `GET /api/site/services` (theo Host) | 200 `ServiceBindingDataDto` · 304 | 404 `SITE_NOT_FOUND` |
+| `getPublicServiceBindingData` | `GET /api/site/services` (theo Host, tag `Catalog`) | 200 `ServiceBindingDataDto` · 304 | 404 `SITE_NOT_FOUND` |
 | `getPageReferences` | `GET /api/shops/{shopId}/website/pages/{pageId}/references` | 200 `PageReferencesDto` | 401 · 403 `WEBSITE_OWNER_REQUIRED` · 404 `PAGE_NOT_FOUND` |
 
 **Mã 422 theo field** (`params.errors[] { path, code, message }`, `error_code` cấp trên = mã của lỗi đầu): `SERVICE_GROUP_SLUG_TAKEN` (`/slug`) ·
@@ -126,3 +127,4 @@ và token đều bị bỏ qua (R1, `CatalogPublicBindingTenantTests`).
 | `Catalog → Website`; Website công bố port (`IServiceBindingUsageFinder`, `IPageReferenceSource`), Catalog cài | #120 |
 | Hiển thị theo `Status`; xoá mềm dịch vụ + cảnh báo không chặn | #121 |
 | `ShopServiceGroup.Id` int, xoá cứng nhóm (người chốt 2026-11-27) | `plan.md` §4 "Chốt trong S1" |
+| Q1–Q4 chấp nhận theo đề xuất; Registry S0 duyệt chính thức (giữ lỗi kép `BINDING_SOURCE_NOT_ALLOWED` + `PROP_INVALID`; lock chưa bảo vệ `allowFilters` — chấp nhận, ghi nợ) — 2026-12-01 | người |
