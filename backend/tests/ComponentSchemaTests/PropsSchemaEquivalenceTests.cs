@@ -117,6 +117,48 @@ public sealed class PropsSchemaEquivalenceTests
         yield return new object[] { "filter take không khai", """{"source":{"source":"Service","take":6}}""", false };
     }
 
+    [Theory]
+    [MemberData(nameof(C1BlockCases))]
+    public void C1Blocks_ValidateLikeZod(string componentType, string caseName, string json, bool expectedValid)
+    {
+        var schema = GetSchema(componentType);
+        var element = JsonDocument.Parse(json).RootElement;
+
+        var result = schema.Evaluate(element);
+
+        Assert.True(result.IsValid == expectedValid, $"{componentType} case '{caseName}': mong đợi {expectedValid}, JsonSchema.Net trả {result.IsValid}");
+    }
+
+    /// <summary>WEBSITE-009 R3 — khối C1 + Hero eyebrow/cta2; icon đóng (#123) qua FeatureGrid. Cùng bộ case với schema-equivalence.test.ts.</summary>
+    public static IEnumerable<object[]> C1BlockCases()
+    {
+        yield return new object[] { "Hero", "eyebrow hợp lệ", """{"eyebrow":"Spa thảo dược"}""", true };
+        yield return new object[] { "Hero", "eyebrow vượt maxLength 60", $$"""{"eyebrow":"{{new string('x', 61)}}"}""", false };
+        yield return new object[] { "Hero", "cta2 hợp lệ", """{"cta2":{"label":"Xem bảng giá","target":{"kind":"anchor","nodeId":"c_price1"}}}""", true };
+        yield return new object[] { "Hero", "cta2.target sai kind", """{"cta2":{"target":{"kind":"productCategory","categoryId":"x"}}}""", false };
+        yield return new object[] { "FeatureGrid", "rỗng", "{}", true };
+        yield return new object[] { "FeatureGrid", "icon trong bộ", """{"items":[{"title":"Sạch sẽ","icon":"Sparkles"}]}""", true };
+        yield return new object[] { "FeatureGrid", "icon lạ (ngoài config/icon-set.json)", """{"items":[{"title":"Sạch sẽ","icon":"NotARealIcon"}]}""", false };
+        yield return new object[] { "FeatureGrid", "icon sai hoa thường", """{"items":[{"icon":"sparkles"}]}""", false };
+        yield return new object[] { "FeatureGrid", "icon số", """{"items":[{"icon":1}]}""", false };
+        yield return new object[] { "FeatureGrid", "columns 3", """{"columns":"3"}""", true };
+        yield return new object[] { "FeatureGrid", "columns 5 ngoài enum", """{"columns":"5"}""", false };
+        yield return new object[] { "FeatureGrid", "columns số 3 (select là chuỗi)", """{"columns":3}""", false };
+        yield return new object[] { "FeatureGrid", "items rỗng", """{"items":[]}""", false };
+        yield return new object[] { "FeatureGrid", "items 13 vượt maxItems", "{\"items\":[" + string.Join(",", Enumerable.Repeat("{}", 13)) + "]}", false };
+        yield return new object[] { "ImageText", "hợp lệ", """{"body":"<p>x</p>","image":{"imageId":"a"},"imagePosition":"right"}""", true };
+        yield return new object[] { "ImageText", "imagePosition lạ", """{"imagePosition":"top"}""", false };
+        yield return new object[] { "Steps", "items 9 vượt maxItems", "{\"items\":[" + string.Join(",", Enumerable.Repeat("{}", 9)) + "]}", false };
+        yield return new object[] { "CtaBand", "hợp lệ", """{"heading":"Đặt lịch","cta":{"label":"Gọi ngay"},"cta2":{"label":"Nhắn tin"},"image":{"imageId":"a"}}""", true };
+        yield return new object[] { "CtaBand", "image thiếu imageId", """{"image":{}}""", false };
+        yield return new object[] { "Testimonials", "quote vượt 500", $$"""{"items":[{"quote":"{{new string('x', 501)}}"}]}""", false };
+        yield return new object[] { "Testimonials", "hợp lệ", """{"items":[{"quote":"Rất hài lòng","name":"Lan","avatar":{"imageId":"a"}}]}""", true };
+        yield return new object[] { "Stats", "value số", """{"items":[{"value":98}]}""", false };
+        yield return new object[] { "Stats", "items 7 vượt maxItems", "{\"items\":[" + string.Join(",", Enumerable.Repeat("{}", 7)) + "]}", false };
+        yield return new object[] { "Faq", "hợp lệ", """{"items":[{"question":"Có cần đặt trước?","answer":"<p>Nên</p>"}]}""", true };
+        yield return new object[] { "Faq", "items 31 vượt maxItems", "{\"items\":[" + string.Join(",", Enumerable.Repeat("{}", 31)) + "]}", false };
+    }
+
     private static JsonSchema GetSchema(string componentType)
     {
         var schemaNode = PropsSchemas.Value[componentType]

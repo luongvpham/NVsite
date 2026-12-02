@@ -9,6 +9,12 @@ describe('componentManifests (nguồn nhãn cho palette)', () => {
     expect(componentManifests.map((m) => m.type).sort()).toEqual(Object.keys(rules).sort());
   });
 
+  it('đủ 13 type sau WEBSITE-009 R3 (6 cũ + 7 khối C1)', () => {
+    expect(componentManifests.map((m) => m.type).sort()).toEqual(
+      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'],
+    );
+  });
+
   it('variant của manifest khớp variant trong tree-rules, và đều có nhãn', () => {
     for (const manifest of componentManifests) {
       expect(manifest.variants.map((v) => v.key).sort(), manifest.type).toEqual([...(rules[manifest.type]?.variants ?? [])].sort());

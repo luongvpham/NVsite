@@ -47,6 +47,19 @@ const CASES: Record<string, Record<string, unknown>> = {
   'Section/Section01': { background: 'primary' },
   'Section/Section02': { background: 'primary' },
   'RichText/RichText01': { content: '<p>Xin chào</p>' },
+  // WEBSITE-009 R3 — stub khối C1 (render thật ở S1)
+  'FeatureGrid/FeatureGrid01': { heading: 'Vì sao chọn', items: [{ icon: 'Sparkles', title: 'Sạch sẽ' }] },
+  'FeatureGrid/FeatureGrid02': { heading: 'Vì sao chọn', items: [{ title: 'Sạch sẽ' }] },
+  'ImageText/ImageText01': { heading: 'Về chúng tôi', imagePosition: 'left' },
+  'ImageText/ImageText02': { heading: 'Về chúng tôi', imagePosition: 'right' },
+  'Steps/Steps01': { heading: 'Quy trình', items: [{ title: 'Tư vấn' }, { title: 'Thực hiện' }] },
+  'Steps/Steps02': { heading: 'Quy trình', items: [{ title: 'Tư vấn' }] },
+  'CtaBand/CtaBand01': { heading: 'Đặt lịch ngay', cta: { label: 'Đặt lịch' } },
+  'CtaBand/CtaBand02': { heading: 'Đặt lịch ngay', cta: { label: 'Đặt lịch' } },
+  'Testimonials/Testimonials01': { heading: 'Khách nói gì', items: [{ quote: 'Rất hài lòng', name: 'Lan' }] },
+  'Testimonials/Testimonials02': { heading: 'Khách nói gì', items: [{ quote: 'Rất hài lòng', name: 'Lan' }] },
+  'Stats/Stats01': { heading: 'Con số', items: [{ value: '10+', label: 'Năm kinh nghiệm' }] },
+  'Faq/Faq01': { heading: 'Hỏi đáp', items: [{ question: 'Có cần đặt trước?' }] },
 };
 
 const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}): string => {
@@ -63,7 +76,7 @@ const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}):
 const STATIC_CHROME_CLASSES = /\b(bg-primary|text-primary-foreground|text-muted-foreground|bg-muted|border-border|bg-white|text-black|bg-background|text-foreground)\b/;
 
 describe('mọi variant: không còn màu của chrome tĩnh', () => {
-  it('đủ 9 variant được phủ (thêm variant mới → phải thêm ca ở đây)', () => {
+  it('đủ 21 variant được phủ (thêm variant mới → phải thêm ca ở đây)', () => {
     expect(Object.keys(registryMap).sort()).toEqual(Object.keys(CASES).sort());
   });
 
@@ -76,6 +89,16 @@ describe('mọi variant: không còn màu của chrome tĩnh', () => {
 
   it.each(Object.keys(CASES).filter((key) => key !== 'RichText/RichText01'))('%s đọc biến --vs-*', (key) => {
     expect(render(key)).toContain('var(--vs-');
+  });
+});
+
+describe('stub khối C1 (WEBSITE-009 R3) — khối mới thả không có props', () => {
+  const C1 = Object.keys(CASES).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
+  it('đủ 12 variant C1', () => {
+    expect(C1).toHaveLength(12);
+  });
+  it.each(C1)('%s: props rỗng {} không ném lỗi', (key) => {
+    expect(() => render(key, {})).not.toThrow();
   });
 });
 

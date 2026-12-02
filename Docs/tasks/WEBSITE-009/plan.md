@@ -240,9 +240,9 @@ variant (khung tối thiểu, dùng `var(--vs-*)`) → ca `CASES` ở `theme-var
 `tests/op-rules.test.ts:24,35` và `tests/public-exports.test.ts:83`. Hero: thêm `eyebrow`, `cta2` vào `props` và
 `usesProps` của cả hai variant, **không** vào `requiresProps`. Mọi richText khai `profile` có trong
 `config/sanitize-profiles.json`, mọi image khai preset có trong `config/image-presets.json`.
-- [ ] Test trước: `tests/gen-registry.test.ts` (describe cho mỗi type mới: requiresProps ⊆ usesProps, `maxItems` đúng bảng) · `tests/manifests.test.ts` · fixture `tests/fixtures/tree/valid-c1-blocks.json` (mỗi variant mới một node, props đủ) qua `fixtures-tree.test.ts`
-- [ ] FAIL → hiện thực → PASS · `pnpm gen:registry` xanh
-- [ ] Commit `feat(registry): FeatureGrid, ImageText, Steps, CtaBand, Testimonials, Stats, Faq + Hero eyebrow/cta2 (WEBSITE-009)`
+- [x] Test trước: `tests/gen-registry.test.ts` (describe cho mỗi type mới: requiresProps ⊆ usesProps, `maxItems` đúng bảng) · `tests/manifests.test.ts` · fixture `tests/fixtures/tree/valid-c1-blocks.json` (mỗi variant mới một node, props đủ) qua `fixtures-tree.test.ts`
+- [x] FAIL → hiện thực → PASS · `pnpm gen:registry` xanh
+- [x] Commit `feat(registry): FeatureGrid, ImageText, Steps, CtaBand, Testimonials, Stats, Faq + Hero eyebrow/cta2 (WEBSITE-009)`
 
 ### R4: Lock + kết thúc S0
 - [ ] `pnpm registry:lock` → `check-additive` xanh, không vi phạm (chỉ type/variant/prop mới)

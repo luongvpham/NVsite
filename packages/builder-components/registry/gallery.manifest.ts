@@ -17,7 +17,7 @@ export default {
     {
       key: 'Gallery01',
       label: 'Lưới 3 cột',
-      description: 'Dùng khi có từ 3 ảnh trở lên và muốn khách xem được toàn bộ cùng lúc dạng lưới 2–4 cột. Không dùng khi ảnh quá nhiều hoặc khổ không đồng đều; khi đó chọn Gallery02.',
+      description: 'Dùng khi có từ 3 ảnh trở lên và muốn khách xem được toàn bộ cùng lúc dạng lưới 2–4 cột. Không dùng khi có quá nhiều ảnh; khi đó chọn Gallery02.',
       preview: 'gallery/g01.webp',
       usesProps: ['heading', 'items', 'columns'],
       requiresProps: ['items'],

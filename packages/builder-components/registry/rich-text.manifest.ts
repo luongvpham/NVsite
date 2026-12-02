@@ -17,7 +17,7 @@ export default {
     {
       key: 'RichText01',
       label: 'Một cột',
-      description: 'Dùng cho đoạn văn bản dài đọc theo một cột, căn trái hoặc đều hai bên. Không dùng cho nội dung ngắn kèm ảnh hay nút bấm; khi đó chọn khối có ảnh hoặc Banner.',
+      description: 'Dùng cho đoạn văn bản dài đọc theo một cột, căn trái hoặc đều hai bên. Không dùng cho nội dung ngắn cần ảnh minh hoạ hay nút bấm; khi đó chọn ImageText01.',
       preview: 'richtext/r01.webp',
       usesProps: ['content', 'align'],
       requiresProps: ['content'],

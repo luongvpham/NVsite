@@ -21,7 +21,7 @@ export default {
     {
       key: 'ServiceHighlight01',
       label: 'Ảnh bên cạnh nội dung',
-      description: 'Dùng khi muốn khách chú ý tới một dịch vụ duy nhất, ảnh nằm cạnh phần chữ. Không dùng khi cần liệt kê nhiều dịch vụ; khi đó chọn Lưới dịch vụ. Dịch vụ bị xoá hoặc ẩn thì khối không hiển thị.',
+      description: 'Dùng khi muốn khách chú ý tới một dịch vụ duy nhất, ảnh nằm cạnh phần chữ. Không dùng khi cần liệt kê nhiều dịch vụ; khi đó chọn Lưới dịch vụ.',
       preview: 'servicehighlight/sh01.webp',
       usesProps: ['source'],
       requiresProps: ['source'],

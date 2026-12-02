@@ -2,12 +2,19 @@ import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
 import propsSchemasJson from '../generated/props-schemas.json';
 import {
+  ctaBandPropsSchema,
+  faqPropsSchema,
+  featureGridPropsSchema,
   galleryPropsSchema,
   heroPropsSchema,
+  imageTextPropsSchema,
   richTextPropsSchema,
   sectionPropsSchema,
   serviceGridPropsSchema,
   serviceHighlightPropsSchema,
+  statsPropsSchema,
+  stepsPropsSchema,
+  testimonialsPropsSchema,
 } from '../generated/props-schemas';
 
 /**
@@ -98,6 +105,91 @@ describe('Zod ↔ JSON Schema equivalence (#60)', () => {
       { name: 'serviceId số', value: { source: { source: 'Service', serviceId: 42 } } },
       { name: 'nguồn ServiceGroup không khai', value: { source: { source: 'ServiceGroup' } } },
       { name: 'filter take không khai', value: { source: { source: 'Service', take: 6 } } },
+    ]);
+  });
+  it('Hero — eyebrow + cta2 (WEBSITE-009 R3)', () => {
+    assertEquivalent(heroPropsSchema, propsSchemasJson.Hero, [
+      { name: 'eyebrow hợp lệ', value: { eyebrow: 'Spa thảo dược' } },
+      { name: 'eyebrow vượt maxLength 60', value: { eyebrow: 'x'.repeat(61) } },
+      { name: 'cta2 hợp lệ', value: { cta2: { label: 'Xem bảng giá', target: { kind: 'anchor', nodeId: 'c_price1' } } } },
+      { name: 'cta2.target sai kind', value: { cta2: { target: { kind: 'productCategory', categoryId: 'x' } } } },
+      { name: 'cta2.label vượt maxLength 40', value: { cta2: { label: 'x'.repeat(41) } } },
+    ]);
+  });
+
+  it('FeatureGrid — icon trong bộ đóng (#123, prop icon thật đầu tiên), columns enum, items 1–12', () => {
+    const item = (extra: Record<string, unknown>) => ({ items: [{ title: 'Sạch sẽ', ...extra }] });
+    assertEquivalent(featureGridPropsSchema, propsSchemasJson.FeatureGrid, [
+      { name: 'rỗng', value: {} },
+      { name: 'icon trong bộ', value: item({ icon: 'Sparkles' }) },
+      { name: 'icon lạ (ngoài config/icon-set.json)', value: item({ icon: 'NotARealIcon' }) },
+      { name: 'icon sai hoa thường', value: item({ icon: 'sparkles' }) },
+      { name: 'icon số', value: item({ icon: 1 }) },
+      { name: 'image item 800x600', value: item({ image: { imageId: 'a' } }) },
+      { name: 'link item external', value: item({ link: { kind: 'external', url: 'https://x.com' } }) },
+      { name: 'columns 3', value: { columns: '3' } },
+      { name: 'columns 5 ngoài enum', value: { columns: '5' } },
+      { name: 'columns số 3 (select là chuỗi)', value: { columns: 3 } },
+      { name: 'items rỗng', value: { items: [] } },
+      { name: 'items 13 vượt maxItems', value: { items: Array.from({ length: 13 }, () => ({ title: 'x' })) } },
+      { name: 'title vượt 80', value: item({ title: 'x'.repeat(81) }) },
+    ]);
+    // Không chỉ "hai bên đồng ý": icon lạ phải bị CẢ HAI từ chối, icon trong bộ được CẢ HAI nhận (#123).
+    const validateJson = ajv.compile(propsSchemasJson.FeatureGrid);
+    expect(featureGridPropsSchema.safeParse(item({ icon: 'NotARealIcon' })).success).toBe(false);
+    expect(validateJson(item({ icon: 'NotARealIcon' }))).toBe(false);
+    expect(featureGridPropsSchema.safeParse(item({ icon: 'Sparkles' })).success).toBe(true);
+    expect(validateJson(item({ icon: 'Sparkles' }))).toBe(true);
+  });
+
+  it('ImageText — imagePosition enum, body maxLength 2000, cta group', () => {
+    assertEquivalent(imageTextPropsSchema, propsSchemasJson.ImageText, [
+      { name: 'hợp lệ', value: { heading: 'Về chúng tôi', body: '<p>x</p>', image: { imageId: 'a' }, imagePosition: 'right' } },
+      { name: 'imagePosition lạ', value: { imagePosition: 'top' } },
+      { name: 'body vượt 2000', value: { body: 'x'.repeat(2001) } },
+      { name: 'cta hợp lệ', value: { cta: { label: 'Đặt lịch', target: { kind: 'systemPage', systemType: 'Booking' } } } },
+      { name: 'cta.target sai kind', value: { cta: { target: { kind: 'unknown' } } } },
+    ]);
+  });
+
+  it('Steps — items 1–8', () => {
+    assertEquivalent(stepsPropsSchema, propsSchemasJson.Steps, [
+      { name: 'hợp lệ', value: { items: [{ title: 'Tư vấn', description: 'Gặp <strong>chuyên viên</strong>' }] } },
+      { name: 'items 9 vượt maxItems', value: { items: Array.from({ length: 9 }, () => ({ title: 'x' })) } },
+      { name: 'title vượt 80', value: { items: [{ title: 'x'.repeat(81) }] } },
+    ]);
+  });
+
+  it('CtaBand — cta, cta2, image', () => {
+    assertEquivalent(ctaBandPropsSchema, propsSchemasJson.CtaBand, [
+      { name: 'hợp lệ', value: { heading: 'Đặt lịch', cta: { label: 'Gọi ngay' }, cta2: { label: 'Nhắn tin' }, image: { imageId: 'a' } } },
+      { name: 'heading vượt 120', value: { heading: 'x'.repeat(121) } },
+      { name: 'image thiếu imageId', value: { image: {} } },
+    ]);
+  });
+
+  it('Testimonials — quote 500, avatar, items 1–12', () => {
+    assertEquivalent(testimonialsPropsSchema, propsSchemasJson.Testimonials, [
+      { name: 'hợp lệ', value: { items: [{ quote: 'Rất hài lòng\nsẽ quay lại', name: 'Lan', role: 'Khách quen', avatar: { imageId: 'a' } }] } },
+      { name: 'quote vượt 500', value: { items: [{ quote: 'x'.repeat(501) }] } },
+      { name: 'items 13 vượt maxItems', value: { items: Array.from({ length: 13 }, () => ({ quote: 'x' })) } },
+    ]);
+  });
+
+  it('Stats — value 20, items 1–6', () => {
+    assertEquivalent(statsPropsSchema, propsSchemasJson.Stats, [
+      { name: 'hợp lệ', value: { items: [{ value: '98%', label: 'Khách quay lại' }] } },
+      { name: 'value vượt 20', value: { items: [{ value: 'x'.repeat(21) }] } },
+      { name: 'value số', value: { items: [{ value: 98 }] } },
+      { name: 'items 7 vượt maxItems', value: { items: Array.from({ length: 7 }, () => ({ value: '1' })) } },
+    ]);
+  });
+
+  it('Faq — question 200, answer 2000, items 1–30', () => {
+    assertEquivalent(faqPropsSchema, propsSchemasJson.Faq, [
+      { name: 'hợp lệ', value: { items: [{ question: 'Có cần đặt trước?', answer: '<p>Nên đặt trước</p>' }] } },
+      { name: 'question vượt 200', value: { items: [{ question: 'x'.repeat(201) }] } },
+      { name: 'items 31 vượt maxItems', value: { items: Array.from({ length: 31 }, () => ({ question: 'x' })) } },
     ]);
   });
 });
