@@ -217,7 +217,7 @@ describe('variant.description bắt buộc (WEBSITE-009 R1, #122)', () => {
     30_000,
   );
 
-  it('ai-tool-schema.json có description (không rỗng) cho MỌI variant của mọi manifest', async () => {
+  it('ai-tool-schema.json có description (không rỗng) cho MỌI variant của mọi manifest', () => {
     runGenRegistry();
     const schema = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'ai-tool-schema.json'), 'utf8')) as {
       add_component: { variant: { enum: string[] } };
