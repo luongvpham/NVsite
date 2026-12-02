@@ -245,11 +245,11 @@ variant (khung tối thiểu, dùng `var(--vs-*)`) → ca `CASES` ở `theme-var
 - [x] Commit `feat(registry): FeatureGrid, ImageText, Steps, CtaBand, Testimonials, Stats, Faq + Hero eyebrow/cta2 (WEBSITE-009)`
 
 ### R4: Lock + kết thúc S0
-- [ ] `pnpm registry:lock` → `check-additive` xanh, không vi phạm (chỉ type/variant/prop mới)
-- [ ] BE: `PropsSchemaEquivalenceTests.cs` có ca cho type mới · `dotnet test backend/tests/ComponentSchemaTests` xanh
-- [ ] `pnpm build && pnpm test` xanh
-- [ ] `changelog.md` mục S0 · **dừng chờ người duyệt Registry** (manifest, lock, icon-set, câu chữ `description`)
-- [ ] Commit `chore(registry): lock WEBSITE-009`
+- [x] `pnpm registry:lock` → `check-additive` xanh, không vi phạm (chỉ type/variant/prop mới)
+- [x] BE: `PropsSchemaEquivalenceTests.cs` có ca cho type mới · `dotnet test backend/tests/ComponentSchemaTests` xanh
+- [x] `pnpm build && pnpm test` xanh
+- [x] `changelog.md` mục S0 · **dừng chờ người duyệt Registry** (manifest, lock, icon-set, câu chữ `description`)
+- [x] Commit `chore(registry): lock WEBSITE-009`
 
 ## 10. Session S1: Frontend (mở SAU khi duyệt Registry)
 
