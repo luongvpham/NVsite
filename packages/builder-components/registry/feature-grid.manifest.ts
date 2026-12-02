@@ -31,7 +31,7 @@ export default {
     {
       key: 'FeatureGrid02',
       label: 'Thẻ có ảnh',
-      description: 'Dùng khi có ảnh thật cho từng thẻ, ví dụ ảnh từng gói dịch vụ hay từng khu vực của shop. Không dùng khi chưa đủ ảnh cho mọi thẻ; khi đó chọn FeatureGrid01.',
+      description: 'Dùng khi có ảnh thật cho từng thẻ, ví dụ ảnh từng khu vực, không gian hay thiết bị của shop. Không dùng khi chưa đủ ảnh cho mọi thẻ; khi đó chọn FeatureGrid01.',
       preview: 'featuregrid/fg02.webp',
       usesProps: ['heading', 'intro', 'columns', 'items'],
       requiresProps: ['items'],
