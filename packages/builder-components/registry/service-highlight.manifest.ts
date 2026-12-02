@@ -8,7 +8,7 @@ export default {
   type: 'ServiceHighlight',
   category: 'Service',
   label: 'Dịch vụ nổi bật',
-  description: 'Làm nổi bật một dịch vụ của shop: ảnh, tên, giá và mô tả.',
+  description: 'Dùng để giới thiệu riêng một dịch vụ chủ lực, ví dụ gói được đặt nhiều nhất, với ảnh, giá và mô tả đầy đủ. Muốn trình bày nhiều dịch vụ cùng lúc thì dùng Lưới dịch vụ.',
   icon: 'Star',
   acceptsChildren: false,
   allowedChildTypes: null,
@@ -21,6 +21,7 @@ export default {
     {
       key: 'ServiceHighlight01',
       label: 'Ảnh bên cạnh nội dung',
+      description: 'Dùng khi muốn khách chú ý tới một dịch vụ duy nhất, ảnh nằm cạnh phần chữ. Không dùng khi cần liệt kê nhiều dịch vụ; khi đó chọn Lưới dịch vụ. Dịch vụ bị xoá hoặc ẩn thì khối không hiển thị.',
       preview: 'servicehighlight/sh01.webp',
       usesProps: ['source'],
       requiresProps: ['source'],

@@ -4,7 +4,7 @@ export default {
   type: 'Hero',
   category: 'Content',
   label: 'Banner đầu trang',
-  description: 'Khối lớn đầu trang với tiêu đề, mô tả ngắn và nút hành động.',
+  description: 'Dùng làm khối mở đầu trang chủ hoặc trang giới thiệu, để nêu thông điệp chính của shop kèm một nút kêu gọi. Mỗi trang chỉ nên có một banner; các phần nội dung tiếp theo hãy dùng khối khác.',
   icon: 'Image',
   acceptsChildren: false,
   allowedChildTypes: null,
@@ -17,6 +17,7 @@ export default {
     {
       key: 'Hero01',
       label: 'Ảnh nền toàn khối',
+      description: 'Dùng khi shop có ảnh đẹp, khổ ngang, để ảnh phủ kín nền với tiêu đề nằm đè lên và tạo ấn tượng ngay đầu trang. Không dùng khi chưa có ảnh nền chất lượng; khi đó chọn Hero02.',
       preview: 'hero/hero01.webp',
       usesProps: ['title', 'subtitle', 'image', 'overlayOpacity', 'align', 'cta'],
       requiresProps: ['title', 'image'],
@@ -25,6 +26,7 @@ export default {
     {
       key: 'Hero02',
       label: 'Chia đôi: chữ trái, ảnh phải',
+      description: 'Dùng khi muốn chữ dễ đọc và ảnh chỉ là phần minh hoạ: chữ ở bên trái, ảnh ở bên phải, ảnh không bắt buộc. Không dùng khi muốn ảnh tràn toàn khối; khi đó chọn Hero01.',
       preview: 'hero/hero02.webp',
       usesProps: ['title', 'subtitle', 'image', 'align', 'cta'],
       requiresProps: ['title'],

@@ -197,6 +197,41 @@ describe('gen-registry — nhánh FAIL của cross-manifest invariants (§6.1) k
   );
 });
 
+describe('variant.description bắt buộc (WEBSITE-009 R1, #122)', () => {
+  // description đặt ngay sau `label`; khoá ghi đè đặt SAU `preview` nên thắng (khoá trùng: cuối cùng được dùng).
+  it.each([
+    ['thiếu (undefined)', 'description: undefined,'],
+    ['rỗng', "description: '',"],
+  ])(
+    'FAIL khi một variant có description %s',
+    (_name, override) => {
+      const { code, stderr } = runGenRegistryOnCopy(
+        'hero.manifest.ts',
+        "preview: 'hero/hero02.webp',",
+        `preview: 'hero/hero02.webp',
+      ${override}`,
+      );
+      expect(code).not.toBe(0);
+      expect(stderr).toContain('description');
+    },
+    30_000,
+  );
+
+  it('ai-tool-schema.json có description (không rỗng) cho MỌI variant của mọi manifest', async () => {
+    runGenRegistry();
+    const schema = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'ai-tool-schema.json'), 'utf8')) as {
+      add_component: { variant: { enum: string[] } };
+      variantDescriptions: Record<string, string>;
+    };
+    const keys = schema.add_component.variant.enum;
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(schema.variantDescriptions[key], `variant ${key} thiếu description trong ai-tool-schema`).toBeTruthy();
+    }
+    expect(Object.keys(schema.variantDescriptions).sort()).toEqual([...keys].sort());
+  }, 60_000);
+});
+
 describe('gen-registry — binding.imagePresets (#86)', () => {
   it(
     'FAIL khi key của imagePresets không nằm trong sources',

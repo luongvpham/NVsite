@@ -570,6 +570,9 @@ function generateAiToolSchema(manifests: ComponentManifest[]): string {
   const componentTypes = manifests.map((m) => m.type);
   const variantKeys = manifests.flatMap((m) => m.variants.map((v) => v.key));
 
+  const variantDescriptions: Record<string, string> = {};
+  for (const m of manifests) for (const v of m.variants) variantDescriptions[v.key] = v.description;
+
   const aiSummaryTemplates: Record<string, string> = {};
   for (const m of manifests) aiSummaryTemplates[m.type] = m.aiSummary;
 
@@ -588,6 +591,7 @@ function generateAiToolSchema(manifests: ComponentManifest[]): string {
       componentId: { type: 'string', pattern: '^c_[a-zA-Z0-9_-]{5,}$' },
       toIndex: { type: 'integer', minimum: 0 },
     },
+    variantDescriptions,
     aiSummaryTemplates,
   };
 

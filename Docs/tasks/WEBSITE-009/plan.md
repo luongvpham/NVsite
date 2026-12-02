@@ -219,10 +219,10 @@ backend/tests/ComponentSchemaTests/PropsSchemaEquivalenceTests.cs   (R2/R4)
 Thêm `description: z.string().min(1)` vào `variantDefSchema` ([manifest-schema.ts:150-158](../../../packages/builder-components/meta/manifest-schema.ts#L150-L158))
 và vào interface `VariantDef` (`:246-254`). `generateAiToolSchema` (`scripts/gen-registry.ts:569`) đưa `description` của
 từng variant vào schema. Viết `description` cho 6 component cũ và các variant của chúng theo quy ước §4.
-- [ ] Test trước `tests/gen-registry.test.ts`: variant thiếu `description` ⇒ codegen fail · `ai-tool-schema.json` có `description` của mỗi variant
-- [ ] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`)
-- [ ] `pnpm gen:registry` không báo lock thay đổi (lock không chụp `description`)
-- [ ] Commit `feat(registry): variant.description bắt buộc + mô tả cho AI (#122)`
+- [x] Test trước `tests/gen-registry.test.ts`: variant thiếu `description` ⇒ codegen fail · `ai-tool-schema.json` có `description` của mỗi variant
+- [x] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`)
+- [x] `pnpm gen:registry` không báo lock thay đổi (lock không chụp `description`)
+- [x] Commit `feat(registry): variant.description bắt buộc + mô tả cho AI (#122)`
 
 ### R2: Bộ icon đóng (#123)
 `config/icon-set.json` = `{ "set": "lucide", "icons": [ ...khoảng 40 tên PascalCase của lucide-react ] }`, chọn theo lĩnh vực

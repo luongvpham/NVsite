@@ -4,7 +4,7 @@ export default {
   type: 'RichText',
   category: 'Content',
   label: 'Đoạn văn bản',
-  description: 'Văn bản định dạng: tiêu đề nhỏ, danh sách, liên kết.',
+  description: 'Dùng cho phần giới thiệu, câu chuyện thương hiệu hoặc chính sách cần nhiều chữ, có tiêu đề nhỏ, danh sách và liên kết. Không dùng để làm tiêu đề lớn đầu trang hay dàn trang nhiều cột; hãy dùng Banner đầu trang hoặc Khối chứa.',
   icon: 'Type',
   acceptsChildren: false,
   allowedChildTypes: null,
@@ -17,6 +17,7 @@ export default {
     {
       key: 'RichText01',
       label: 'Một cột',
+      description: 'Dùng cho đoạn văn bản dài đọc theo một cột, căn trái hoặc đều hai bên. Không dùng cho nội dung ngắn kèm ảnh hay nút bấm; khi đó chọn khối có ảnh hoặc Banner.',
       preview: 'richtext/r01.webp',
       usesProps: ['content', 'align'],
       requiresProps: ['content'],
