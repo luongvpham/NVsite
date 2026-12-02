@@ -39,6 +39,11 @@ function describeReference(reference: MediaReferenceDto): string {
     // #110: mọi bản publish gộp thành một mục; `isCurrent` = bản đang chạy có dùng ảnh.
     case MediaReferenceKind.SitePublication:
       return reference.isCurrent ? 'Website đang chạy' : 'Bản website đã publish trước đây';
+    // CATALOG-001: ảnh dịch vụ / nhóm dịch vụ (`name` là tên của chúng).
+    case MediaReferenceKind.Service:
+      return reference.name ? `Dịch vụ ${reference.name}` : 'Một dịch vụ';
+    case MediaReferenceKind.ServiceGroup:
+      return reference.name ? `Nhóm dịch vụ ${reference.name}` : 'Một nhóm dịch vụ';
   }
   // Không có `default`: contract thêm kind mới thì `pnpm typecheck` báo TS2366 ở đây (WEBSITE-004 đã lọt vì CI đỏ sẵn).
 }

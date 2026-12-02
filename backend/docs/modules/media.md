@@ -163,8 +163,9 @@ Các thao tác của shop (và Bước 4) **không xoá file nào**, ngoại tr�
 `Vsite.Application.Media.Jobs.MediaOrphanCleanupJob`; cấu hình `Jobs:MediaCleanup:OrphanGrace` (mặc định 7 ngày).
 
 - **"Ảnh đang dùng"** gom từ `IMediaUsageSource` (interface ở Media; Website cài ở `Infrastructure/Website`: tree draft của trang còn
-  sống, `snapshot.media` của bản publish còn giữ, `Page.OgImageId`, `Website.DefaultOgImageId`/`FaviconAssetId`; Media tự đọc `Shop.LogoId`).
-  Media không đọc bảng Website (#1, `ModuleBoundaryTests`).
+  sống, `snapshot.media` của bản publish còn giữ, `Page.OgImageId`, `Website.DefaultOgImageId`/`FaviconAssetId`; Catalog cài ở
+  `Infrastructure/Catalog` — CATALOG-001: `Service.ImageId` của dịch vụ **chưa xoá mềm** + `ShopServiceGroup.ImageId`; Media tự đọc `Shop.LogoId`).
+  Media không đọc bảng Website/Catalog (#1, `ModuleBoundaryTests`).
 - **Ứng viên:** `Clone`, `Direct`, `Library` đã xoá mềm, `Derivative` có bản gốc mất hoặc là ứng viên không được dùng.
   `Library` còn sống **không bao giờ** bị đánh dấu/xoá (`MediaAsset.MarkOrphaned` ném `MEDIA_ORPHAN_LIVE_LIBRARY`). Phái sinh được coi là
   đang dùng khi bản gốc đang dùng hoặc là Library sống.
@@ -176,7 +177,7 @@ Các thao tác của shop (và Bước 4) **không xoá file nào**, ngoại tr�
   gì**, Hangfire retry (nếu lần thu thập thứ hai — trước vòng xoá — ném thì các cập nhật đánh dấu/bỏ đánh dấu đã lưu được giữ; không phá huỷ). Trước vòng xoá job gom lại tập "đang dùng" một lần nữa. `ExecuteDelete` kiểm lại `ShopId`/`OrphanedAt`/Library.
 - **⚠️ Quy tắc bắt buộc:** entity/JSON nào lưu id `MediaAsset` (vd. ảnh `Service`/`ServiceGroup`) **phải đăng ký một `IMediaUsageSource` trong cùng task**. Không đăng ký ⇒ job thấy ảnh "không dùng" và xoá cứng nó sau grace (Clone/Direct/Derivative và Library xoá mềm là ứng viên bất kể module sở hữu).
 - **FK:** chỉ `Shop.LogoId → media_asset` là `Restrict` (FK chặn ⇒ rollback, file còn nguyên, log Warning). FK `Page.OgImageId`,
-  `Website.DefaultOgImageId`, `Website.FaviconAssetId` là `SET NULL` — chúng **không** chặn xoá; an toàn dựa vào tập "đang dùng".
+  `Website.DefaultOgImageId`, `Website.FaviconAssetId`, `Service.ImageId`, `ShopServiceGroup.ImageId` (CATALOG-001) là `SET NULL (cột)` — chúng **không** chặn xoá; an toàn dựa vào tập "đang dùng".
 - **Giới hạn đã biết:** (1) ảnh được dùng lại đúng trong vòng lặp xoá (sau ≥ 2 × grace không dùng) vẫn có cửa sổ race hẹp; (2) một draft
   hỏng validate chặn job ảnh của shop đó tới khi sửa; (3) `OrphanGrace=0` đánh dấu ngay clone picker mới tạo; (4) file không có record
   (`UploadShopLogoHandler` race, MEDIA-001 #10) job không thấy. Lệch/chưa làm: `Docs/tasks/WEBSITE-008/changelog.md`.

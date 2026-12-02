@@ -64,12 +64,15 @@ public interface IBindingSourceCatalog
 }
 
 /// <summary>Luật của một prop trong tree-rules.json. <c>Kind</c>: text/richText/image/binding/list/group/...</summary>
+/// <param name="AllowFilters">CATALOG-001 — chỉ với <c>binding</c>: filter được phép đứng cạnh <c>source</c> trong giá trị PHẲNG của binding
+/// (<c>{ source, groupId?, sort?, take? }</c>). Kiểu/khoảng của từng filter do <c>props-schemas.json</c> (cùng codegen) kiểm.</param>
 public sealed record TreePropRule(
     string Kind,
     string? Profile,
     IReadOnlyList<string>? Sources,
     string? Preset,
-    IReadOnlyDictionary<string, TreePropRule>? ItemProps);
+    IReadOnlyDictionary<string, TreePropRule>? ItemProps,
+    IReadOnlyList<string>? AllowFilters = null);
 
 /// <param name="AllowedChildTypes">null = không giới hạn (khi <paramref name="AcceptsChildren"/>).</param>
 /// <param name="RequiresProps">

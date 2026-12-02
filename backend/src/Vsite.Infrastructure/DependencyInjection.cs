@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddImagingModule(configuration);
         services.AddMediaModule();
         services.AddWebsiteModule();
+        services.AddCatalogModule();
         services.AddJobOptions(configuration);
 
         return services;
@@ -134,6 +135,25 @@ public static class DependencyInjection
         // WEBSITE-004 T6: con trỏ "bản đang chạy" trên IDistributedCache (Redis) — #109.
         services.AddSingleton<ISitePointerCache, Vsite.Infrastructure.Website.SitePointerCache>();
 
+        // CATALOG-001 T8 (#120) — port quét binding.serviceId/groupId trong draft + bản publish current (jsonb trong SQL).
+        services.AddScoped<Vsite.Application.Website.Interfaces.IServiceBindingUsageFinder, Vsite.Infrastructure.Website.ServiceBindingUsageFinder>();
+
+        return services;
+    }
+
+    // ---- Catalog (CATALOG-001) ----
+    private static IServiceCollection AddCatalogModule(this IServiceCollection services)
+    {
+        services.AddScoped<Vsite.Application.Catalog.CatalogCommit>();
+        services.AddSingleton<Vsite.Application.Catalog.Interfaces.IServiceBindingCache, Vsite.Infrastructure.Catalog.ServiceBindingCache>();
+
+        // T5 (#117) — ảnh dịch vụ/nhóm: "đang dùng" cho job dọn ảnh mồ côi + tham chiếu cho cảnh báo xoá ảnh khỏi thư viện.
+        services.AddScoped<IMediaUsageSource, Vsite.Infrastructure.Catalog.ServiceImageUsageSource>();
+        services.AddScoped<IMediaReferenceSource, Vsite.Infrastructure.Catalog.ServiceImageReferenceSource>();
+
+        // T8 (#120) — Catalog cài port tham chiếu trang của Website: cảnh báo xoá trang + gỡ DetailPageId khi xoá mềm trang.
+        services.AddScoped<Vsite.Application.Website.Interfaces.IPageReferenceSource, Vsite.Infrastructure.Catalog.ServiceDetailPageReferenceSource>();
+
         return services;
     }
 
@@ -145,6 +165,7 @@ public static class DependencyInjection
         // thread-safe/stateless, tests thay bằng FakeTimeProvider qua override DI khi cần.
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<MediaAssetWriter>();
+        services.AddScoped<IBusinessImageDerivatives, BusinessImageDerivatives>(); // CATALOG-001 — ảnh Library có sẵn + phái sinh
 
         // T8, MEDIA-001 (#77) — Public Contract cho Bước 5 (Website/PageDraft).
         services.AddScoped<IMediaReferenceValidator, MediaReferenceValidator>();

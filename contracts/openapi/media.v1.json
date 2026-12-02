@@ -947,6 +947,23 @@
             "type": "boolean",
             "default": null,
             "nullable": true
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "nullable": true
+          },
+          "serviceGroupId": {
+            "type": "integer",
+            "format": "int32",
+            "default": null,
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "default": null,
+            "nullable": true
           }
         }
       },
@@ -957,7 +974,9 @@
           "SitePublication",
           "PageOgImage",
           "WebsiteOgImage",
-          "WebsiteFavicon"
+          "WebsiteFavicon",
+          "Service",
+          "ServiceGroup"
         ]
       },
       "MediaReferencesDto": {

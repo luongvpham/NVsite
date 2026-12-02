@@ -1,4 +1,9 @@
-import type { SiteSnapshot } from '@vsite/builder-components';
+import {
+  pruneBindingData,
+  SERVICE_BINDING_BLOCK_TYPES,
+  type ServiceBindingData,
+  type SiteSnapshot,
+} from '@vsite/builder-components';
 import { SiteDataError, SiteFetchError, SiteResultKind, type SiteResult, type SiteShop } from './site-client';
 import { isReservedShopSitePath, selectPage } from '../lib/select-page';
 import { resolveSiteHost } from './site-host';
@@ -44,6 +49,11 @@ export type SiteLoaderData =
       readonly kind: typeof SiteLoaderKind.Site;
       readonly shop: SiteShop;
       readonly snapshot: SiteLoaderSnapshot;
+      /**
+       * Dữ liệu dịch vụ bind (CATALOG-001, #119) — CHỈ item mà các khối dịch vụ của TRANG HIỆN TẠI dùng (R14).
+       * Trang không có khối dịch vụ ⇒ `{ groups: [], services: [] }`. Lỗi gọi BE ⇒ rỗng (G5).
+       */
+      readonly bindingData: JsonSafe<ServiceBindingData>;
       readonly publishedAt: string;
       /** Path request (bắt đầu bằng `/`); `selectPage(snapshot, path)` cho biết trang nào (không khớp → status 404). */
       readonly path: string;
@@ -72,6 +82,8 @@ export interface LoadSiteDeps {
   readonly origin: string;
   /** Nhận host đã chuẩn hoá (kind `shop` của `resolveSiteHost`). */
   readonly fetchSite: (host: string) => Promise<SiteResult>;
+  /** Dữ liệu dịch vụ bind sống theo host (CATALOG-001). Không truyền ⇒ luôn rỗng. */
+  readonly fetchServices?: (host: string) => Promise<ServiceBindingData>;
   /** Đồng hồ server — chỉ gọi khi cần `year`. */
   readonly now: () => Date;
   /** Log server-side; `error.cause` có thể chứa BE URL/ProblemDetails — không bao giờ ra HTML. */
@@ -84,6 +96,31 @@ const vietnamYear = (d: Date): number => new Date(d.getTime() + VN_UTC_OFFSET_MS
 
 const SHOP_HEADERS ={ 'Cache-Control': SITE_HTML_CACHE_CONTROL } as const;
 const shop = (status: SiteHttpStatus, data: SiteLoaderData): SiteLoadOutcome => ({ status, headers: SHOP_HEADERS, data });
+
+const EMPTY_BINDING_DATA: ServiceBindingData = { groups: [], services: [] };
+
+/** Khối dịch vụ nào trong cây trang (duyệt toàn bộ, kể cả lồng trong Section). */
+function hasServiceBlocks(node: unknown): boolean {
+  if (typeof node !== 'object' || node === null) return false;
+  const n = node as { type?: unknown; children?: unknown };
+  if (typeof n.type === 'string' && SERVICE_BINDING_BLOCK_TYPES.has(n.type)) return true;
+  return Array.isArray(n.children) && n.children.some(hasServiceBlocks);
+}
+
+/**
+ * Gọi BE chỉ khi trang có khối dịch vụ, rồi cắt còn đúng item được dùng (R14). Lỗi ⇒ log + rỗng: dữ liệu phụ không làm
+ * sập trang (G5). Gọi SAU `fetchSite` (cần biết cây trang) — trang không có khối không tốn request nào.
+ */
+async function loadBindingData(host: string, tree: unknown, deps: LoadSiteDeps): Promise<ServiceBindingData> {
+  if (!deps.fetchServices || !hasServiceBlocks(tree)) return EMPTY_BINDING_DATA;
+  try {
+    const all = await deps.fetchServices(host);
+    return pruneBindingData(tree as Parameters<typeof pruneBindingData>[0], all);
+  } catch (error) {
+    deps.logError('[loadSite] không tải được dữ liệu dịch vụ, coi như rỗng', error);
+    return EMPTY_BINDING_DATA;
+  }
+}
 
 export async function loadSiteForHost(rawHost: string, path: string, deps: LoadSiteDeps): Promise<SiteLoadOutcome> {
   const resolved = resolveSiteHost(rawHost, deps.rootDomain);
@@ -116,16 +153,20 @@ export async function loadSiteForHost(rawHost: string, path: string, deps: LoadS
       return shop(404, { kind: SiteLoaderKind.NotFound });
     case SiteResultKind.Suspended:
       return shop(503, { kind: SiteLoaderKind.Suspended, shop: result.shop });
-    case SiteResultKind.Site:
+    case SiteResultKind.Site: {
       // T5: không có trang khớp path → 404 ngay ở server; data vẫn mang site để vẽ NotFound trong layout.
-      return shop(selectPage(result.snapshot, path).kind === 'page' ? 200 : 404, {
+      const selection = selectPage(result.snapshot, path);
+      const bindingData = await loadBindingData(resolved.host, selection.page?.tree, deps);
+      return shop(selection.kind === 'page' ? 200 : 404, {
         kind: SiteLoaderKind.Site,
         shop: result.shop,
         snapshot: result.snapshot as SiteLoaderSnapshot, // chỉ đổi kiểu, dữ liệu là JSON
+        bindingData: bindingData as JsonSafe<ServiceBindingData>,
         publishedAt: result.publishedAt,
         path,
         year: vietnamYear(deps.now()),
         origin: deps.origin,
       });
+    }
   }
 }

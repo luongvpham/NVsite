@@ -16,12 +16,14 @@ import type {
 
 import {
   PageKind,
+  PageReferenceKind,
   WebsiteStatus
 } from '.././model';
 import type {
   NavigationDto,
   PageDraftDto,
   PageDto,
+  PageReferencesDto,
   PublicationDto,
   SaveNavigationResultDto,
   SavePageDraftResultDto,
@@ -39,6 +41,8 @@ export const getListPagesResponseMock = (): PageDto[] => (Array.from({ length: f
 export const getCreatePageResponseMock = (overrideResponse: Partial< PageDto > = {}): PageDto => ({id: faker.string.uuid(), kind: faker.helpers.arrayElement(Object.values(PageKind)), systemType: faker.helpers.arrayElement(['Contact','NotFound','ProductListing','ProductDetail','ProductSearch','Booking'] as const), slug: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), title: faker.string.alpha({length: {min: 10, max: 20}}), seoTitle: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), seoDescription: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ogImageId: faker.helpers.arrayElement([faker.string.uuid(), null]), noIndex: faker.datatype.boolean(), isEnabled: faker.datatype.boolean(), sortOrder: faker.number.int({min: undefined, max: undefined}), isHomePage: faker.datatype.boolean(), isDirty: faker.datatype.boolean(), deletable: faker.datatype.boolean(), updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
 
 export const getUpdatePageResponseMock = (overrideResponse: Partial< PageDto > = {}): PageDto => ({id: faker.string.uuid(), kind: faker.helpers.arrayElement(Object.values(PageKind)), systemType: faker.helpers.arrayElement(['Contact','NotFound','ProductListing','ProductDetail','ProductSearch','Booking'] as const), slug: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), title: faker.string.alpha({length: {min: 10, max: 20}}), seoTitle: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), seoDescription: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ogImageId: faker.helpers.arrayElement([faker.string.uuid(), null]), noIndex: faker.datatype.boolean(), isEnabled: faker.datatype.boolean(), sortOrder: faker.number.int({min: undefined, max: undefined}), isHomePage: faker.datatype.boolean(), isDirty: faker.datatype.boolean(), deletable: faker.datatype.boolean(), updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, ...overrideResponse})
+
+export const getGetPageReferencesResponseMock = (overrideResponse: Partial< PageReferencesDto > = {}): PageReferencesDto => ({references: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(PageReferenceKind)), id: faker.string.uuid(), name: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
 
 export const getGetPageDraftResponseMock = (overrideResponse: Partial< PageDraftDto > = {}): PageDraftDto => ({tree: {}, version: faker.number.int({min: undefined, max: undefined}), isDirty: faker.datatype.boolean(), updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`, page: {id: faker.string.uuid(), kind: faker.helpers.arrayElement(Object.values(PageKind)), systemType: faker.helpers.arrayElement(['Contact','NotFound','ProductListing','ProductDetail','ProductSearch','Booking'] as const)}, ...overrideResponse})
 
@@ -125,6 +129,18 @@ export const getDeletePageMockHandler = (overrideResponse?: void | ((info: Param
     return new HttpResponse(null,
       { status: 204,
         
+      })
+  }, options)
+}
+
+export const getGetPageReferencesMockHandler = (overrideResponse?: PageReferencesDto | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PageReferencesDto> | PageReferencesDto), options?: RequestHandlerOptions) => {
+  return http.get('*/api/shops/:shopId/website/pages/:pageId/references', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetPageReferencesResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
       })
   }, options)
 }
@@ -243,6 +259,7 @@ export const getWebsiteMock = () => [
   getCreatePageMockHandler(),
   getUpdatePageMockHandler(),
   getDeletePageMockHandler(),
+  getGetPageReferencesMockHandler(),
   getGetPageDraftMockHandler(),
   getSavePageDraftMockHandler(),
   getGetThemeMockHandler(),

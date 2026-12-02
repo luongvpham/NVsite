@@ -5,6 +5,7 @@ import { buildOrigin } from './origin';
 import { loadSiteForHost, SITE_HTML_CACHE_CONTROL, SiteLoaderKind, type SiteLoaderData } from './load-site-core';
 import { parseLoadSiteInput } from './load-site-input';
 import { fetchPublishedSite } from './site-client';
+import { fetchPublicServices } from './services-client';
 
 /**
  * Vỏ mỏng của loader Shop Site (WEBSITE-005 T4). Endpoint RPC gọi được từ ngoài nên:
@@ -31,6 +32,7 @@ export const loadSite = createServerFn({ method: 'GET' })
       rootDomain,
       origin,
       fetchSite: fetchPublishedSite,
+      fetchServices: fetchPublicServices,
       now: () => new Date(),
       logError: (message, error) => {
         console.error(message, error);

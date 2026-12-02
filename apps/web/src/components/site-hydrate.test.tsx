@@ -73,6 +73,7 @@ function loaderData(path: string): SiteData {
   const data: SiteData = {
     kind: SiteLoaderKind.Site,
     shop: { name: 'Spa ABC', logoUrl: '/media/s/abc/logo.png' },
+    bindingData: { groups: [], services: [] },
     snapshot: SNAPSHOT as SiteData['snapshot'],
     publishedAt: '2026-12-31T20:00:00+00:00',
     path,

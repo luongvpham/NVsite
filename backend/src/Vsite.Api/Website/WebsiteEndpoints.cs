@@ -22,6 +22,7 @@ using Vsite.Application.Website.Exceptions;
 using Vsite.Application.Website.Options;
 using Vsite.Application.Website.Queries.GetNavigation;
 using Vsite.Application.Website.Queries.GetPageDraft;
+using Vsite.Application.Website.Queries.GetPageReferences;
 using Vsite.Application.Website.Queries.GetTheme;
 using Vsite.Application.Website.Queries.GetWebsite;
 using Vsite.Application.Website.Queries.ListPages;
@@ -131,6 +132,17 @@ public static class WebsiteEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesValidationProblem(StatusCodes.Status422UnprocessableEntity);
+
+        // CATALOG-001 T8 (#120) — dữ liệu module khác trỏ tới trang (vd. dịch vụ dùng làm trang chi tiết): cảnh báo, không chặn xoá.
+        website.MapGet("/pages/{pageId:guid}/references", async (Guid shopId, Guid pageId, ISender sender, CancellationToken ct) =>
+            Results.Ok(await sender.Send(new GetPageReferencesQuery(pageId), ct)))
+            .WithName("getPageReferences")
+            .RequireAuthorization(AuthPolicies.RequireGlobalScope)
+            .RequireOwner()
+            .Produces<PageReferencesDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         website.MapDelete("/pages/{pageId:guid}", async (Guid shopId, Guid pageId, ISender sender, CancellationToken ct) =>
         {

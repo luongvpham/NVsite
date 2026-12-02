@@ -1,15 +1,42 @@
 // GENERATED — DO NOT EDIT (pnpm gen:api → scripts/lib/barrel.mjs)
 
+// catalog
+export * from './catalog/catalog/catalog';
+export * from './catalog/model/bindingDetailPageDto';
+export * from './catalog/model/bindingImageDerivativeDto';
+export * from './catalog/model/bindingImageDto';
+export * from './catalog/model/bindingServiceDto';
+export * from './catalog/model/bindingServiceDtoDetailPage';
+export * from './catalog/model/bindingServiceDtoImage';
+export * from './catalog/model/bindingServiceGroupDto';
+export * from './catalog/model/bindingServiceGroupDtoImage';
+export * from './catalog/model/bindingUsageDto';
+export * from './catalog/model/bindingUsageWhere';
+export * from './catalog/model/createServiceCommand';
+export * from './catalog/model/createServiceGroupCommand';
+export * from './catalog/model/httpValidationProblemDetails';
+export * from './catalog/model/httpValidationProblemDetailsErrors';
+export * from './catalog/model/mediaAssetDto';
+export * from './catalog/model/problemDetails';
+export * from './catalog/model/reorderServiceGroupsRequest';
+export * from './catalog/model/reorderServicesRequest';
+export * from './catalog/model/serviceBindingDataDto';
+export * from './catalog/model/serviceDto';
+export * from './catalog/model/serviceDtoImage';
+export * from './catalog/model/serviceGroupDto';
+export * from './catalog/model/serviceGroupDtoImage';
+export * from './catalog/model/serviceStatus';
+export * from './catalog/model/updateServiceGroupRequest';
+export * from './catalog/model/updateServiceRequest';
+export * from './catalog/catalog.zod';
+
 // identity
 export * from './identity/identity/identity';
 export * from './identity/model/accessTokenResponse';
 export * from './identity/model/changePasswordRequest';
 export * from './identity/model/forgotPasswordRequest';
-export * from './identity/model/httpValidationProblemDetails';
-export * from './identity/model/httpValidationProblemDetailsErrors';
 export * from './identity/model/loginRequest';
 export * from './identity/model/meDto';
-export * from './identity/model/problemDetails';
 export * from './identity/model/registerRequest';
 export * from './identity/model/registerResult';
 export * from './identity/model/resetPasswordRequest';
@@ -24,7 +51,6 @@ export * from './media/model/getAssetsByIdsParams';
 export * from './media/model/getDerivativesParams';
 export * from './media/model/iFormFile';
 export * from './media/model/listLibraryParams';
-export * from './media/model/mediaAssetDto';
 export * from './media/model/mediaReferenceDto';
 export * from './media/model/mediaReferenceKind';
 export * from './media/model/mediaReferencesDto';
@@ -65,6 +91,9 @@ export * from './website/model/pageDraftDto';
 export * from './website/model/pageDraftPageDto';
 export * from './website/model/pageDto';
 export * from './website/model/pageKind';
+export * from './website/model/pageReferenceDto';
+export * from './website/model/pageReferenceKind';
+export * from './website/model/pageReferencesDto';
 export * from './website/model/publicationDto';
 export * from './website/model/publishWebsiteBody';
 export * from './website/model/publishWebsiteRequest';

@@ -2,9 +2,7 @@
   "description": "R3/#65: binding.source = \"Review\" (không có trong config/binding-sources.json).",
   "pageKind": "Composable",
   "expect": "invalid",
-  "errorCodes": [
-    "BINDING_SOURCE_NOT_ALLOWED"
-  ],
+  "errorCodes": ["BINDING_SOURCE_NOT_ALLOWED", "PROP_INVALID"],
   "tree": {
     "schemaVersion": 1,
     "id": "root",

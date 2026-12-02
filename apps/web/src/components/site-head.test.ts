@@ -30,6 +30,7 @@ function site(
   return {
     kind: SiteLoaderKind.Site,
     shop: { name: 'Spa ABC', logoUrl: null },
+    bindingData: { groups: [], services: [] },
     snapshot: {
       defaultLocale: snap.defaultLocale ?? 'vi',
       seo: { defaultTitle: null, defaultDescription: null, ogImageId: null, faviconAssetId: null, ...snap.seo },

@@ -39,7 +39,8 @@ public sealed class MediaAssetConfiguration : IEntityTypeConfiguration<MediaAsse
 
         // [4] Đích của FK ghép (Quyết định #76): Shop(LogoId, Id) → MediaAsset(Id, ShopId) — khai
         // ở ShopLogoConfiguration.cs (phía Media, namespace Persistence dùng chung).
-        builder.HasAlternateKey(m => new { m.Id, m.ShopId });
+        // Ghim tên (CATALOG-001): thêm FK ghép từ bảng mới làm NamingConventions đổi tên sang "ak_media_assets_…" (lấy tên DbSet).
+        builder.HasAlternateKey(m => new { m.Id, m.ShopId }).HasName("ak_media_asset_id_shop_id");
 
         // [3] StorageKey duy nhất toàn hệ thống (Quyết định #75 — file bất biến).
         builder.HasIndex(m => m.StorageKey).IsUnique();

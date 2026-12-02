@@ -1,5 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { LinkValue } from '../meta/value-shapes';
+import { bindingMediaMap } from './binding/images';
+import { EMPTY_BINDING_DATA, type ServiceBindingData } from './binding/types';
 
 /**
  * Nguồn sự thật của render context nằm ở ĐÂY (builder-components), không phải builder-renderer,
@@ -24,6 +26,10 @@ export interface RenderContextValue {
   defaultLocale: string;
   /** Bước 4 — imageId → MediaRef, nạp trước khi render (SSR loader / dev-registry). Mặc định {}. */
   mediaMap: Readonly<Record<string, MediaRef>>;
+  /** CATALOG-001 (#119) — dữ liệu dịch vụ bind sống; khối tự gọi `resolveBinding`. Mặc định rỗng. */
+  bindingData: ServiceBindingData;
+  /** Editor/preview của Owner: khối rỗng hiện khung gợi ý thay vì ẩn (#121). Site công khai: false. */
+  editing: boolean;
   resolveImage: (imageId: string, preset: string) => string;
   resolveUrl: (link: LinkValue) => string;
 }
@@ -89,6 +95,8 @@ const defaultContextValue: RenderContextValue = {
   locale: 'vi',
   defaultLocale: 'vi',
   mediaMap: EMPTY_MEDIA_MAP,
+  bindingData: EMPTY_BINDING_DATA,
+  editing: false,
   resolveImage: defaultResolveImage,
   resolveUrl: defaultResolveUrl,
 };
@@ -102,11 +110,16 @@ export function RenderContextProvider({
   value?: Partial<RenderContextValue>;
   children: ReactNode;
 }) {
-  const mediaMap = value?.mediaMap ?? defaultContextValue.mediaMap;
+  const bindingData = value?.bindingData ?? defaultContextValue.bindingData;
+  // Ảnh của dữ liệu bind đi vào cùng `mediaMap` để `resolveImage` (#88) là đường duy nhất nối URL.
+  const hasBindingData = bindingData.services.length > 0 || bindingData.groups.length > 0;
+  const mediaMap = hasBindingData
+    ? { ...bindingMediaMap(bindingData), ...value?.mediaMap }
+    : (value?.mediaMap ?? defaultContextValue.mediaMap);
   // resolveImage mặc định phải đọc đúng mediaMap đã merge — nếu caller chỉ truyền `mediaMap` mà
   // không tự override `resolveImage`, thân thật vẫn phải tra đúng map đó, không phải EMPTY_MEDIA_MAP.
   const resolveImage = value?.resolveImage ?? createResolveImage(mediaMap);
-  const merged: RenderContextValue = { ...defaultContextValue, ...value, mediaMap, resolveImage };
+  const merged: RenderContextValue = { ...defaultContextValue, ...value, mediaMap, bindingData, resolveImage };
   return <RenderContext.Provider value={merged}>{children}</RenderContext.Provider>;
 }
 

@@ -30,6 +30,41 @@ const sanitizeProfiles = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 
 
 const NON_PROFILE_KEYS = new Set(['dangerous']);
 
+/**
+ * CATALOG-001 R1 — bảng CỐ ĐỊNH kiểu của từng filter binding. Giá trị binding trong tree là PHẲNG:
+ * `{ source, ...filter }`, key hợp lệ = `source` ∪ `allowFilters` của prop (key lạ bị từ chối, không strip).
+ * Filter khai trong manifest mà không có ở đây ⇒ codegen FAIL — thêm filter mới là sửa bảng này.
+ * Ba runtime (TS, Zod, JSON Schema) sinh từ cùng một dòng; uuid dùng `pattern` thay `format` vì `format`
+ * chỉ là annotation trong JSON Schema 2020-12 (Ajv/JsonSchema.Net không kiểm mặc định) — #60.
+ */
+const UUID_PATTERN = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+const BINDING_SORT_VALUES = ['SortOrder', 'PriceAsc', 'Newest'];
+const BINDING_FILTER_TYPES: Record<string, { ts: string; zod: string; jsonSchema: JsonSchemaObject }> = {
+  groupId: { ts: 'number | null', zod: 'z.number().int().nullable()', jsonSchema: { type: ['integer', 'null'] } },
+  serviceId: {
+    ts: 'string',
+    zod: `z.string().regex(new RegExp(${JSON.stringify(UUID_PATTERN)}))`,
+    jsonSchema: { type: 'string', pattern: UUID_PATTERN },
+  },
+  sort: {
+    ts: BINDING_SORT_VALUES.map((v) => JSON.stringify(v)).join(' | '),
+    zod: `z.enum([${BINDING_SORT_VALUES.map((v) => JSON.stringify(v)).join(', ')}])`,
+    jsonSchema: { type: 'string', enum: BINDING_SORT_VALUES },
+  },
+  take: { ts: 'number', zod: 'z.number().int().min(1).max(12)', jsonSchema: { type: 'integer', minimum: 1, maximum: 12 } },
+};
+
+function bindingFiltersOf(prop: { allowFilters?: string[] }): string[] {
+  return [...(prop.allowFilters ?? [])];
+}
+
+function bindingFilterType(filter: string): { ts: string; zod: string; jsonSchema: JsonSchemaObject } {
+  const type = Object.hasOwn(BINDING_FILTER_TYPES, filter) ? BINDING_FILTER_TYPES[filter] : undefined;
+  // checkPropInvariants đã FAIL trước khi tới đây — throw chỉ để thu hẹp kiểu.
+  if (!type) throw new Error(`binding filter '${filter}' không có trong bảng kiểu của codegen`);
+  return type;
+}
+
 function toKebabCase(pascalCase: string): string {
   return pascalCase.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
@@ -72,6 +107,17 @@ function checkPropInvariants(typeName: string, propName: string, prop: PropDef):
       if (!bindingSources.includes(source)) {
         fail(`${where}: binding source '${source}' không có trong config/binding-sources.json`);
       }
+    }
+
+    // CATALOG-001 R1 — filter phải nằm trong bảng kiểu cố định của codegen, không trùng, không đụng khoá `source`
+    const filters = bindingFiltersOf(prop);
+    for (const filter of filters) {
+      if (!Object.hasOwn(BINDING_FILTER_TYPES, filter)) {
+        fail(`${where}: allowFilters '${filter}' không có trong bảng kiểu filter của codegen (${Object.keys(BINDING_FILTER_TYPES).join(', ')})`);
+      }
+    }
+    if (new Set(filters).size !== filters.length) {
+      fail(`${where}: allowFilters có key trùng`);
     }
 
     // #86 — key của imagePresets phải ⊆ sources, value phải ⊆ config/image-presets.json
@@ -145,8 +191,11 @@ function propToTsType(prop: PropDef): string {
       return propsToTsInterfaceBody(prop.props);
     case 'list':
       return `Array<${propsToTsInterfaceBody(prop.itemProps)}>`;
-    case 'binding':
-      return '{ filters?: Record<string, unknown> }';
+    case 'binding': {
+      const source = prop.sources.map((s) => JSON.stringify(s)).join(' | ') || 'never';
+      const filters = bindingFiltersOf(prop).map((f) => `; ${f}?: ${bindingFilterType(f).ts}`).join('');
+      return `{ source: ${source}${filters} }`;
+    }
   }
 }
 
@@ -230,8 +279,14 @@ function propToZodExpr(prop: PropDef): string {
       if (prop.maxItems !== undefined) expr += `.max(${prop.maxItems})`;
       return expr;
     }
-    case 'binding':
-      return 'z.object({ filters: z.record(z.string(), z.unknown()).optional() })';
+    case 'binding': {
+      // .strict(): key ngoài source ∪ allowFilters bị từ chối (khớp additionalProperties: false của JSON Schema)
+      const fields = [
+        `source: z.enum([${prop.sources.map((s) => JSON.stringify(s)).join(', ')}])`,
+        ...bindingFiltersOf(prop).map((f) => `${f}: ${bindingFilterType(f).zod}.optional()`),
+      ];
+      return `z.object({ ${fields.join(', ')} }).strict()`;
+    }
   }
 }
 
@@ -315,8 +370,11 @@ function propToJsonSchema(prop: PropDef): JsonSchemaObject {
       if (prop.maxItems !== undefined) schema.maxItems = prop.maxItems;
       return schema;
     }
-    case 'binding':
-      return { type: 'object', properties: { filters: { type: 'object' } } };
+    case 'binding': {
+      const properties: Record<string, JsonSchemaObject> = { source: { type: 'string', enum: [...prop.sources] } };
+      for (const filter of bindingFiltersOf(prop)) properties[filter] = bindingFilterType(filter).jsonSchema;
+      return { type: 'object', properties, required: ['source'], additionalProperties: false };
+    }
   }
 }
 
@@ -375,7 +433,7 @@ function propToPanelFieldExpr(name: string, prop: PropDef): string {
     case 'link':
       return `{ ${common}, allowKinds: ${JSON.stringify(prop.allowKinds)} }`;
     case 'binding':
-      return `{ ${common}, sources: ${JSON.stringify(prop.sources)} }`;
+      return `{ ${common}, sources: ${JSON.stringify(prop.sources)}, allowFilters: ${JSON.stringify(bindingFiltersOf(prop))} }`;
     case 'list':
       return `{ ${common}, itemFields: ${propsToPanelFieldsArrayExpr(prop.itemProps)} }`;
     case 'group':
@@ -460,6 +518,8 @@ interface TreeRuleProp {
   kind: PropDef['kind'];
   profile?: string;
   sources?: string[];
+  /** CATALOG-001 R1 — BE (T7) kiểm key của binding ∈ `source` ∪ allowFilters */
+  allowFilters?: string[];
   preset?: string;
   itemProps?: Record<string, TreeRuleProp>;
 }
@@ -473,7 +533,7 @@ function propToTreeRule(prop: PropDef): TreeRuleProp {
     case 'richText':
       return { kind: prop.kind, profile: prop.profile };
     case 'binding':
-      return { kind: prop.kind, sources: [...prop.sources] };
+      return { kind: prop.kind, sources: [...prop.sources], allowFilters: bindingFiltersOf(prop) };
     case 'image':
       return { kind: prop.kind, preset: prop.preset };
     case 'list':

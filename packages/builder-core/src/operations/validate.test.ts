@@ -211,7 +211,22 @@ describe('update', () => {
     expect(upd({ filters: {} })).toBe('BINDING_SOURCE_NOT_ALLOWED');
     expect(upd({ source: null })).toBe('BINDING_SOURCE_NOT_ALLOWED');
     expect(upd({ source: 'Service' })).toBe('OK');
-    expect(upd({ source: 'ServiceGroup', filters: { a: 1 } })).toBe('OK');
+    // CATALOG-001 R1 — binding phẳng { source, ...allowFilters }: dạng cũ `filters` và key lạ bị Zod (.strict()) từ chối
+    expect(upd({ source: 'ServiceGroup', take: 6 })).toBe('OK');
+    expect(upd({ source: 'Service', groupId: null, sort: 'PriceAsc', take: 12 })).toBe('OK');
+    expect(upd({ source: 'ServiceGroup', filters: { a: 1 } })).toBe('PROP_INVALID');
+    expect(upd({ source: 'Service', foo: 1 })).toBe('PROP_INVALID');
+    expect(upd({ source: 'Service', take: 99 })).toBe('PROP_INVALID');
+  });
+
+  it('binding ServiceHighlight (CATALOG-001 T7, R6): serviceId là uuid, không nhận filter của lưới', () => {
+    const tree = envelope([{ id: 'c_highlight1', type: 'ServiceHighlight', variant: 'ServiceHighlight01' }]);
+    const upd = (value: unknown) => code({ type: 'update', nodeId: 'c_highlight1', path: ['source'], value }, composable(tree));
+    expect(upd({ source: 'Service', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b' })).toBe('OK');
+    expect(upd({ source: 'Service' })).toBe('OK'); // thiếu serviceId ⇒ khối rỗng (#121), không phải lỗi shape
+    expect(upd({ source: 'Service', serviceId: 'abc' })).toBe('PROP_INVALID');
+    expect(upd({ source: 'Service', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b', take: 6 })).toBe('PROP_INVALID');
+    expect(upd({ source: 'ServiceGroup', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b' })).toBe('BINDING_SOURCE_NOT_ALLOWED');
   });
 
   it('prop đã sai sẵn không chặn việc sửa prop KHÁC (chỉ kiểm phần đang sửa)', () => {

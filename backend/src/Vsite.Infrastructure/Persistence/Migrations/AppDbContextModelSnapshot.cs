@@ -23,6 +23,202 @@ namespace Vsite.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Vsite.Domain.Catalog.Entities.Service", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("DetailPageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("detail_page_id");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_minutes");
+
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid?>("ImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("image_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_featured");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal?>("PriceFrom")
+                        .HasPrecision(12)
+                        .HasColumnType("numeric(12,0)")
+                        .HasColumnName("price_from");
+
+                    b.Property<string>("PriceNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("price_note");
+
+                    b.Property<decimal?>("PriceTo")
+                        .HasPrecision(12)
+                        .HasColumnType("numeric(12,0)")
+                        .HasColumnName("price_to");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("ShortDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("short_description");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(220)
+                        .HasColumnType("character varying(220)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_service");
+
+                    b.HasIndex("DetailPageId", "ShopId")
+                        .HasDatabaseName("ix_service_detail_page_id_shop_id");
+
+                    b.HasIndex("GroupId", "ShopId")
+                        .HasDatabaseName("ix_service_group_id_shop_id");
+
+                    b.HasIndex("ImageId", "ShopId")
+                        .HasDatabaseName("ix_service_image_id_shop_id");
+
+                    b.HasIndex("ShopId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_service_slug")
+                        .HasFilter("NOT is_deleted");
+
+                    b.ToTable("service", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_service_description_length", "description IS NULL OR char_length(description) <= 5000");
+
+                            t.HasCheckConstraint("ck_service_duration", "duration_minutes IS NULL OR duration_minutes > 0");
+
+                            t.HasCheckConstraint("ck_service_price", "(price_from IS NULL OR price_from >= 0) AND (price_to IS NULL OR price_to >= 0) AND (price_from IS NULL OR price_to IS NULL OR price_from <= price_to)");
+
+                            t.HasCheckConstraint("ck_service_status", "status IN ('Draft', 'Active', 'Hidden')");
+                        });
+                });
+
+            modelBuilder.Entity("Vsite.Domain.Catalog.Entities.ShopServiceGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("ImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("image_id");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_visible");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shop_service_group");
+
+                    b.HasAlternateKey("Id", "ShopId")
+                        .HasName("ak_shop_service_group_id_shop_id");
+
+                    b.HasIndex("ImageId", "ShopId")
+                        .HasDatabaseName("ix_shop_service_group_image_id_shop_id");
+
+                    b.HasIndex("ShopId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_shop_service_group_slug");
+
+                    b.ToTable("shop_service_group", (string)null);
+                });
+
             modelBuilder.Entity("Vsite.Domain.Identity.Entities.ExternalLogin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1264,6 +1460,54 @@ namespace Vsite.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_website_default_locale", "default_locale = ANY(locales)");
                         });
+                });
+
+            modelBuilder.Entity("Vsite.Domain.Catalog.Entities.Service", b =>
+                {
+                    b.HasOne("Vsite.Domain.Shop.Entities.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_service_shop");
+
+                    b.HasOne("Vsite.Domain.Website.Entities.Page", null)
+                        .WithMany()
+                        .HasForeignKey("DetailPageId", "ShopId")
+                        .HasPrincipalKey("Id", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_service_page_detail");
+
+                    b.HasOne("Vsite.Domain.Catalog.Entities.ShopServiceGroup", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId", "ShopId")
+                        .HasPrincipalKey("Id", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_service_shop_service_group");
+
+                    b.HasOne("Vsite.Domain.Media.Entities.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("ImageId", "ShopId")
+                        .HasPrincipalKey("Id", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_service_media_asset_image");
+                });
+
+            modelBuilder.Entity("Vsite.Domain.Catalog.Entities.ShopServiceGroup", b =>
+                {
+                    b.HasOne("Vsite.Domain.Shop.Entities.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shop_service_group_shop");
+
+                    b.HasOne("Vsite.Domain.Media.Entities.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("ImageId", "ShopId")
+                        .HasPrincipalKey("Id", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_shop_service_group_media_asset_image");
                 });
 
             modelBuilder.Entity("Vsite.Domain.Identity.Entities.ExternalLogin", b =>

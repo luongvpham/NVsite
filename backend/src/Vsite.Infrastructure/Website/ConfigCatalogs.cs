@@ -242,7 +242,8 @@ public sealed class TreeRulesCatalog : ITreeRulesCatalog
 
             rules[name] = new TreePropRule(
                 prop.Kind, prop.Profile, prop.Sources, prop.Preset,
-                prop.ItemProps is null ? null : ToRules(prop.ItemProps, filePath, $"{where}.{name}"));
+                prop.ItemProps is null ? null : ToRules(prop.ItemProps, filePath, $"{where}.{name}"),
+                prop.AllowFilters);
         }
 
         return rules;
@@ -265,5 +266,6 @@ public sealed class TreeRulesCatalog : ITreeRulesCatalog
         string? Profile,
         List<string>? Sources,
         string? Preset,
-        Dictionary<string, RawProp>? ItemProps);
+        Dictionary<string, RawProp>? ItemProps,
+        List<string>? AllowFilters);
 }

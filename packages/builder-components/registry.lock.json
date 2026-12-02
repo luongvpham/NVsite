@@ -196,5 +196,29 @@
     },
     "acceptsChildren": false,
     "allowedChildTypes": null
+  },
+  "ServiceHighlight": {
+    "variants": {
+      "ServiceHighlight01": {
+        "requiresProps": [
+          "source"
+        ]
+      }
+    },
+    "props": {
+      "source": {
+        "kind": "binding",
+        "sources": [
+          "Service"
+        ],
+        "imagePresets": {
+          "Service": [
+            "800x600,cover"
+          ]
+        }
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
   }
 }

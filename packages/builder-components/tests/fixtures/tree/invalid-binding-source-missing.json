@@ -2,7 +2,7 @@
   "description": "R3 bổ sung: binding thiếu khoá source => BINDING_SOURCE_NOT_ALLOWED (không được coi là hợp lệ vì không có gì để so).",
   "pageKind": "Composable",
   "expect": "invalid",
-  "errorCodes": ["BINDING_SOURCE_NOT_ALLOWED"],
+  "errorCodes": ["BINDING_SOURCE_NOT_ALLOWED", "PROP_INVALID"],
   "tree": {
     "schemaVersion": 1,
     "id": "root",

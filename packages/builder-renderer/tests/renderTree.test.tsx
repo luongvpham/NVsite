@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { RenderContextProvider } from '../src/context';
 import { RenderTree, type PageRoot } from '../src/renderTree';
 import homeTree from './fixtures/home.tree.json';
+import { bindingData } from './helpers/site-app';
 import type { ComponentNode } from '@vsite/builder-components';
 
 describe('RenderTree — render fixture ra HTML (§9, §14 2.6/2.7)', () => {
   it('renders the full home.tree.json — Section chứa Hero + RichText + Gallery + ServiceGrid', () => {
     const { container } = render(
-      <RenderContextProvider>
+      <RenderContextProvider value={{ bindingData }}>
         <RenderTree tree={homeTree as ComponentNode} />
       </RenderContextProvider>,
     );
@@ -24,8 +25,9 @@ describe('RenderTree — render fixture ra HTML (§9, §14 2.6/2.7)', () => {
     expect(screen.getByText('Khu vực chờ')).toBeInTheDocument();
     expect(container.querySelectorAll('figure')).toHaveLength(2);
 
-    // ServiceGrid — skeleton, KHÔNG có dữ liệu dịch vụ thật (Binding Resolver là Bước 9).
+    // ServiceGrid — dữ liệu bind sống (CATALOG-001).
     expect(screen.getByText('Dịch vụ nổi bật')).toBeInTheDocument();
+    expect(screen.getByText('Massage toàn thân')).toBeInTheDocument();
   });
 
   it('CTA link resolves via ctx.resolveUrl (không hardcode href)', () => {

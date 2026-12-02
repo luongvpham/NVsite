@@ -283,6 +283,31 @@ describe('MediaLibraryPicker (F3)', () => {
     ]);
   });
 
+  it('xoá: ảnh dùng cho dịch vụ / nhóm dịch vụ (CATALOG-001) có câu riêng, tên thiếu thì không in "null"', async () => {
+    server.use(
+      http.get('*/api/shops/:shopId/media/library', () => HttpResponse.json(libraryPage([asset('a1')]))),
+      http.get('*/api/shops/:shopId/media/usage', () => HttpResponse.json({ usedBytes: 0 })),
+      http.get('*/api/shops/:shopId/media/library/:assetId/references', () =>
+        HttpResponse.json({
+          references: [
+            { kind: 'Service', serviceId: 's-1', name: 'Gội đầu' },
+            { kind: 'ServiceGroup', serviceGroupId: 3, name: 'Tóc' },
+            { kind: 'Service', serviceId: 's-2', name: null },
+          ],
+        }),
+      ),
+    );
+    renderWithQuery(
+      <MediaLibraryPicker shopId="shop-1" preset="800x800,cover" isOwner open onClose={vi.fn()} onSelect={vi.fn()} />,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá' }));
+
+    const confirm = await screen.findByRole('alertdialog');
+    const items = within(within(confirm).getByRole('list')).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual(['Dịch vụ Gội đầu', 'Nhóm dịch vụ Tóc', 'Một dịch vụ']);
+  });
+
   it('xoá: reference PageDraft thiếu pageTitle → vẫn hiện "Một trang", không in "null"', async () => {
     server.use(
       http.get('*/api/shops/:shopId/media/library', () => HttpResponse.json(libraryPage([asset('a1')]))),

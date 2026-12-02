@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Hangfire;
 using Microsoft.AspNetCore.Routing;
 using Vsite.Api.Auth;
+using Vsite.Api.Catalog;
 using Vsite.Api.Identity;
 using Vsite.Api.ExceptionHandling;
 using Vsite.Api.Media;
@@ -56,6 +57,11 @@ builder.Services.AddOpenApi("media", options => options
     .AddDocumentTransformer<DuplicateNullableSchemaDocumentTransformer>());
 
 builder.Services.AddOpenApi("website", options => options
+    .AddSchemaTransformer<ProblemDetailsSchemaTransformer>()
+    .AddSchemaTransformer<DuplicateNullableSchemaOccurrenceTagger>()
+    .AddDocumentTransformer<DuplicateNullableSchemaDocumentTransformer>());
+
+builder.Services.AddOpenApi("catalog", options => options
     .AddSchemaTransformer<ProblemDetailsSchemaTransformer>()
     .AddSchemaTransformer<DuplicateNullableSchemaOccurrenceTagger>()
     .AddDocumentTransformer<DuplicateNullableSchemaDocumentTransformer>());
@@ -229,6 +235,7 @@ api.MapMediaEndpoints();
 api.MapWebsiteEndpoints();
 api.MapSiteEndpoints();
 api.MapPlatformEndpoints();
+api.MapCatalogEndpoints();
 
 // Dashboard Hangfire (#114 mục 8): cố ý NGOÀI /api (ngoại lệ trong ApiRoutePrefixTests). Chạy sau
 // TenantResolutionMiddleware nên filter đọc được AudienceKind; chỉ host admin + cookie dashboard.

@@ -89,6 +89,7 @@ describe('loadSiteForHost — host shop', () => {
         kind: SiteLoaderKind.Site,
         shop: SHOP,
         snapshot: SNAPSHOT,
+        bindingData: { groups: [], services: [] },
         publishedAt: PUBLISHED_AT,
         path: '/lien-he',
         year: 2026,

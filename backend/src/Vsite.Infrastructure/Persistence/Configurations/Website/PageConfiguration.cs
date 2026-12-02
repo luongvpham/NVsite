@@ -37,7 +37,8 @@ public sealed class PageConfiguration : IEntityTypeConfiguration<Page>
         builder.Property(p => p.SeoDescription).HasMaxLength(320);
 
         // Đích FK ghép (#92).
-        builder.HasAlternateKey(p => new { p.Id, p.ShopId });
+        // Ghim tên (CATALOG-001): thêm FK ghép từ service làm NamingConventions đổi tên sang "ak_pages_…" (lấy tên DbSet).
+        builder.HasAlternateKey(p => new { p.Id, p.ShopId }).HasName("ak_page_id_shop_id");
 
         // Slug duy nhất trong website, CHỈ giữa các trang còn sống (G10, R13). NULL (NotFound) không đụng nhau.
         builder.HasIndex(p => new { p.WebsiteId, p.Slug })

@@ -17,6 +17,7 @@ import { Route as AuthenticatedShopsIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedShopsShopIdRouteImport } from './routes/_authenticated.shops.$shopId'
 import { Route as AuthenticatedShopsNewRouteImport } from './routes/_authenticated.shops.new'
 import { Route as AuthenticatedShopsShopIdIndexRouteImport } from './routes/_authenticated.shops.$shopId.index'
+import { Route as AuthenticatedShopsShopIdServicesRouteImport } from './routes/_authenticated.shops.$shopId.services'
 import { Route as AuthenticatedShopsShopIdWebsiteIndexRouteImport } from './routes/_authenticated.shops.$shopId.website.index'
 import { Route as AuthenticatedShopsShopIdWebsiteMenuRouteImport } from './routes/_authenticated.shops.$shopId.website.menu'
 import { Route as AuthenticatedShopsShopIdWebsitePagesPageIdRouteImport } from './routes/_authenticated.shops.$shopId.website.pages.$pageId'
@@ -62,6 +63,12 @@ const AuthenticatedShopsShopIdIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedShopsShopIdRoute,
   } as any)
+const AuthenticatedShopsShopIdServicesRoute =
+  AuthenticatedShopsShopIdServicesRouteImport.update({
+    id: '/services',
+    path: '/services',
+    getParentRoute: () => AuthenticatedShopsShopIdRoute,
+  } as any)
 const AuthenticatedShopsShopIdWebsiteIndexRoute =
   AuthenticatedShopsShopIdWebsiteIndexRouteImport.update({
     id: '/website/',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/shops/$shopId': typeof AuthenticatedShopsShopIdRouteWithChildren
   '/shops/new': typeof AuthenticatedShopsNewRoute
   '/shops/': typeof AuthenticatedShopsIndexRoute
+  '/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/shops/$shopId/': typeof AuthenticatedShopsShopIdIndexRoute
   '/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/shops/$shopId/website/': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/shops/new': typeof AuthenticatedShopsNewRoute
   '/shops': typeof AuthenticatedShopsIndexRoute
+  '/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/shops/$shopId': typeof AuthenticatedShopsShopIdIndexRoute
   '/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/shops/$shopId/website': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
@@ -113,6 +122,7 @@ export interface FileRoutesById {
   '/_authenticated/shops/$shopId': typeof AuthenticatedShopsShopIdRouteWithChildren
   '/_authenticated/shops/new': typeof AuthenticatedShopsNewRoute
   '/_authenticated/shops/': typeof AuthenticatedShopsIndexRoute
+  '/_authenticated/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/_authenticated/shops/$shopId/': typeof AuthenticatedShopsShopIdIndexRoute
   '/_authenticated/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/_authenticated/shops/$shopId/website/': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/shops/$shopId'
     | '/shops/new'
     | '/shops/'
+    | '/shops/$shopId/services'
     | '/shops/$shopId/'
     | '/shops/$shopId/website/menu'
     | '/shops/$shopId/website/'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/shops/new'
     | '/shops'
+    | '/shops/$shopId/services'
     | '/shops/$shopId'
     | '/shops/$shopId/website/menu'
     | '/shops/$shopId/website'
@@ -151,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shops/$shopId'
     | '/_authenticated/shops/new'
     | '/_authenticated/shops/'
+    | '/_authenticated/shops/$shopId/services'
     | '/_authenticated/shops/$shopId/'
     | '/_authenticated/shops/$shopId/website/menu'
     | '/_authenticated/shops/$shopId/website/'
@@ -222,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopsShopIdIndexRouteImport
       parentRoute: typeof AuthenticatedShopsShopIdRoute
     }
+    '/_authenticated/shops/$shopId/services': {
+      id: '/_authenticated/shops/$shopId/services'
+      path: '/services'
+      fullPath: '/shops/$shopId/services'
+      preLoaderRoute: typeof AuthenticatedShopsShopIdServicesRouteImport
+      parentRoute: typeof AuthenticatedShopsShopIdRoute
+    }
     '/_authenticated/shops/$shopId/website/': {
       id: '/_authenticated/shops/$shopId/website/'
       path: '/website'
@@ -247,6 +267,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedShopsShopIdRouteChildren {
+  AuthenticatedShopsShopIdServicesRoute: typeof AuthenticatedShopsShopIdServicesRoute
   AuthenticatedShopsShopIdIndexRoute: typeof AuthenticatedShopsShopIdIndexRoute
   AuthenticatedShopsShopIdWebsiteMenuRoute: typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   AuthenticatedShopsShopIdWebsiteIndexRoute: typeof AuthenticatedShopsShopIdWebsiteIndexRoute
@@ -255,6 +276,8 @@ interface AuthenticatedShopsShopIdRouteChildren {
 
 const AuthenticatedShopsShopIdRouteChildren: AuthenticatedShopsShopIdRouteChildren =
   {
+    AuthenticatedShopsShopIdServicesRoute:
+      AuthenticatedShopsShopIdServicesRoute,
     AuthenticatedShopsShopIdIndexRoute: AuthenticatedShopsShopIdIndexRoute,
     AuthenticatedShopsShopIdWebsiteMenuRoute:
       AuthenticatedShopsShopIdWebsiteMenuRoute,

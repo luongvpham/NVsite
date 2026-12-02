@@ -248,7 +248,14 @@ describe('gen-registry — binding.imagePresets (#86)', () => {
 });
 
 describe('tree-rules.json (WEBSITE-001 S0-T3, #60) — luật cây cho BE, sinh từ manifest', () => {
-  type PropRule = { kind: string; profile?: string; sources?: string[]; preset?: string; itemProps?: Record<string, PropRule> };
+  type PropRule = {
+    kind: string;
+    profile?: string;
+    sources?: string[];
+    allowFilters?: string[];
+    preset?: string;
+    itemProps?: Record<string, PropRule>;
+  };
   type TypeRule = {
     acceptsChildren: boolean;
     allowedChildTypes: string[] | null;
@@ -317,7 +324,11 @@ describe('tree-rules.json (WEBSITE-001 S0-T3, #60) — luật cây cho BE, sinh 
     expect(types.Hero?.props.subtitle).toEqual({ kind: 'richText', profile: 'inline' });
     expect(types.Hero?.props.title).toEqual({ kind: 'text' });
     expect(types.Hero?.props.image).toEqual({ kind: 'image', preset: '1600x900,cover' });
-    expect(types.ServiceGrid?.props.source).toEqual({ kind: 'binding', sources: ['Service', 'ServiceGroup'] });
+    expect(types.ServiceGrid?.props.source).toEqual({
+      kind: 'binding',
+      sources: ['Service', 'ServiceGroup'],
+      allowFilters: ['groupId', 'sort', 'take'],
+    });
     expect(types.ServiceGrid?.props.columns).toEqual({ kind: 'number' });
     for (const rule of Object.values(types)) {
       for (const [name, prop] of Object.entries(rule.props)) expect(typeof prop.kind, name).toBe('string');
@@ -357,6 +368,163 @@ describe('tree-rules.json (WEBSITE-001 S0-T3, #60) — luật cây cho BE, sinh 
     ) as TreeRules;
     expect(rules.types.ServiceGrid?.props.source?.sources).toEqual(['Service', 'ServiceGroup', 'Shop']);
   }, 30_000);
+});
+
+describe('binding phẳng (CATALOG-001 R1) — { source, ...filter theo allowFilters }', () => {
+  const SERVICE_ID = '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b';
+
+  it('Zod: source bắt buộc và thuộc sources của prop', async () => {
+    const { serviceGridPropsSchema } = await import('../generated/props-schemas');
+    const ok = (source: unknown) => serviceGridPropsSchema.safeParse({ source }).success;
+    expect(ok({ source: 'Service' })).toBe(true);
+    expect(ok({ source: 'ServiceGroup' })).toBe(true);
+    expect(ok({})).toBe(false);
+    expect(ok({ take: 6 })).toBe(false);
+    expect(ok({ source: null })).toBe(false);
+    expect(ok({ source: 'Product' })).toBe(false); // nguồn toàn cục nhưng ServiceGrid không khai
+  });
+
+  it('Zod: filter đúng kiểu theo bảng cố định (groupId int|null · sort enum · take 1–12)', async () => {
+    const { serviceGridPropsSchema } = await import('../generated/props-schemas');
+    const ok = (source: unknown) => serviceGridPropsSchema.safeParse({ source }).success;
+    expect(ok({ source: 'Service', groupId: 3, sort: 'PriceAsc', take: 6 })).toBe(true);
+    expect(ok({ source: 'Service', groupId: null })).toBe(true);
+    expect(ok({ source: 'Service', sort: 'SortOrder' })).toBe(true);
+    expect(ok({ source: 'Service', sort: 'Newest' })).toBe(true);
+    expect(ok({ source: 'Service', take: 1 })).toBe(true);
+    expect(ok({ source: 'Service', take: 12 })).toBe(true);
+    expect(ok({ source: 'Service', take: 0 })).toBe(false);
+    expect(ok({ source: 'Service', take: 13 })).toBe(false);
+    expect(ok({ source: 'Service', take: 99 })).toBe(false);
+    expect(ok({ source: 'Service', take: 2.5 })).toBe(false);
+    expect(ok({ source: 'Service', sort: 'x' })).toBe(false);
+    expect(ok({ source: 'Service', groupId: '3' })).toBe(false);
+    expect(ok({ source: 'Service', groupId: 1.5 })).toBe(false);
+  });
+
+  it('Zod: key ngoài source ∪ allowFilters bị TỪ CHỐI (không strip) — kể cả dạng cũ `filters`', async () => {
+    const { serviceGridPropsSchema } = await import('../generated/props-schemas');
+    const ok = (source: unknown) => serviceGridPropsSchema.safeParse({ source }).success;
+    expect(ok({ source: 'Service', foo: 1 })).toBe(false);
+    expect(ok({ source: 'Service', filters: { take: 6 } })).toBe(false);
+    // serviceId là filter hợp lệ toàn cục nhưng ServiceGrid không khai trong allowFilters
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID })).toBe(false);
+  });
+
+  it('JSON Schema: additionalProperties false, source required + enum, filter có kiểu', () => {
+    runGenRegistry();
+    const schemas = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'props-schemas.json'), 'utf8')) as Record<
+      string,
+      { properties: Record<string, unknown> }
+    >;
+    expect(schemas.ServiceGrid?.properties.source).toEqual({
+      type: 'object',
+      properties: {
+        source: { type: 'string', enum: ['Service', 'ServiceGroup'] },
+        groupId: { type: ['integer', 'null'] },
+        sort: { type: 'string', enum: ['SortOrder', 'PriceAsc', 'Newest'] },
+        take: { type: 'integer', minimum: 1, maximum: 12 },
+      },
+      required: ['source'],
+      additionalProperties: false,
+    });
+  }, 60_000);
+
+  it('component-types.ts: kiểu phẳng có source là union từ sources', () => {
+    runGenRegistry();
+    const types = readFileSync(path.join(TEMP_GENERATED, 'component-types.ts'), 'utf8');
+    expect(types).toContain(
+      'source?: { source: "Service" | "ServiceGroup"; groupId?: number | null; sort?: "SortOrder" | "PriceAsc" | "Newest"; take?: number };',
+    );
+    expect(types).not.toContain('filters');
+  }, 60_000);
+
+  it('property-panel.ts mang allowFilters của binding', async () => {
+    const { serviceGridPropertyPanel } = await import('../generated/property-panel');
+    const field = serviceGridPropertyPanel.find((f) => f.name === 'source') as { allowFilters?: string[] } | undefined;
+    expect(field?.allowFilters).toEqual(['groupId', 'sort', 'take']);
+  });
+
+  it(
+    'FAIL khi allowFilters chứa filter ngoài bảng cố định của codegen',
+    () => {
+      const { code, stderr } = runGenRegistryOnCopy(
+        'service-grid.manifest.ts',
+        "allowFilters: ['groupId', 'sort', 'take'],",
+        "allowFilters: ['groupId', 'sort', 'take', 'color'],",
+      );
+      expect(code).not.toBe(0);
+      expect(stderr).toContain('allowFilters');
+      expect(stderr).toContain('color');
+    },
+    30_000,
+  );
+
+  it(
+    'FAIL khi allowFilters trùng key',
+    () => {
+      const { code, stderr } = runGenRegistryOnCopy(
+        'service-grid.manifest.ts',
+        "allowFilters: ['groupId', 'sort', 'take'],",
+        "allowFilters: ['groupId', 'sort', 'take', 'take'],",
+      );
+      expect(code).not.toBe(0);
+      expect(stderr).toContain('allowFilters');
+    },
+    30_000,
+  );
+});
+
+describe('ServiceHighlight (CATALOG-001 R2) — manifest mới, bind một dịch vụ qua serviceId', () => {
+  const SERVICE_ID = '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b';
+
+  it('generated/* có ServiceHighlight: tree-rules, op-rules, registry-map, props-schemas.json', () => {
+    runGenRegistry();
+    const g = readGenerated();
+    const rules = JSON.parse(g['tree-rules.json'] ?? '{}') as {
+      types: Record<string, { variants: string[]; requiresProps: Record<string, string[]>; props: Record<string, unknown>; allowedInPageKinds: string[] }>;
+    };
+    const type = rules.types.ServiceHighlight;
+    expect(type?.variants).toEqual(['ServiceHighlight01']);
+    expect(type?.requiresProps).toEqual({ ServiceHighlight01: ['source'] });
+    expect(type?.allowedInPageKinds).toEqual(['Composable']);
+    expect(type?.props.source).toEqual({ kind: 'binding', sources: ['Service'], allowFilters: ['serviceId'] });
+    expect(g['op-rules.ts']).toContain('"ServiceHighlight": {');
+    expect(g['registry-map.ts']).toContain("import ServiceHighlight_ServiceHighlight01 from '../src/service-highlight/ServiceHighlight01';");
+    const schemas = JSON.parse(g['props-schemas.json'] ?? '{}') as Record<string, { properties: Record<string, unknown> }>;
+    expect(schemas.ServiceHighlight?.properties.source).toEqual({
+      type: 'object',
+      properties: {
+        source: { type: 'string', enum: ['Service'] },
+        serviceId: { type: 'string', pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' },
+      },
+      required: ['source'],
+      additionalProperties: false,
+    });
+  }, 60_000);
+
+  it('tập preset của derivative-presets.json KHÔNG đổi (Highlight dùng lại 800x600,cover của Service)', () => {
+    runGenRegistry();
+    const content = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'derivative-presets.json'), 'utf8')) as Record<string, string[]>;
+    expect(content).toEqual({
+      Service: ['800x600,cover'],
+      ServiceGroup: ['800x600,cover'],
+      Shop: ['320x96,inside', '96x96,cover'],
+    });
+  }, 60_000);
+
+  it('Zod: serviceId là uuid, chỉ nguồn Service, không nhận filter của lưới', async () => {
+    const { serviceHighlightPropsSchema } = await import('../generated/props-schemas');
+    const ok = (source: unknown) => serviceHighlightPropsSchema.safeParse({ source }).success;
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID })).toBe(true);
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID.toUpperCase() })).toBe(true);
+    expect(ok({ source: 'Service' })).toBe(true); // thiếu serviceId ⇒ khối rỗng (#121), không phải lỗi shape
+    expect(ok({ source: 'Service', serviceId: 'abc' })).toBe(false);
+    expect(ok({ source: 'Service', serviceId: 42 })).toBe(false);
+    expect(ok({ source: 'ServiceGroup', serviceId: SERVICE_ID })).toBe(false);
+    expect(ok({ source: 'Service', serviceId: SERVICE_ID, take: 6 })).toBe(false);
+    expect(ok({ source: 'Service', groupId: 1 })).toBe(false);
+  });
 });
 
 describe('heroPropsSchema (generated) — validate SHAPE của prop', () => {

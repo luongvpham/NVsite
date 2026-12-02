@@ -157,7 +157,7 @@ internal static class WebsiteHandlerKit
         public Task<PageDto> UpdatePage(UpdatePageCommand command) =>
             new UpdatePageHandler(Db, Tenant, S.Slugs, Media).Handle(command, default);
 
-        public Task DeletePage(Guid pageId) => new DeletePageHandler(Db, Tenant).Handle(new DeletePageCommand(pageId), default);
+        public Task DeletePage(Guid pageId) => new DeletePageHandler(Db, Tenant, []).Handle(new DeletePageCommand(pageId), default);
 
         public Task<PageDraftDto> GetDraft(Guid pageId) =>
             new GetPageDraftHandler(Db, Tenant, S.Versioning).Handle(new GetPageDraftQuery(pageId), default);

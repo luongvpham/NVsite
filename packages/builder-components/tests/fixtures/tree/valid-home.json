@@ -70,9 +70,7 @@
           "heading": "Dịch vụ",
           "source": {
             "source": "Service",
-            "filters": {
-              "take": 6
-            }
+            "take": 6
           }
         }
       },
