@@ -45,3 +45,6 @@ packages/builder-components/generated/
 # weekend-burn: batch file phải sống sót qua git checkout giữa nhánh task (skill weekend-burn)
 Docs/process/burn/*
 !Docs/process/burn/README.md
+
+# Thư mục tạm của tests/icon-set.test.ts (worker bị kill có thể để lại)
+packages/builder-components/.tmp-icon-gen-*/
