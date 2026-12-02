@@ -17,6 +17,7 @@ export interface PropertyPanelField {
   preset?: string;
   allowKinds?: string[];
   sources?: string[];
+  allowFilters?: string[];
   itemFields?: PropertyPanelField[];
   fields?: PropertyPanelField[];
 }

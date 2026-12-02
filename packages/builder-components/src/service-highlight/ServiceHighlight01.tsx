@@ -1,14 +1,36 @@
-import { colorVar, radiusVar, shadowVar } from '@vsite/theme-engine';
+import { colorVar, headingFontVar, radiusVar, shadowVar } from '@vsite/theme-engine';
 import type { ServiceHighlightProps } from '../../generated/component-types';
-
-// Khối giữ chỗ (skeleton) dùng màu viền của theme để nổi lên trên nền thẻ.
-const placeholder = { backgroundColor: colorVar('border'), borderRadius: radiusVar };
+import { isResolvedEmpty, resolveBinding } from '../binding/resolve-binding';
+import { useRenderContext } from '../context';
+import { sanitizeRichText } from '../sanitize-html';
+import { formatServicePrice } from '../service-price';
+import { DraftBadge, EmptyBindingHint, useBindingImageUrl, useServiceHref } from '../service-grid/service-card';
 
 /**
- * ServiceHighlight01 — CHỈ render skeleton (CATALOG-001 S0/R2: manifest cần file component để codegen chạy).
- * Nối dữ liệu thật qua Binding Resolver là F4 (S2). `source` chỉ mô tả cách lấy (`serviceId`), không chứa dữ liệu.
+ * ServiceHighlight01 — làm nổi một dịch vụ (`source.serviceId`). Thiếu serviceId / dịch vụ đã xoá hoặc ẩn
+ * ⇒ site công khai trả `null`; editor hiện khung gợi ý (#121).
  */
-export default function ServiceHighlight01(_props: ServiceHighlightProps) {
+export default function ServiceHighlight01({ source }: ServiceHighlightProps) {
+  const ctx = useRenderContext();
+  // Thiếu serviceId ⇒ rỗng; không để resolver rơi về nhánh "tất cả dịch vụ" của Grid.
+  const resolved = resolveBinding(source?.serviceId ? source : null, ctx.bindingData, { shopId: '', locale: ctx.locale });
+  const service = resolved.source === 'Service' ? resolved.services[0] : undefined;
+  const imageUrl = useBindingImageUrl(service?.image);
+  const href = useServiceHref(service?.detailPage);
+
+  if (!service || isResolvedEmpty(resolved)) {
+    return ctx.editing ? (
+      <EmptyBindingHint>
+        {source?.serviceId
+          ? 'Dịch vụ được chọn không còn hiển thị (đã xoá hoặc ẩn).'
+          : 'Chọn một dịch vụ để làm nổi bật.'}
+      </EmptyBindingHint>
+    ) : null;
+  }
+
+  const price = formatServicePrice(service.priceFrom, service.priceTo);
+  const safeDescription = service.description ? sanitizeRichText(service.description, 'basic') : '';
+
   return (
     <div
       className="grid gap-6 border p-6 md:grid-cols-2"
@@ -18,13 +40,39 @@ export default function ServiceHighlight01(_props: ServiceHighlightProps) {
         borderRadius: radiusVar,
         boxShadow: shadowVar,
       }}
+      data-service-id={service.id}
     >
-      <div className="aspect-[4/3] w-full" style={placeholder} aria-hidden />
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={service.image?.altText ?? service.name}
+          className="aspect-[4/3] w-full object-cover"
+          style={{ borderRadius: radiusVar }}
+          loading="lazy"
+        />
+      ) : null}
       <div>
-        <div className="h-6 w-2/3" style={placeholder} aria-hidden />
-        <div className="mt-3 h-4 w-1/3" style={placeholder} aria-hidden />
-        <div className="mt-4 h-4 w-full" style={placeholder} aria-hidden />
-        <div className="mt-2 h-4 w-5/6" style={placeholder} aria-hidden />
+        <h2 className="text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
+          {service.name}
+        </h2>
+        {service.status === 'Draft' ? <DraftBadge /> : null}
+        {price ? <p className="mt-2 font-medium">{price}</p> : null}
+        {service.priceNote ? <p className="text-sm">{service.priceNote}</p> : null}
+        {service.durationMinutes ? <p className="text-sm">Thời lượng: {service.durationMinutes} phút</p> : null}
+        {service.shortDescription ? <p className="mt-3">{service.shortDescription}</p> : null}
+        {safeDescription ? (
+          // HTML đã sanitize theo profile 'basic' (BE khi ghi + sanitizeRichText ở render, #67).
+          <div className="mt-3" dangerouslySetInnerHTML={{ __html: safeDescription }} />
+        ) : null}
+        {href ? (
+          <a
+            href={href}
+            className="mt-4 inline-block px-4 py-2"
+            style={{ backgroundColor: colorVar('primary'), color: colorVar('background'), borderRadius: radiusVar }}
+          >
+            Xem chi tiết
+          </a>
+        ) : null}
       </div>
     </div>
   );

@@ -34,11 +34,38 @@
   `…/website/pages/{pageId}/references`; xoá mềm trang ⇒ `DetailPageId` NULL cùng transaction, xoá key cache sau commit.
 - `PublishedSiteBoundaryTests` cấm `GET /api/site` chạm `Services`/`ShopServiceGroups` (#109).
 
+## Đã làm (S2 — frontend, F1–F6)
+
+- **F2 Resolver** (`packages/builder-components/src/binding/`): `resolveBinding` thuần theo bảng nguồn × filter (`filters.ts` — một hằng cho resolver
+  và Inspector), `pruneBindingData` (R14), `bindingMediaMap` (phái sinh `800x600,cover` → `mediaMap`, #88), `service-price.ts`.
+  `RenderContextValue` thêm `bindingData` + `editing`; `RenderContextProvider` gộp ảnh bind vào `mediaMap`.
+- **F4 Component**: `ServiceGrid01` (nguồn `Service`/`ServiceGroup`) + `ServiceHighlight01` thật. Rỗng ⇒ site `null`, editor/preview (`editing`) khung gợi ý;
+  `Draft` ⇒ nhãn "Nháp"; link chi tiết chỉ khi `resolveUrl` ≠ `#` (trang còn trong snapshot).
+- **F3 Inspector** `binding-builder` (`inspector/BindingBuilder.tsx`): chọn nguồn/nhóm/sắp xếp/số lượng/dịch vụ theo `allowFilters` ∩ bảng nguồn × filter;
+  phát giá trị phẳng; lần đầu chọn nguồn ⇒ `take: 6`. Portal cấp `bindingOptions` từ `useOwnerBindingData` (một query dùng chung canvas/preview/Inspector).
+- **F5 Nối dữ liệu**: `apps/web/src/server/services-client.ts` (LRU theo host + `If-None-Match`, không ETag ⇒ không cache); `load-site-core` gọi **sau**
+  `fetchSite`, chỉ khi trang hiện tại có khối dịch vụ, rồi `pruneBindingData` ⇒ `bindingData` trong loader data; lỗi ⇒ rỗng (G5). Portal: canvas + preview dùng endpoint Owner.
+- **F1 Màn "Dịch vụ"** (`/shops/$shopId/services`, `OwnerOnlyGate`; link ở màn Sửa shop): nhóm + dịch vụ, form (Lexical qua Inspector, Media picker `mode="library"`,
+  trang chi tiết chỉ `Composable`), sắp xếp ↑↓ gửi đủ id, xoá có cảnh báo `usages` (dịch vụ và nhóm), 422 theo ô (`lib/catalog-validation.ts`).
+- **F6**: `page-list.tsx` gọi `getPageReferences` trước khi xoá trang; sau xoá làm mới `listServices` + `binding-data`.
+- MSW mặc định của Portal thêm `getCatalogMock()`.
+
+### Giả định FE tôi đã tự đặt (người rà ở Gate 2)
+
+| # | Giả định | Vì sao |
+|---|---|---|
+| F-A1 | Loader `apps/web` gọi `fetchServices` **tuần tự sau** `fetchSite` và chỉ khi trang có khối dịch vụ — **không** song song như plan §F5 viết | Cần cây trang để biết có khối không; trang không có khối không tốn request BE nào (R14). Đổi lại +1 RTT cho trang có khối (LRU/304 giảm nhẹ) |
+| F-A2 | `ServiceHighlight` có `serviceId` ⇒ trả đúng dịch vụ đó, bỏ qua mọi filter khác | `allowFilters` của Highlight chỉ có `serviceId` |
+| F-A3 | Nguồn `ServiceGrid` = `ServiceGroup` hiển thị **thẻ nhóm** (tên, ảnh, mô tả), không link (nhóm chưa có trang đích) | Plan §4 hoãn `serviceGroup:{id}` |
+| F-A4 | Giá hiển thị `300.000đ – 500.000đ` / `Từ …` / `Đến …` (dấu chấm hàng nghìn, tự viết, không dùng `Intl`) | SSR ↔ CSR phải ra cùng chuỗi; data-needs #8 chỉ nói "định dạng giá" |
+| F-A5 | ~~Giới hạn độ dài form tự đặt~~ → **sửa sau review:** dùng đúng hằng số BE (tên dịch vụ 200, mô tả ngắn 500, ghi chú giá 200; nhóm: tên 120, mô tả 500) | Contract không xuất `maxLength`; BE là nguồn sự thật |
+| F-A6 | Reorder bằng nút ↑↓ (không kéo-thả) | Đủ cho ≤ 100 dịch vụ/≤ 20 nhóm, tránh kéo thêm dnd vào màn mới |
+
 ## Chưa làm xong
 
 1. ~~Gate 1~~ — xong 2026-12-01.
-2. **S2 (Frontend)** — F1–F7 của plan: màn "Dịch vụ", resolver, Inspector binding-builder, `ServiceGrid01`/`ServiceHighlight01` thật,
-   nối dữ liệu SSR + preview, cảnh báo xoá trang. (`media-library-picker.tsx` đã thêm case `Service`/`ServiceGroup` ngay sau `gen:api`.)
+2. ~~S2 F1–F6~~ — xong. ~~F7~~ — người nghiệm thu tay với BE thật 2026-12-02 (xem `plan.md` §10 F7). `change-reviewer` xong → [`review.md`](review.md); sửa C1 (Highlight thiếu `serviceId` làm lộ mọi dịch vụ vào HTML), W1 (độ dài form), W4, W6; `00-INDEX`/`step.md`/`DECISIONS`/banner `06` đã cập nhật. Còn nợ ở `review.md` "Nợ còn lại".
+   Ghi chú khi chạy thật: lỗi "Đã có lỗi xảy ra" ban đầu là thiếu `ROOT_DOMAIN` trong `apps/web/.env` (cấu hình máy, không phải bug code).
+   UI còn thô — làm đẹp để task khác.
 3. **Nợ đã chấp nhận (người 2026-12-01):** `registry.lock.json` chưa bảo vệ `allowFilters` — bỏ một filter khỏi manifest sẽ làm cây đã
    lưu không qua validate mà `check-additive` không báo. Cần làm trước khi manifest có binding được sửa lần đầu.
-4. Nghiệm thu tay F7 với BE thật.

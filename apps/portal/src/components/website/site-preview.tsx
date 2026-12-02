@@ -15,6 +15,7 @@ import type { EditorStore } from '@vsite/builder-core';
 import { themeStyle } from '@vsite/theme-engine';
 import { getErrorMessage } from '../../lib/error-messages';
 import { usePreviewPage } from '../../hooks/use-preview-page';
+import { useOwnerBindingData } from '../../hooks/use-owner-binding-data';
 
 /** G5 — chuỗi ảo, không phải route thật của Portal: lớp phủ không đổi URL trình duyệt. */
 export const PREVIEW_BASE = '/__preview';
@@ -250,6 +251,7 @@ function PreviewBody({
   urlOptions: SiteUrlOptions;
 }) {
   const { state, mediaMap } = usePreviewPage({ shopId, pageId, editingPageId, store });
+  const { bindingData } = useOwnerBindingData(shopId);
 
   if (state.status === 'loading') return <p className="p-6 text-muted-foreground">Đang tải trang</p>;
   if (state.status === 'error') {
@@ -265,7 +267,7 @@ function PreviewBody({
     );
   }
   return (
-    <RenderContextProvider value={{ mediaMap }}>
+    <RenderContextProvider value={{ mediaMap, bindingData, editing: true }}>
       <RenderTree
         tree={state.tree as unknown as PageRoot}
         decorateNode={decorateWithAnchor}

@@ -151,7 +151,7 @@ retention (#55, #72 — MEDIA-001 #3) · dọn mục menu mồ côi · dọn dra
 **Xong khi:** website có hơn 20 bản thì còn đúng 20 và bản current vẫn còn; ảnh clone không còn bản
 publish nào tham chiếu thì file bị dọn, ảnh còn được tham chiếu thì không.
 
-## 9. `Service` + Binding Resolver (`06`)
+## 9. `Service` + Binding Resolver (`06`) — ✅ đã code (CATALOG-001, chờ Gate 2; `ServiceList`/`PriceTable`/`ServiceGroupTabs` và nguồn menu `serviceGroup:{id}` còn lại cho Bước C)
 
 **Chốt trước:** Binding Resolver **chạy ở đâu** (SSR loader `apps/web` gọi API, hay BE resolve sẵn) và
 **chữ ký** của nó. Chữ ký nhận `{ shopId, locale }` ngay từ đầu (#98), dù dữ liệu chưa dịch. Đọc dữ liệu

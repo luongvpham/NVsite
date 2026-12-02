@@ -51,6 +51,7 @@ Add 127.0.0.1  admin.vsite.local
 
 BE API
 dotnet ef migrations list --project backend/src/Vsite.Infrastructure --startup-project backend/src/Vsite.Api
+run migration: dotnet ef database update
 
 cd D:\WorkSpace\MyProject\NVsite\apps\portal
 npx pnpm@9.15.0 dev

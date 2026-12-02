@@ -9,6 +9,7 @@ import {
   opRules,
   propertyPanel,
   treeEnvelopeSchema,
+  type BindingOptions,
   type ImagePickerValue,
   type PropertyPanelField,
 } from '@vsite/builder-components';
@@ -23,6 +24,7 @@ import {
 import { getErrorMessage } from '../../lib/error-messages';
 import { useMediaMap } from '../../hooks/use-media-map';
 import { useAutosave } from '../../hooks/use-autosave';
+import { useOwnerBindingData } from '../../hooks/use-owner-binding-data';
 import type { AutosaveController, AutosaveState } from '../../lib/autosave/autosave-controller';
 import type { NodeErrors } from '../../lib/autosave/map-tree-errors';
 import { ImagePickerControl } from '../media/image-picker-control';
@@ -107,6 +109,7 @@ function EditorSession({
 
   const workingTree = useStore(store, (s) => s.tree);
   const { mediaMap, addAsset } = useMediaMap(shopId, workingTree);
+  const { bindingData, bindingOptions } = useOwnerBindingData(shopId);
 
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -175,7 +178,7 @@ function EditorSession({
             <ComponentPalette store={store} />
           </nav>
           <div className="overflow-y-auto border-r border-border">
-            <EditorCanvas store={store} mediaMap={mediaMap} invalidNodeIds={invalidNodeIds} />
+            <EditorCanvas store={store} mediaMap={mediaMap} bindingData={bindingData} invalidNodeIds={invalidNodeIds} />
           </div>
           <aside aria-label="Thuộc tính khối" className="overflow-y-auto p-4">
             <div role="tablist" aria-label="Bảng bên phải" className="mb-3 flex gap-1 border-b border-border">
@@ -191,6 +194,7 @@ function EditorSession({
                 store={store}
                 shopId={shopId}
                 mediaMap={mediaMap}
+                bindingOptions={bindingOptions}
                 onAssetResolved={addAsset}
                 nodeErrors={nodeErrors}
               />
@@ -337,11 +341,13 @@ function InspectorPanel({
   store,
   shopId,
   mediaMap,
+  bindingOptions,
   onAssetResolved,
   nodeErrors,
 }: {
   store: EditorStore;
   shopId: string;
+  bindingOptions: BindingOptions;
   mediaMap: Parameters<typeof ImagePickerControl>[0]['mediaMap'];
   onAssetResolved: Parameters<typeof ImagePickerControl>[0]['onAssetResolved'];
   /** Lỗi 422 theo node (R5: có thể trỏ node không còn — lúc đó không có mục ở đây). */
@@ -407,6 +413,7 @@ function InspectorPanel({
           fields={fields}
           values={node.props ?? {}}
           onChange={handleChange}
+          bindingOptions={bindingOptions}
           invalidPaths={thisNodeErrors?.propPaths}
           isFieldDisabled={(field) =>
             pageKind === PageKind.System && !editableOnSystem.includes(field.name)

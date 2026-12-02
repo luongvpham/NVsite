@@ -2,7 +2,16 @@ import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
-import { getListPagesQueryKey, PageKind, useDeletePage, useListPages, type PageDto } from '@vsite/api-sdk';
+import {
+  getGetOwnerServiceBindingDataQueryKey,
+  getListPagesQueryKey,
+  getListServicesQueryKey,
+  PageKind,
+  useDeletePage,
+  useGetPageReferences,
+  useListPages,
+  type PageDto,
+} from '@vsite/api-sdk';
 import { getErrorMessage } from '../../lib/error-messages';
 import { PageFormDialog } from './page-form-dialog';
 
@@ -39,6 +48,9 @@ export function PageList({
       onSuccess: () => {
         setPendingDelete(null);
         void queryClient.invalidateQueries({ queryKey: getListPagesQueryKey(shopId) });
+        // BE tự đặt `detailPageId` của dịch vụ trỏ tới trang vừa xoá về null (CATALOG-001 F6) ⇒ làm mới danh sách dịch vụ + dữ liệu bind.
+        void queryClient.invalidateQueries({ queryKey: getListServicesQueryKey(shopId) });
+        void queryClient.invalidateQueries({ queryKey: getGetOwnerServiceBindingDataQueryKey(shopId) });
       },
     },
   });
@@ -84,6 +96,7 @@ export function PageList({
       {pendingDelete && (
         <div role="alertdialog" className="space-y-2 rounded border border-destructive/50 bg-destructive/10 p-3">
           <p className="text-sm">{`Xoá trang "${pendingDelete.title}"? Nội dung bản nháp của trang cũng sẽ mất.`}</p>
+          <PageReferencesWarning shopId={shopId} pageId={pendingDelete.id} />
           {deleteMutation.isError && (
             <p role="alert" className="text-sm text-destructive">
               {getErrorMessage(getErrorCode(deleteMutation.error))}
@@ -170,6 +183,31 @@ export function PageList({
           }}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Cảnh báo trước khi xoá trang (CATALOG-001 F6): liệt kê dịch vụ đang dùng trang này làm trang chi tiết. Chỉ cảnh báo,
+ * KHÔNG chặn xoá — lỗi tải tham chiếu cũng không chặn (BE đã tự gỡ liên kết sau khi xoá).
+ */
+function PageReferencesWarning({ shopId, pageId }: { shopId: string; pageId: string }) {
+  const query = useGetPageReferences(shopId, pageId);
+  if (query.isPending) return <p className="text-xs text-muted-foreground">Đang kiểm tra nơi trang này được dùng...</p>;
+  if (query.isError) {
+    return <p className="text-xs text-muted-foreground">Không kiểm tra được nơi trang này được dùng.</p>;
+  }
+  // Hiện chỉ có kind `Service`; contract thêm kind mới thì cần quyết định cách hiển thị riêng.
+  const services = query.data.references;
+  if (services.length === 0) return null;
+  return (
+    <div role="status" className="space-y-1 text-sm">
+      <p>{`${String(services.length)} dịch vụ đang dùng trang này làm trang chi tiết; sau khi xoá, các dịch vụ đó sẽ không còn liên kết:`}</p>
+      <ul className="list-disc pl-5">
+        {services.map((r) => (
+          <li key={r.id}>{r.name}</li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -3,19 +3,47 @@ import type { ComponentType, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { registryMap } from '../generated/registry-map';
+import type { ServiceBindingData } from './binding/types';
+import { RenderContextProvider } from './context';
 
 /**
  * Component đọc màu/bo góc/font/khoảng cách từ CSS variable của theme per-shop (`--vs-*`, TOOLING-001 #1), KHÔNG từ token
  * tĩnh của chrome (`bg-primary`, `text-muted-foreground`…). Render bằng `renderToStaticMarkup` ở môi trường Node: không có
  * jsdom để parse CSS nên chuỗi `style` được kiểm nguyên văn, và đồng thời chứng minh render được khi SSR (#23).
  */
+/** Khối dịch vụ rỗng thì site không render gì (#121) — cấp một dịch vụ để kiểm style. */
+const SERVICE_ID = '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b';
+const BINDING_DATA: ServiceBindingData = {
+  groups: [],
+  services: [
+    {
+      id: SERVICE_ID,
+      groupId: null,
+      name: 'Massage',
+      slug: 'massage',
+      shortDescription: null,
+      description: null,
+      priceFrom: 100000,
+      priceTo: null,
+      priceNote: null,
+      durationMinutes: null,
+      image: null,
+      isFeatured: false,
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      detailPage: null,
+      status: 'Active',
+    },
+  ],
+};
+
 const CASES: Record<string, Record<string, unknown>> = {
   'Hero/Hero01': { title: 'Chào', subtitle: 'Phụ', cta: { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } } },
   'Hero/Hero02': { title: 'Chào', subtitle: 'Phụ', cta: { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } } },
   'Gallery/Gallery01': { heading: 'Ảnh', items: [{ caption: 'Một' }, { caption: 'Hai' }] },
   'Gallery/Gallery02': { heading: 'Ảnh', items: [{ caption: 'Một' }] },
-  'ServiceGrid/ServiceGrid01': { heading: 'Dịch vụ', showPrice: true },
-  'ServiceHighlight/ServiceHighlight01': { source: { source: 'Service', serviceId: '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b' } },
+  'ServiceGrid/ServiceGrid01': { heading: 'Dịch vụ', showPrice: true, source: { source: 'Service' } },
+  'ServiceHighlight/ServiceHighlight01': { source: { source: 'Service', serviceId: SERVICE_ID } },
   'Section/Section01': { background: 'primary' },
   'Section/Section02': { background: 'primary' },
   'RichText/RichText01': { content: '<p>Xin chào</p>' },
@@ -24,7 +52,11 @@ const CASES: Record<string, Record<string, unknown>> = {
 const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}): string => {
   const Component = registryMap[key] as ComponentType<Record<string, unknown> & { children?: ReactNode }> | undefined;
   if (!Component) throw new Error(`registryMap thiếu ${key}`);
-  return renderToStaticMarkup(<Component {...props}>{key.startsWith('Section') ? <p>nội dung</p> : null}</Component>);
+  return renderToStaticMarkup(
+    <RenderContextProvider value={{ bindingData: BINDING_DATA }}>
+      <Component {...props}>{key.startsWith('Section') ? <p>nội dung</p> : null}</Component>
+    </RenderContextProvider>,
+  );
 };
 
 /** Class Tailwind lấy màu từ preset TĨNH của chrome — component builder không được dùng nữa. */

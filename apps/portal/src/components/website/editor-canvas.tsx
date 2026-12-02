@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { useStore } from 'zustand';
-import { opRules, type MediaRef } from '@vsite/builder-components';
+import { opRules, type MediaRef, type ServiceBindingData } from '@vsite/builder-components';
 import { RenderContextProvider, RenderTree, type DecorateNode, type PageRoot } from '@vsite/builder-renderer';
 import { PageKind, ROOT_ID, type EditorStore, type TreeEnvelope, type TreeNode } from '@vsite/builder-core';
 import { themeStyle } from '@vsite/theme-engine';
@@ -58,10 +58,13 @@ function indexPositions(tree: TreeEnvelope): Map<string, NodePosition> {
 export function EditorCanvas({
   store,
   mediaMap,
+  bindingData,
   invalidNodeIds,
 }: {
   store: EditorStore;
   mediaMap: Readonly<Record<string, MediaRef>>;
+  /** Dữ liệu dịch vụ bind (Owner: gồm Draft) — khối dịch vụ tự resolve; rỗng thì hiện khung gợi ý. */
+  bindingData?: ServiceBindingData;
   /** Node mà BE báo lỗi (422) — viền đỏ. */
   invalidNodeIds?: ReadonlySet<string>;
 }) {
@@ -116,7 +119,7 @@ export function EditorCanvas({
           Trang trống — thêm khối từ bảng bên trái
         </p>
       ) : (
-        <RenderContextProvider value={{ mediaMap }}>
+        <RenderContextProvider value={{ mediaMap, bindingData, editing: true }}>
           <RenderTree tree={tree as unknown as PageRoot} decorateNode={decorateNode} />
         </RenderContextProvider>
       )}

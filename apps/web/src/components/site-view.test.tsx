@@ -49,6 +49,7 @@ type SiteData = Extract<SiteLoaderData, { kind: 'site' }>;
 const data = (path: string, pages: unknown[] = PAGES, navItems: unknown[] = []): SiteData => ({
   kind: SiteLoaderKind.Site,
   shop: { name: 'Spa ABC', logoUrl: '/media/s/logo.png' },
+  bindingData: { groups: [], services: [] },
   snapshot: snapshot(pages, navItems) as SiteData['snapshot'],
   publishedAt: '2026-11-01T10:00:00+00:00',
   path,

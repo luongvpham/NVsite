@@ -3,7 +3,7 @@ import home from '../../../builder-components/tests/fixtures/tree/valid-home.jso
 import linkUrls from '../../../builder-components/tests/fixtures/tree/valid-link-urls.json';
 import richText from '../../../builder-components/tests/fixtures/tree/valid-richtext-reformatted.json';
 import systemContact from '../../../builder-components/tests/fixtures/tree/valid-system-contact.json';
-import type { ComponentNode } from '@vsite/builder-components';
+import type { ComponentNode, ServiceBindingData } from '@vsite/builder-components';
 import { themeStyle } from '@vsite/theme-engine';
 import { RenderContextProvider } from '../../src/context';
 import { RenderTree, type PageRoot } from '../../src/renderTree';
@@ -42,10 +42,22 @@ export const menuItems: SiteMenuItem[] = [
   { label: 'Facebook', href: 'https://fb.com/spa', external: true },
 ];
 
+/** Dữ liệu dịch vụ bind cho các cây fixture có ServiceGrid — khối rỗng thì site không render gì (#121). */
+export const bindingData: ServiceBindingData = {
+  groups: [],
+  services: [
+    {
+      id: 'svc-1', groupId: null, name: 'Massage toàn thân', slug: 'massage', shortDescription: null, description: null,
+      priceFrom: 300000, priceTo: 500000, priceNote: null, durationMinutes: 60, image: null, isFeatured: false,
+      sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', detailPage: { pageId: 'p-contact' }, status: 'Active',
+    },
+  ],
+};
+
 export function SiteApp({ tree, menu }: { tree: ComponentNode | PageRoot; menu?: readonly SiteMenuItem[] }) {
   return (
     <div style={themeStyle()}>
-      <RenderContextProvider>
+      <RenderContextProvider value={{ bindingData }}>
         <SiteLayout shop={{ name: 'Spa ABC', logoUrl: '/media/s/logo.png' }} homeHref="/" year={2026} menuItems={menu}>
           <RenderTree tree={tree} basePath="" locale="vi" defaultLocale="vi" pages={pages} />
         </SiteLayout>

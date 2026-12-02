@@ -14,7 +14,7 @@ export type SiteViewData = Extract<SiteLoaderData, { kind: 'site' }>;
 
 export function SiteView({ data }: Readonly<{ data: SiteViewData }>) {
   useAnchorScroll(); // anchor #nodeId: cuộn tới wrapper `display: contents` sau hydrate / hashchange
-  const { snapshot, shop, year, path } = data;
+  const { snapshot, shop, year, path, bindingData } = data;
   const selection = selectPage(snapshot, path);
 
   // Shop không có trang NotFound (hiếm: BE seed sẵn) → trang 404 chung của hệ thống (G4).
@@ -32,7 +32,7 @@ export function SiteView({ data }: Readonly<{ data: SiteViewData }>) {
   return (
     <div style={themeStyle(snapshot.theme.tokens)}>
       <SiteLayout shop={{ name: shop.name, logoUrl: shop.logoUrl }} homeHref="/" year={year} menuItems={menuItems}>
-        <RenderContextProvider value={{ mediaMap: snapshot.media }}>
+        <RenderContextProvider value={{ mediaMap: snapshot.media, bindingData }}>
           <RenderTree
             tree={selection.page.tree as unknown as PageRoot}
             basePath=""

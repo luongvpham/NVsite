@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { getListPagesQueryKey, type PageDto } from '@vsite/api-sdk';
+import {
+  getGetOwnerServiceBindingDataQueryKey,
+  getListPagesQueryKey,
+  getListServicesQueryKey,
+  type PageDto,
+} from '@vsite/api-sdk';
 import { server } from '../../test/msw-server';
 import { renderWithQuery } from '../../test/render-with-query';
 import { PageList } from './page-list';
@@ -109,6 +114,63 @@ describe('PageList — xoá trang', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá trang' }));
 
     expect(await within(confirm).findByRole('alert')).toHaveTextContent('Trang này không xoá được');
+  });
+});
+
+describe('PageList — cảnh báo tham chiếu khi xoá (CATALOG-001 F6)', () => {
+  it('có dịch vụ trỏ tới trang ⇒ liệt kê, vẫn cho xoá, rồi làm mới dịch vụ + dữ liệu bind', async () => {
+    let deleted = false;
+    server.use(
+      http.get('*/api/shops/:shopId/website/pages/:pageId/references', () =>
+        HttpResponse.json({ references: [{ kind: 'Service', id: 's1', name: 'Massage đá nóng' }] }),
+      ),
+      http.delete('*/api/shops/:shopId/website/pages/:pageId', () => {
+        deleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { invalidate } = renderList();
+    await screen.findByText('Dịch vụ');
+
+    fireEvent.click(within(row('Dịch vụ')).getByRole('button', { name: 'Xoá' }));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(await within(confirm).findByText('Massage đá nóng')).toBeInTheDocument();
+    expect(confirm).toHaveTextContent('1 dịch vụ đang dùng trang này');
+
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá trang' }));
+    await waitFor(() => {
+      expect(deleted).toBe(true);
+    });
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: getListServicesQueryKey('shop-1') });
+    });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: getGetOwnerServiceBindingDataQueryKey('shop-1') });
+  });
+
+  it('không có tham chiếu ⇒ không hiện cảnh báo', async () => {
+    server.use(
+      http.get('*/api/shops/:shopId/website/pages/:pageId/references', () => HttpResponse.json({ references: [] })),
+    );
+    renderList();
+    await screen.findByText('Dịch vụ');
+    fireEvent.click(within(row('Dịch vụ')).getByRole('button', { name: 'Xoá' }));
+    const confirm = await screen.findByRole('alertdialog');
+    await waitFor(() => {
+      expect(within(confirm).queryByText(/Đang kiểm tra/)).not.toBeInTheDocument();
+    });
+    expect(within(confirm).queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('lỗi tải tham chiếu không chặn việc xoá', async () => {
+    server.use(
+      http.get('*/api/shops/:shopId/website/pages/:pageId/references', () => new HttpResponse(null, { status: 500 })),
+    );
+    renderList();
+    await screen.findByText('Dịch vụ');
+    fireEvent.click(within(row('Dịch vụ')).getByRole('button', { name: 'Xoá' }));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(await within(confirm).findByText(/Không kiểm tra được/)).toBeInTheDocument();
+    expect(within(confirm).getByRole('button', { name: 'Xoá trang' })).toBeEnabled();
   });
 });
 

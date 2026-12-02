@@ -1,7 +1,10 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { themeColorKeys } from '@vsite/theme-engine';
 import { setAtPath, type PathSegment } from './path-utils';
+import { BindingBuilder, type BindingOptions } from './BindingBuilder';
 import type { PropertyPanelField } from './types';
+
+export type { BindingOptions } from './BindingBuilder';
 
 const RichTextEditor = lazy(() => import('../rich-text-editor/RichTextEditor'));
 
@@ -35,6 +38,8 @@ export interface InspectorProps {
   onChange: (path: PathSegment[], value: unknown) => void;
   pathPrefix?: PathSegment[];
   renderMediaPicker?: RenderMediaPicker;
+  /** Danh sách nhóm/dịch vụ cho control `binding-builder` (CATALOG-001). Không có ⇒ chỉ chọn được nguồn/sắp xếp/số lượng. */
+  bindingOptions?: BindingOptions;
   /** Khoá field (vd. prop không thuộc `editableInSystemPageProps` ở trang System). Chỉ là UI — Engine vẫn từ chối op. */
   isFieldDisabled?: (field: PropertyPanelField) => boolean;
   /**
@@ -50,6 +55,7 @@ export function Inspector({
   onChange,
   pathPrefix = [],
   renderMediaPicker,
+  bindingOptions,
   isFieldDisabled,
   invalidPaths,
 }: InspectorProps) {
@@ -83,6 +89,7 @@ export function Inspector({
                       onChange([...pathPrefix, field.name], v);
                     }}
                     renderMediaPicker={renderMediaPicker}
+                    bindingOptions={bindingOptions}
                     disabled={isFieldDisabled?.(field) ?? false}
                   />
                 </fieldset>
@@ -111,12 +118,14 @@ function FieldControl({
   value,
   onChange,
   renderMediaPicker,
+  bindingOptions,
   disabled,
 }: {
   field: PropertyPanelField;
   value: unknown;
   onChange: (value: unknown) => void;
   renderMediaPicker?: RenderMediaPicker;
+  bindingOptions?: BindingOptions;
   /** `<fieldset disabled>` khoá được input/button nhưng KHÔNG khoá `contenteditable` — control Lexical phải tự tắt. */
   disabled?: boolean;
 }) {
@@ -326,6 +335,7 @@ function FieldControl({
                     onChange(next);
                   }}
                   renderMediaPicker={renderMediaPicker}
+                  bindingOptions={bindingOptions}
                 />
                 <button
                   type="button"
@@ -364,18 +374,13 @@ function FieldControl({
               onChange(setAtPath((value as Record<string, unknown> | undefined) ?? {}, path, v));
             }}
             renderMediaPicker={renderMediaPicker}
+            bindingOptions={bindingOptions}
           />
         </div>
       );
 
     case 'binding-builder':
-      // STUB — Binding Resolver thật là Bước 9. Chỉ hiện whitelist source để xác nhận metadata đúng.
-      return (
-        <div>
-          {label}
-          <p className="mt-1 text-sm text-muted-foreground">Nguồn cho phép: {field.sources?.join(', ')}</p>
-        </div>
-      );
+      return <BindingBuilder field={field} value={value} onChange={onChange} options={bindingOptions} label={label} />;
 
     default:
       return null;

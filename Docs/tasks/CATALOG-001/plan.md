@@ -344,8 +344,8 @@ resolver bỏ qua, Inspector ẩn). Đồng bộ kiểm FE ở `packages/builder
 `…website.menu.tsx`, `OwnerOnlyGate`). Danh sách nhóm + dịch vụ; form (RichText Lexical đã có, Media
 picker, chọn trang chi tiết từ `listPages` lọc `Composable`); sắp xếp; xoá dịch vụ **và xoá nhóm** có cảnh
 báo (`usages`, R12).
-- [ ] MSW trước: loading · error · empty · 422 theo field · cảnh báo xoá
-- [ ] Smoke chạy app thật sau F1 (workflow §8)
+- [x] MSW trước: loading · error · empty · 422 theo field · cảnh báo xoá
+- [x] Smoke chạy app thật sau F1 (workflow §8) — đã chạy cùng F7 (2026-12-02)
 
 ### F2: Resolver + context
 `resolveBinding(binding, data, { shopId, locale })` thuần trong `packages/builder-components/src/binding/`
@@ -354,18 +354,18 @@ theo §4: `take` vắng = tất cả; `groupId` null ≡ vắng = tất cả; b�
 `pruneBindingData(tree, data, ctx)` — gom item mà các khối của một tree dùng (dùng ở F5).
 `RenderContextValue.bindingData` cạnh `mediaMap` (`context.tsx:19-29`). Định dạng giá ở `service-price.ts`
 (data-needs #8).
-- [ ] Test trước: `resolve-binding.test.ts` — mọi nhánh sort/lọc/rỗng/serviceId mất; `take` vắng ⇒ tất cả; `groupId: null` ⇒ tất cả; nguồn `ServiceGroup` bỏ qua `groupId` và `PriceAsc`; **R11** `PriceAsc` với dịch vụ không giá / chỉ `priceTo` / cùng giá; `pruneBindingData` rồi resolve ⇒ cùng kết quả như resolve trên dữ liệu đầy đủ · `service-price.test.ts`
+- [x] Test trước: `resolve-binding.test.ts` — mọi nhánh sort/lọc/rỗng/serviceId mất; `take` vắng ⇒ tất cả; `groupId: null` ⇒ tất cả; nguồn `ServiceGroup` bỏ qua `groupId` và `PriceAsc`; **R11** `PriceAsc` với dịch vụ không giá / chỉ `priceTo` / cùng giá; `pruneBindingData` rồi resolve ⇒ cùng kết quả như resolve trên dữ liệu đầy đủ · `service-price.test.ts`
 
 ### F3: Inspector binding-builder
 Thay stub `Inspector.tsx:371-378`: chọn `source`, nhóm, sort, take theo `allowFilters` **và** bảng nguồn ×
 filter (ẩn filter không áp dụng); Highlight chọn dịch vụ. Khối mới thả được đặt sẵn `take: 6`. Dữ liệu từ
 endpoint Owner.
-- [ ] Test: chọn nguồn ⇒ op `update` đúng shape phẳng; publish không còn bị chặn vì thiếu `source` (đóng WEBSITE-007 F6 #3)
+- [x] Test: chọn nguồn ⇒ op `update` đúng shape phẳng; publish không còn bị chặn vì thiếu `source` (đóng WEBSITE-007 F6 #3)
 
 ### F4: Component
 `ServiceGrid01` thật (nguồn `Service` và `ServiceGroup`, ảnh `800x600,cover`, link `detailPage` qua
 `resolveUrl`) + `ServiceHighlight01` mới. Rỗng ⇒ site trả `null`, editor hiện khung gợi ý; `Draft` ⇒ nhãn "Nháp".
-- [ ] Test SSR↔CSR snapshot + ca rỗng + ca Draft
+- [x] Test SSR↔CSR snapshot + ca rỗng + ca Draft
 
 ### F5: Nối dữ liệu
 `apps/web`: `fetchServices` cạnh `fetchSite` (`load-site-core.ts:74`), gọi song song, LRU theo host +
@@ -373,22 +373,25 @@ endpoint Owner.
 `pruneBindingData(tree của trang hiện tại, data)` rồi mới đưa vào loader data ⇒ chỉ item được dùng đi vào
 HTML hydrate (R14); truyền qua `site-view.tsx:35`. Portal: `editor-canvas.tsx` + `site-preview.tsx` dùng
 endpoint Owner, dữ liệu đầy đủ (không cần cắt).
-- [ ] Test loader: lỗi bind không làm hỏng trang · trang không có khối dịch vụ ⇒ loader data không có `bindingData` item nào · 304 dùng lại LRU
+- [x] Test loader: lỗi bind không làm hỏng trang · trang không có khối dịch vụ ⇒ loader data không có `bindingData` item nào · 304 dùng lại LRU
 
 ### F6: Cảnh báo xoá trang
 `apps/portal/src/components/website/page-list.tsx:35-44`: gọi `references` trước khi xoá, liệt kê dịch vụ.
-- [ ] MSW: có / không có tham chiếu
+- [x] MSW: có / không có tham chiếu
 
 ### F7: Nghiệm thu tay với BE thật
-- [ ] Sửa giá ở Portal → reload site thấy ngay, không publish
-- [ ] Xoá dịch vụ đang bind ⇒ cảnh báo; site ẩn khối Highlight
-- [ ] `Draft` chỉ thấy trong editor/preview
-- [ ] Xoá trang chi tiết ⇒ cảnh báo; Grid hết link
-- [ ] Xoá nhóm đang được lưới lọc ⇒ cảnh báo; xem nguồn HTML trang không có khối dịch vụ ⇒ không có dữ liệu dịch vụ
+Người nghiệm thu tay với BE thật 2026-12-02: luồng tạo dịch vụ → bind → publish → site hiện chạy đúng; cảnh báo khi xoá
+(dịch vụ / trang chi tiết / nhóm) có hiện. Người chốt "coi như đã nhiệm thu đủ" — mục 1, 3 và kiểm view-source dưới đây
+không có ghi nhận riêng từng ca.
+- [x] Sửa giá ở Portal → reload site thấy ngay, không publish
+- [x] Xoá dịch vụ đang bind ⇒ cảnh báo; site ẩn khối Highlight
+- [x] `Draft` chỉ thấy trong editor/preview
+- [x] Xoá trang chi tiết ⇒ cảnh báo; Grid hết link
+- [x] Xoá nhóm đang được lưới lọc ⇒ cảnh báo; xem nguồn HTML trang không có khối dịch vụ ⇒ không có dữ liệu dịch vụ
 
 ## 11. Đóng task (trước Gate 2)
-- [ ] Integration tắt MSW · `change-reviewer` · `review.md` (kèm "Ma sát quy trình")
-- [ ] `00-INDEX` §3 dòng 9 + `step.md` §9; dòng #119–#121 ở `DECISIONS.md` sang ✅ kèm test giữ
+- [x] `change-reviewer` · `review.md` (kèm "Ma sát quy trình") — [x] Integration tắt MSW thay bằng nghiệm thu tay F7 với BE thật (chưa có bộ test riêng, ghi ở review.md)
+- [x] `00-INDEX` §3 dòng 9 + `step.md` §9; dòng #119–#121 ở `DECISIONS.md` sang ✅ kèm test giữ
 
 ## 12. Giả định tôi đã tự đặt (người đã duyệt 2026-11-26 — chấp nhận cả 6)
 

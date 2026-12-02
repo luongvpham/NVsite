@@ -29,13 +29,22 @@ function EditShopPage() {
         <h1 className="text-xl font-semibold text-foreground">Sửa shop</h1>
         {/* #100: Website chỉ Owner — ẩn link với role khác, không chờ 403 (WEBSITE-002 brief). */}
         {isOwner && (
-          <Link
-            to="/shops/$shopId/website"
-            params={{ shopId }}
-            className="text-sm font-medium text-primary hover:underline"
-          >
-            Website
-          </Link>
+          <div className="flex gap-4">
+            <Link
+              to="/shops/$shopId/services"
+              params={{ shopId }}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Dịch vụ
+            </Link>
+            <Link
+              to="/shops/$shopId/website"
+              params={{ shopId }}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Website
+            </Link>
+          </div>
         )}
       </div>
 

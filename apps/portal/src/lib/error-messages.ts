@@ -70,6 +70,20 @@ const ERROR_MESSAGES: Record<string, string> = {
   NAV_LABEL_TOO_LONG: 'Nhãn tối đa 60 ký tự.',
   NAV_TOO_MANY_ITEMS: 'Quá nhiều mục: tối đa 12 mục cấp 1 và 10 mục mỗi nhóm con.',
   NAV_TOO_DEEP: 'Menu tối đa 3 cấp.',
+  // Catalog (CATALOG-001/brief.md "Màn Dịch vụ (F1)" — bảng mã lỗi)
+  CATALOG_OWNER_REQUIRED: 'Chỉ chủ shop (Owner) mới được quản lý dịch vụ.',
+  SERVICE_SLUG_TAKEN: 'Đường dẫn này đã có dịch vụ khác dùng.',
+  SERVICE_GROUP_SLUG_TAKEN: 'Đường dẫn này đã có nhóm khác dùng.',
+  SERVICE_IMAGE_INVALID: 'Ảnh không hợp lệ (đã xoá hoặc không thuộc shop này), vui lòng chọn lại ảnh.',
+  SERVICE_GROUP_IMAGE_INVALID: 'Ảnh không hợp lệ (đã xoá hoặc không thuộc shop này), vui lòng chọn lại ảnh.',
+  SERVICE_GROUP_INVALID: 'Nhóm đã chọn không còn tồn tại, vui lòng chọn lại.',
+  SERVICE_DETAIL_PAGE_INVALID: 'Trang chi tiết phải là trang nội dung còn tồn tại của shop này.',
+  SERVICE_PRICE_RANGE_INVALID: 'Giá đến phải lớn hơn hoặc bằng giá từ.',
+  SERVICE_DESCRIPTION_TOO_LONG: 'Mô tả quá dài (tối đa 5.000 ký tự sau khi làm sạch định dạng).',
+  SERVICE_LIMIT_REACHED: 'Đã đạt giới hạn 100 dịch vụ. Xoá bớt dịch vụ trước khi thêm mới.',
+  SERVICE_GROUP_LIMIT_REACHED: 'Đã đạt giới hạn 20 nhóm. Xoá bớt nhóm trước khi thêm mới.',
+  SERVICE_ORDER_INVALID: 'Danh sách dịch vụ vừa thay đổi ở nơi khác. Đã tải lại, hãy sắp xếp lại.',
+  SERVICE_GROUP_ORDER_INVALID: 'Danh sách nhóm vừa thay đổi ở nơi khác. Đã tải lại, hãy sắp xếp lại.',
 };
 
 const FALLBACK_MESSAGE = 'Có lỗi xảy ra, vui lòng thử lại.';
