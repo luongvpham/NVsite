@@ -230,9 +230,9 @@ spa/salon/phòng khám (vd. `Sparkles`, `Scissors`, `Heart`, `Leaf`, `Stethoscop
 Codegen: kiểu `icon` sinh `z.enum([...])` (thay `z.string()` ở `gen-registry.ts:258`) và `enum` trong JSON Schema
 (`:337`), nên BE nhận enum mà không cần code. Đọc file theo mẫu `image-presets.json` (hard-fail nếu thiếu file hoặc tên
 trùng). Thêm `lucide-react` vào `builder-components` với version chính xác.
-- [ ] Test trước: `tests/config-files.test.ts` (file hợp lệ, không trùng, mọi tên có trong `lucide-react`) · `tests/schema-equivalence.test.ts` (icon lạ ⇒ Zod và JSON Schema cùng từ chối) · ca icon trong `PropsSchemaEquivalenceTests.cs`
-- [ ] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`, `dotnet test backend/tests/ComponentSchemaTests`)
-- [ ] Commit `feat(registry): bộ icon đóng config/icon-set.json (#123)`
+- [x] Test trước (ca `schema-equivalence.test.ts` thật và ca icon `PropsSchemaEquivalenceTests.cs` chuyển sang R3 khi FeatureGrid có prop icon thật; R2 thay bằng `tests/icon-set.test.ts` đột biến trên bản sao): `tests/config-files.test.ts` (file hợp lệ, không trùng, mọi tên có trong `lucide-react`) · `tests/schema-equivalence.test.ts` (icon lạ ⇒ Zod và JSON Schema cùng từ chối) · ca icon trong `PropsSchemaEquivalenceTests.cs`
+- [x] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`, `dotnet test backend/tests/ComponentSchemaTests`)
+- [x] Commit `feat(registry): bộ icon đóng config/icon-set.json (#123)`
 
 ### R3: 7 manifest mới + mở rộng Hero
 Theo bảng §4, theo mẫu commit `e344515`: manifest → `src/manifests.ts` → stub `src/{kebab}/{Variant}.tsx` cho từng

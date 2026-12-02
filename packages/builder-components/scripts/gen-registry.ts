@@ -16,7 +16,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 import type { PropDef } from '../meta/prop-kinds';
 import { runCheckAdditive } from './check-additive';
 import { fail, loadManifests } from './lib/load-manifests';
-import { GENERATED_DIR, PKG_ROOT, REGISTRY_DIR, REPO_ROOT } from './lib/paths';
+import { GENERATED_DIR, ICON_SET_FILE, PKG_ROOT, REGISTRY_DIR, REPO_ROOT } from './lib/paths';
 
 const imagePresetsFile = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 'image-presets.json'), 'utf8')) as {
   presets: Record<string, unknown>;
@@ -27,6 +27,27 @@ const bindingSources = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 'b
 const localesConfig = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 'locales.json'), 'utf8')) as string[];
 const themeTokensConfig = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 'theme-tokens.json'), 'utf8')) as Parameters<typeof buildThemeTokensJsonSchema>[0];
 const sanitizeProfiles = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config', 'sanitize-profiles.json'), 'utf8')) as Record<string, unknown>;
+
+/** #123 — bộ icon đóng. Thiếu file / hỏng / rỗng / sai set / trùng tên ⇒ fail cứng (không sinh enum rỗng). */
+function loadIconSet(): string[] {
+  if (!existsSync(ICON_SET_FILE)) fail(`icon-set: thiếu file ${ICON_SET_FILE}`);
+  let parsed: { set?: unknown; icons?: unknown };
+  try {
+    parsed = JSON.parse(readFileSync(ICON_SET_FILE, 'utf8')) as typeof parsed;
+  } catch (error) {
+    return fail(`icon-set: ${ICON_SET_FILE} không phải JSON hợp lệ (${(error as Error).message})`);
+  }
+  if (parsed.set !== 'lucide') fail(`icon-set: "set" phải là "lucide", gặp ${JSON.stringify(parsed.set)}`);
+  const icons = parsed.icons;
+  if (!Array.isArray(icons) || icons.length === 0 || icons.some((n) => typeof n !== 'string' || n === '')) {
+    fail('icon-set: "icons" phải là mảng chuỗi không rỗng');
+  }
+  const names = icons as string[];
+  const dupes = names.filter((n, i) => names.indexOf(n) !== i);
+  if (dupes.length > 0) fail(`icon-set: tên icon trùng: ${[...new Set(dupes)].join(', ')}`);
+  return names;
+}
+const iconSet = loadIconSet();
 
 const NON_PROFILE_KEYS = new Set(['dangerous']);
 
@@ -256,7 +277,7 @@ function propToZodExpr(prop: PropDef): string {
     case 'color':
       return 'z.string()';
     case 'icon':
-      return 'z.string()';
+      return `z.enum([${iconSet.map((n) => JSON.stringify(n)).join(', ')}])`;
     case 'image':
       return 'z.object({ imageId: z.string(), alt: z.string().optional() })';
     case 'link': {
@@ -334,8 +355,9 @@ function propToJsonSchema(prop: PropDef): JsonSchemaObject {
     case 'select':
       return { type: 'string', enum: prop.options.map((o) => o.value) };
     case 'color':
-    case 'icon':
       return { type: 'string' };
+    case 'icon':
+      return { type: 'string', enum: [...iconSet] };
     case 'image':
       return {
         type: 'object',
