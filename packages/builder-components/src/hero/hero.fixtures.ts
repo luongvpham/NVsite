@@ -1,11 +1,66 @@
 import type { HeroProps } from '../../generated/component-types';
 import type { Fixtures } from '../fixtures';
 
-/** Dữ liệu mẫu (#126) — test + `apps/lab` cùng đọc qua `src/fixtures.ts`. */
+const CTA = { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } } as const;
+const CTA2 = { label: 'Xem bảng giá', target: { kind: 'external', url: 'https://vsite.vn' } } as const;
+
+/**
+ * Dữ liệu mẫu (#126) — test + `apps/lab` cùng đọc qua `src/fixtures.ts`. Ca biên theo data-needs §3 (A10).
+ * `imageId` chứa `light` ⇒ lab trả ảnh mẫu SÁNG (đo tương phản chữ trắng, R8).
+ */
 export const heroFixtures = {
   default: {
+    eyebrow: 'Spa thảo mộc',
     title: 'Chào',
     subtitle: 'Phụ',
-    cta: { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } },
+    image: { imageId: 'sample-hero', alt: '' },
+    cta: CTA,
+    cta2: CTA2,
+  },
+  centered: {
+    eyebrow: 'Khai trương',
+    title: 'Thư giãn trọn vẹn giữa lòng thành phố',
+    subtitle: 'Liệu trình <strong>60 phút</strong> với tinh dầu thiên nhiên.',
+    image: { imageId: 'sample-hero', alt: '' },
+    align: 'center',
+    cta: CTA,
+  },
+  longText: {
+    eyebrow: 'Ưu đãi đặc biệt dành cho khách hàng thân thiết trong tháng này',
+    title:
+      'Chăm sóc da chuyên sâu với quy trình mười hai bước được thiết kế riêng cho từng loại da, kết hợp liệu pháp thảo mộc truyền thống',
+    subtitle:
+      'Đội ngũ chuyên viên hơn mười năm kinh nghiệm, không gian yên tĩnh, sản phẩm có nguồn gốc rõ ràng. Đặt lịch trước để được tư vấn miễn phí và nhận quà tặng kèm theo mỗi liệu trình.',
+    image: { imageId: 'sample-hero', alt: '' },
+    cta: { ...CTA, label: 'Đặt lịch tư vấn miễn phí ngay hôm nay' },
+    cta2: { ...CTA2, label: 'Xem toàn bộ bảng giá dịch vụ' },
+  },
+  noSpaces: {
+    title: 'SpaThảoMộcChămSócDaChuyênSâuQuyTrìnhMườiHaiBướcThiếtKếRiêngChoTừngLoạiDa',
+    subtitle: 'https://spa-thao-moc.vsite.vn/dich-vu/cham-soc-da-chuyen-sau-quy-trinh-muoi-hai-buoc',
+    image: { imageId: 'sample-hero', alt: '' },
+    cta: CTA,
+  },
+  diacritics: {
+    eyebrow: 'Ở ĐÂY CÓ ƯU ĐÃI',
+    title: 'ỞẶỶ — Ở ĐẶT LỊCH SỚM, ẶM ỶÊU THƯƠNG',
+    subtitle: 'Dấu chồng: Ở Ặ Ỷ ở ẳ ỵ — không được cắt mất dấu trên/dưới.',
+    image: { imageId: 'sample-hero', alt: '' },
+    cta: CTA,
+  },
+  noImage: {
+    eyebrow: 'Spa thảo mộc',
+    title: 'Chưa có ảnh nền',
+    subtitle: 'Hero01 vẫn phải đọc được chữ trên lớp phủ tối.',
+    cta: CTA,
+    cta2: CTA2,
+  },
+  lightImage: {
+    eyebrow: 'Ảnh sáng',
+    title: 'Chữ trắng trên ảnh rất sáng',
+    subtitle: 'Lớp phủ 0% — chỉ còn gradient dưới chữ (R8).',
+    image: { imageId: 'sample-light', alt: '' },
+    overlayOpacity: 0,
+    cta: CTA,
   },
 } satisfies Fixtures<HeroProps>;

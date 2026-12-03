@@ -1,0 +1,39 @@
+# apps/lab — vsite
+
+> Lab dựng/xem/chụp UI của component builder (#126, WEBSITE-010). Luật của component: `packages/builder-components/CLAUDE.md`.
+> Quyết định `#N` → `DesignIdeal/DECISIONS.md`. Không mở `DesignIdeal/0*.md` cho việc ở đây.
+
+Vite nhỏ, **không** router, **không** API. Render qua `RenderTree` thật của `builder-renderer` + fixtures + `RenderContext`
+mock — cùng đường render với `apps/web`, nên khối đúng ở lab là đúng trên site (trừ font, xem cuối file).
+
+## Chạy
+
+```bash
+pnpm --filter @vsite/lab dev                                  # http://localhost:5180
+node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid       # chụp ⇒ apps/lab/.shots/
+node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --nested --site
+pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
+```
+
+Hash route (`src/route.ts`): `#/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1`,
+`#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối). `narrow` = cột 360px giữa trang 1440px — mô phỏng
+khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query đổi theo khối, không theo cửa sổ).
+
+## Thêm fixture
+
+Fixture nằm **cạnh component**, không ở lab: `packages/builder-components/src/<comp>/<comp>.fixtures.ts`, gom ở
+`src/fixtures.ts` (`FIXTURES`, `fixturesFor`). Bắt buộc có ca `default`; test `theme-vars`/`shell-coverage` cũng đọc từ đây.
+`src/fixtures.ts` **không** export từ `src/index.ts` (fixture không được vào bundle `apps/web`) — lab import theo đường dẫn
+`@vsite/builder-components/src/fixtures`. `imageId` chứa `light` ⇒ ảnh mẫu sáng (đo chữ trắng trên ảnh).
+
+## Đọc report
+
+`shoot.mjs` ghi `.shots/report.json` + `.shots/contact-sheet.html` (hàng = khối · fixture, cột = khung · theme). Ô **viền
+đỏ** = tràn ngang (`scrollWidth > clientWidth` ở `<html>` hoặc một `[data-vs-shell]`) hoặc console error/warning. Thoát mã 1
+khi có ô đỏ. **Mở ảnh ra xem** — report không bắt được chữ xấu, dấu bị cắt, tương phản kém.
+
+## Ranh giới
+
+- Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).
+- Ảnh mẫu là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/`), không ảnh có bản quyền.
+- Font của theme chưa được nạp ở đâu (WEBSITE-010 plan §2 phát hiện 8) — ảnh chụp ra font dự phòng của máy.

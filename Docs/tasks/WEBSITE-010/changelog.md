@@ -105,3 +105,41 @@
     + `Container` quanh `<div>` gốc cũ, nội dung bên trong không đổi.
 - Kết quả: `pnpm test` toàn monorepo xanh (builder-components 1132 + 2 skipped, renderer 49, portal 466 — chạy song song không
   timeout, web 282, builder-core 140, theme-engine 55, api-sdk 29, shared 10); lint + typecheck builder-components/renderer xanh.
+
+### T5 — `apps/lab` + `shoot.mjs` (#126)
+
+- App mới `apps/lab` (`@vsite/lab`): Vite 8 + React 19 + Tailwind 4 (cùng version `apps/portal`), `@import` cầu nối theme,
+  `@source` builder-components/renderer. Hash route `src/route.ts` (`#/c/{Type}/{Variant}/{fixture}`, `#/all`, `#/site`;
+  `theme`, `frame`, `editing`, `nested`, `shot`; giá trị lạ ⇒ mặc định). Render qua `RenderTree` thật, cây
+  `{ root > node }` (`nested=1` ⇒ bọc `Section01`; Section được thêm một RichText con mẫu) + `LabRenderContext`
+  (`resolveImage` ⇒ `/samples/{tỉ lệ gần nhất}[-light].svg`, `resolveUrl` ⇒ `#`, `bindingData` mẫu) + `themeStyle` của 2
+  theme mẫu (`src/themes.ts`, parse qua `themeTokensSchema`). Khung `narrow` = cột 360px trong trang 1440px.
+- Ảnh mẫu: `scripts/gen-samples.mjs` ⇒ `public/samples/` (5 tỉ lệ × tối/sáng, SVG tự vẽ, A9). `imageId` chứa `light` ⇒ bản sáng
+  (đo chữ trắng trên ảnh, R8).
+- `scripts/shoot.mjs`: dựng Vite bằng API, Playwright Chromium chụp `[data-lab-frame]` cho variant × fixture × khung × theme
+  vào `.shots/` (gitignore); đo tràn ngang ở `<html>` + mọi `[data-vs-shell]`; gom console error/warning + lỗi trang; ghi
+  `report.json` + `contact-sheet.html` (`scripts/contact-sheet.mjs`, ô đỏ khi lỗi). Cờ `--only`, `--frames`, `--themes`,
+  `--editing`, `--nested`, `--site`. Thoát mã 1 khi có lỗi. Ép ảnh `loading="lazy"` tải hết trước khi chụp (không thì treo).
+- Playwright **pin `1.65.1`** (devDep `apps/lab`; bản ≥ 2 tuần tuổi, không lấy 1.65.2 mới ra 2 ngày) +
+  `playwright install chromium` (Chrome Headless Shell 159, A11).
+- Fixtures ca biên (data-needs §3, A10): Hero `default` (thêm eyebrow, ảnh, `cta2`), `centered`, `longText`, `noSpaces`,
+  `diacritics`, `noImage`, `lightImage` (`overlayOpacity: 0`); FeatureGrid `default`, `longText`, `noSpaces`, `diacritics`,
+  `noImage`, `empty`, `one`, `many` (8 item, 4 cột). Test `src/fixtures.test.ts` (mọi key có `default`, type lạ ⇒ `undefined`,
+  đủ ca biên, ca dấu chồng có Ở Ặ Ỷ, ca `noSpaces` có chuỗi ≥ 60 ký tự liền).
+- Test lab: `src/route.test.ts` (parse/serialize, giá trị lạ, mã hoá hỏng, khứ hồi), `src/lab-context.test.ts` (mọi preset
+  của `config/image-presets.json` ra ảnh mẫu có thật, bản sáng/tối, preset lạ). Thấy đỏ trước: route (module chưa có),
+  lab-context (thiếu ảnh mẫu), fixtures (4 ca biên).
+- Lint: block `apps/lab/**` cấm `@vsite/builder-core`, `@vsite/api-sdk` (thử bằng file dò tạm: trước khi thêm block không lỗi,
+  sau đó 2 lỗi `no-restricted-imports`); `apps/lab/scripts/**/*.mjs` vào `ignores` như `packages/*/scripts`. `apps/lab/CLAUDE.md`
+  + thêm vào `SCAN_ROOTS` của `check-docs.mjs`.
+- Chạy thử `shoot.mjs --only Hero,FeatureGrid`: 240 ảnh, 24 ô đỏ — **đều là ca `noSpaces`** (tràn ngang thật: Hero ở 375px
+  rộng 1262px, FeatureGrid ở `narrow` 937px). Đó là việc của T6. Đã mở ảnh Hero01 `default` 375 và Hero02 `longText` 375 để
+  chắc chụp đúng (Hero02 ở 375px vẫn chia đôi, chữ bị ép cột hẹp — T6 sửa).
+- **Lỗi có sẵn phát hiện (chưa sửa — cần người quyết):** lúc nạp trang trình duyệt in 23 cảnh báo Vite "Module
+  `path`/`fs`/`url`/`source-map-js` has been externalized for browser compatibility". Nguồn: `sanitize-html` (dùng trong
+  `src/sanitize-html.ts`, render ở client) kéo `postcss` vào bundle trình duyệt — portal và `apps/web` (hydrate) cũng chịu.
+  Sửa gốc = đổi cách sanitize phía client (thư viện khác hoặc tách bản server/client) — chạm #67 (sanitize hai lớp), nhạy
+  bảo mật nên không tự làm trong task này. `shoot.mjs` vẫn ghi các cảnh báo này vào `report.json` (`load`) và đếm trong
+  contact sheet; chỉ cảnh báo khớp đúng mẫu "externalized for browser compatibility" mới không làm ô đỏ, cảnh báo lúc nạp
+  khác vẫn là lỗi.
+- Kết quả: lab lint + typecheck + test (20) + build xanh; builder-components 1138 passed / 2 skipped; `check:docs` xanh.

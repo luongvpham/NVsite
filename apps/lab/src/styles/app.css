@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+/* Cầu nối theme ↔ Tailwind (WEBSITE-010, #125) — cùng file với apps/web, apps/portal. */
+@import '../../../../packages/theme-engine/src/tailwind.css';
+
+/* Tailwind v4 chỉ tự quét thư mục app này — package dùng chung phải khai @source (như apps/web, apps/portal). */
+@source '../../../../packages/builder-components/src';
+@source '../../../../packages/builder-renderer/src';
+
+body {
+  margin: 0;
+}

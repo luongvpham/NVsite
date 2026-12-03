@@ -395,15 +395,15 @@ Hero01 ảnh nền chuyển vào lớp media (giữ nguyên chữ/nút — làm 
   variant × fixture × khung × theme vào `apps/lab/.shots/` (gitignore); đo `scrollWidth > clientWidth` ở `html` và mỗi
   `[data-vs-shell]`; gom console error/warning; ghi `report.json`; sinh `contact-sheet.html` (lưới ảnh, ô đỏ khi có lỗi).
   Cờ `--only Hero,FeatureGrid`, `--frames`, `--themes`. Thoát mã ≠ 0 khi có tràn ngang hoặc console error.
-- [ ] Test trước `apps/lab/src/route.test.ts`: parse/serialize hash route; giá trị lạ ⇒ mặc định
-- [ ] Test trước: mọi key `registryMap` có ≥1 fixture (ở `builder-components`, thay assert "đủ 21 variant" của `CASES`)
-- [ ] Lint block `apps/lab/**`: cấm `@vsite/builder-core`, `@vsite/api-sdk`
-- [ ] `pnpm --filter @vsite/lab exec playwright install chromium` (tải trình duyệt một lần)
-- [ ] `pnpm --filter @vsite/lab dev` mở được; `node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid` ra ảnh + contact
+- [x] Test trước `apps/lab/src/route.test.ts`: parse/serialize hash route; giá trị lạ ⇒ mặc định
+- [x] Test trước: mọi key `registryMap` có ≥1 fixture (ở `builder-components`, thay assert "đủ 21 variant" của `CASES`)
+- [x] Lint block `apps/lab/**`: cấm `@vsite/builder-core`, `@vsite/api-sdk`
+- [x] `pnpm --filter @vsite/lab exec playwright install chromium` (tải trình duyệt một lần)
+- [x] `pnpm --filter @vsite/lab dev` mở được; `node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid` ra ảnh + contact
       sheet; **mở vài ảnh ra xem** để chắc chụp đúng
-- [ ] `apps/lab/CLAUDE.md` (cách chạy, thêm fixture, đọc report) + thêm vào `SCAN_ROOTS` của
+- [x] `apps/lab/CLAUDE.md` (cách chạy, thêm fixture, đọc report) + thêm vào `SCAN_ROOTS` của
       [check-docs.mjs:19-21](../../../tools/docs/check-docs.mjs#L19-L21)
-- [ ] Commit `feat(lab): apps/lab dựng/xem/chụp component (WEBSITE-010 T5, #126)`
+- [x] Commit `feat(lab): apps/lab dựng/xem/chụp component (WEBSITE-010 T5, #126)`
 
 ### T6: Làm đẹp Hero + FeatureGrid bằng primitives (bước 6)
 
