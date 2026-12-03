@@ -47,7 +47,7 @@ const CASES: Record<string, Record<string, unknown>> = {
   'Section/Section01': { background: 'primary' },
   'Section/Section02': { background: 'primary' },
   'RichText/RichText01': { content: '<p>Xin chào</p>' },
-  // WEBSITE-009 R3 — stub khối C1 (render thật ở S1)
+  // WEBSITE-009 — khối C1 (render thật ở S1)
   'FeatureGrid/FeatureGrid01': { heading: 'Vì sao chọn', items: [{ icon: 'Sparkles', title: 'Sạch sẽ' }] },
   'FeatureGrid/FeatureGrid02': { heading: 'Vì sao chọn', items: [{ title: 'Sạch sẽ' }] },
   'ImageText/ImageText01': { heading: 'Về chúng tôi', imagePosition: 'left' },
@@ -95,7 +95,7 @@ describe('mọi variant: không còn màu của chrome tĩnh', () => {
 describe('khối C1 (WEBSITE-009) — khối mới thả không có props', () => {
   const C1 = Object.keys(CASES).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
   /** Đã render thật (F1–F3): theo R1. Còn lại vẫn là stub cho tới khi task của nó thay. */
-  const REAL = C1.filter((key) => /^(FeatureGrid|ImageText)\//.test(key));
+  const REAL = C1.filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Stats)\//.test(key));
   const STUB = C1.filter((key) => !REAL.includes(key));
   it('đủ 12 variant C1', () => {
     expect(C1).toHaveLength(12);

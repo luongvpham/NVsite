@@ -1,7 +1,7 @@
 import type { StepsProps } from '../../generated/component-types';
-import { BlockStub } from '../block-stub';
+import { StepsBlock } from './steps-block';
 
-/** Steps02 — hàng ngang. STUB (WEBSITE-009 R3); render thật ở S1. */
-export default function Steps02({ heading, items }: StepsProps) {
-  return <BlockStub variant="Steps02" heading={heading} count={items?.length} layout="row" />;
+/** Steps02 — hàng ngang ở màn rộng (màn hẹp xếp dọc); hợp với 3–5 bước ngắn. */
+export default function Steps02(props: StepsProps) {
+  return <StepsBlock {...props} row />;
 }
