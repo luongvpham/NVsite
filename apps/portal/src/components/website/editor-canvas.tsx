@@ -179,7 +179,9 @@ function CanvasNode({
         data-invalid={invalid ? 'true' : undefined}
         aria-label={`Khối ${nodeType}`}
         tabIndex={0}
-        className={`${
+        // Lưới an toàn (WEBSITE-007 #2): component trả `null` cả trong editor ⇒ khung `:empty` vẫn cao 48px, viền đứt,
+        // nên vẫn click chọn/xoá được. Khối rỗng thường đã tự vẽ khung gợi ý (`EmptyBlockHint`) nên không chạm tới đây.
+        className={`empty:min-h-12 empty:border empty:border-dashed empty:border-border ${
           invalid
             ? 'cursor-pointer outline-2 -outline-offset-2 outline-destructive'
             : selected

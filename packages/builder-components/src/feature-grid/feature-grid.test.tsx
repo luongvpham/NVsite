@@ -1,0 +1,147 @@
+import { render } from '@testing-library/react';
+import type { ComponentType } from 'react';
+import { describe, expect, it } from 'vitest';
+import type { FeatureGridProps } from '../../generated/component-types';
+import manifest from '../../registry/feature-grid.manifest';
+import { RenderContextProvider, type RenderContextValue } from '../context';
+import FeatureGrid01 from './FeatureGrid01';
+import FeatureGrid02 from './FeatureGrid02';
+
+const VARIANTS: [string, ComponentType<FeatureGridProps>][] = [
+  ['FeatureGrid01', FeatureGrid01],
+  ['FeatureGrid02', FeatureGrid02],
+];
+
+const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+
+function renderWith(Component: ComponentType<FeatureGridProps>, props: FeatureGridProps, ctx: Partial<RenderContextValue> = {}) {
+  return render(
+    <RenderContextProvider value={ctx}>
+      <Component {...props} />
+    </RenderContextProvider>,
+  );
+}
+
+describe.each(VARIANTS)('%s', (_key, Component) => {
+  it('props rỗng: site không render gì (R1)', () => {
+    expect(renderWith(Component, {}).container.innerHTML).toBe('');
+    expect(renderWith(Component, { heading: 'Vì sao chọn', items: [] }).container.innerHTML).toBe('');
+  });
+
+  it('props rỗng: editor hiện khung gợi ý theo nhãn khối (R1)', () => {
+    const { getByRole } = renderWith(Component, {}, { editing: true });
+    expect(getByRole('note').textContent).toBe(HINT);
+  });
+
+  it('0 item: editor vẫn hiện tiêu đề + giới thiệu đã gõ phía trên khung gợi ý (F1 review, F6)', () => {
+    const { getByRole, container } = renderWith(
+      Component,
+      { heading: 'Vì sao chọn', intro: 'Ba lý do', items: [] },
+      { editing: true },
+    );
+    expect(getByRole('heading', { name: 'Vì sao chọn' })).toBeInTheDocument();
+    expect(container.textContent).toContain('Ba lý do');
+    expect(getByRole('note').textContent).toBe(HINT);
+  });
+
+  it('item thiếu title: site bỏ item; còn 0 item ⇒ không render khối (R2)', () => {
+    const { container } = renderWith(Component, {
+      heading: 'Vì sao chọn',
+      items: [{ title: 'Sạch sẽ' }, { description: 'Không tiêu đề' }, { title: '   ' }],
+    });
+    expect(container.querySelectorAll('article')).toHaveLength(1);
+    expect(container.textContent).not.toContain('Không tiêu đề');
+
+    const none = renderWith(Component, { heading: 'Vì sao chọn', items: [{ description: 'Không tiêu đề' }] });
+    expect(none.container.innerHTML).toBe('');
+  });
+
+  it('item thiếu title: editor vẫn hiện item với chữ gợi ý (R2)', () => {
+    const { container } = renderWith(
+      Component,
+      { items: [{ title: 'Sạch sẽ' }, { description: 'Không tiêu đề' }] },
+      { editing: true },
+    );
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+    expect(container.textContent).toContain('Chưa có tiêu đề');
+    expect(container.querySelector('[role="note"]')).toBeNull();
+  });
+
+  it('richText (intro, description) sanitize theo profile inline: lọc <script> và thẻ ngoài profile', () => {
+    const { container } = renderWith(Component, {
+      intro: '<h2>Lớn</h2><strong>Đậm</strong><script>alert(1)</script>',
+      items: [{ title: 'A', description: '<p>Đoạn</p><em>Nghiêng</em><img src="x" onerror="alert(1)">' }],
+    });
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('img[onerror]')).toBeNull();
+    expect(container.querySelector('h2')).toBeNull();
+    expect(container.querySelector('strong')?.textContent).toBe('Đậm');
+    expect(container.querySelector('em')?.textContent).toBe('Nghiêng');
+    expect(container.textContent).toContain('Lớn');
+  });
+
+  it('link của item qua ctx.resolveUrl', () => {
+    const resolveUrl: RenderContextValue['resolveUrl'] = (link) => (link.kind === 'page' ? `/p/${link.pageId}` : '#x');
+    const { container } = renderWith(
+      Component,
+      { items: [{ title: 'Có link', link: { kind: 'page', pageId: 'p1' } }, { title: 'Không link' }] },
+      { resolveUrl },
+    );
+    const anchors = container.querySelectorAll('a');
+    expect(anchors).toHaveLength(1);
+    expect(anchors[0]?.getAttribute('href')).toBe('/p/p1');
+    expect(anchors[0]?.textContent).toBe('Có link');
+  });
+
+  it('columns là chuỗi select → lớp lưới theo số cột; giá trị lạ về mặc định 3', () => {
+    const grid = (columns: unknown) =>
+      renderWith(Component, { items: [{ title: 'A' }], columns: columns as FeatureGridProps['columns'] }).container.querySelector(
+        '[data-grid]',
+      )?.className;
+    expect(grid('2')).toContain('md:grid-cols-2');
+    expect(grid('4')).toContain('lg:grid-cols-4');
+    expect(grid(undefined)).toContain('lg:grid-cols-3');
+    expect(grid('7')).toContain('lg:grid-cols-3');
+  });
+});
+
+describe('FeatureGrid01 — biểu tượng', () => {
+  it('icon trong bộ ⇒ vẽ svg; không vẽ ảnh của item (R5)', () => {
+    const { container } = renderWith(FeatureGrid01, {
+      items: [{ icon: 'Leaf', title: 'Thảo dược', image: { imageId: 'img-1' } }],
+    });
+    expect(container.querySelector('article svg')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('icon lạ (dữ liệu cũ) không ném lỗi, chỉ bỏ icon (R4)', () => {
+    const { container } = renderWith(FeatureGrid01, {
+      items: [
+        { icon: 'NotARealIcon', title: 'A' },
+        { icon: 'constructor', title: 'B' },
+      ],
+    });
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+    expect(container.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('FeatureGrid02 — ảnh', () => {
+  it('ảnh qua ctx.resolveImage đúng preset manifest; bỏ qua icon (R5)', () => {
+    const calls: [string, string][] = [];
+    const resolveImage: RenderContextValue['resolveImage'] = (id, preset) => {
+      calls.push([id, preset]);
+      return `/media/${id}`;
+    };
+    const { container } = renderWith(
+      FeatureGrid02,
+      { items: [{ icon: 'Leaf', title: 'Phòng', image: { imageId: 'img-1', alt: 'Phòng xông' } }, { title: 'Không ảnh' }] },
+      { resolveImage },
+    );
+    expect(calls).toEqual([['img-1', manifest.props.items.itemProps.image.preset]]);
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('/media/img-1');
+    expect(img?.getAttribute('alt')).toBe('Phòng xông');
+    expect(container.querySelector('svg')).toBeNull();
+  });
+});

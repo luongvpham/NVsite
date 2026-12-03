@@ -1,0 +1,72 @@
+import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
+import type { FaqProps } from '../../generated/component-types';
+import { useRenderContext } from '../context';
+import { sanitizeRichText } from '../sanitize-html';
+import { EmptyBlockHint } from '../shared/empty-block-hint';
+
+type FaqItem = NonNullable<FaqProps['items']>[number];
+
+/** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
+const BLOCK_LABEL = 'Hỏi đáp';
+
+const hasQuestion = (item: FaqItem) => Boolean(item.question?.trim());
+
+/**
+ * Faq01 — accordion bằng `<details>/<summary>`: trình duyệt tự mở đóng, không state React hay handler (#23), nên HTML SSR
+ * dùng được ngay cả khi chưa hydrate. R2: site bỏ item thiếu `question`, còn 0 item ⇒ không render; editor vẫn hiện item
+ * với chữ gợi ý.
+ */
+export default function Faq01({ heading, intro, items }: FaqProps) {
+  const ctx = useRenderContext();
+  const visible = (items ?? []).filter((item) => ctx.editing || hasQuestion(item));
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
+
+  const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
+
+  return (
+    <div style={{ color: colorVar('text') }}>
+      {heading ? (
+        <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
+          {heading}
+        </h2>
+      ) : null}
+      {safeIntro ? (
+        // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
+        <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
+      ) : null}
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          {visible.map((item, i) => (
+            <FaqEntry key={i} item={item} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FaqEntry({ item }: { item: FaqItem }) {
+  const safeAnswer = item.answer ? sanitizeRichText(item.answer, 'basic').trim() : '';
+
+  return (
+    <details className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
+      <summary className="cursor-pointer font-semibold" style={{ fontFamily: headingFontVar }}>
+        {hasQuestion(item) ? (
+          item.question
+        ) : (
+          <span className="italic" style={{ color: colorVar('textMuted') }}>
+            Chưa có câu hỏi
+          </span>
+        )}
+      </summary>
+      {safeAnswer ? (
+        // HTML đã sanitize theo profile 'basic' (khớp manifest `items[].answer.profile`).
+        <div data-answer className="mt-3 space-y-3" dangerouslySetInnerHTML={{ __html: safeAnswer }} />
+      ) : null}
+    </details>
+  );
+}

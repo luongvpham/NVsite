@@ -23,6 +23,7 @@
     "@lexical/utils": "0.53.0",
     "@vsite/theme-engine": "workspace:*",
     "lexical": "0.53.0",
+    "lucide-react": "1.86.0",
     "sanitize-html": "^2.14.0",
     "zod": "^3.24.1"
   },

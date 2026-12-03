@@ -79,8 +79,8 @@ describe('NODE_ID_PATTERN', () => {
 });
 
 describe('opRules', () => {
-  it('có luật cho 6 type của registry (acceptsChildren, maxPerPage, kind cho phép)', () => {
-    expect(Object.keys(opRules).sort()).toEqual(['Gallery', 'Hero', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight']);
+  it('có luật cho 13 type của registry (acceptsChildren, maxPerPage, kind cho phép)', () => {
+    expect(Object.keys(opRules).sort()).toEqual(['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials']);
     expect(opRules.Hero.maxPerPage).toBe(1);
     expect(opRules.Section.acceptsChildren).toBe(true);
     expect(opRules.RichText.allowedInPageKinds).toContain('System');

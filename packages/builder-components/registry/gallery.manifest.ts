@@ -4,7 +4,7 @@ export default {
   type: 'Gallery',
   category: 'Media',
   label: 'Thư viện ảnh',
-  description: 'Lưới hoặc băng ảnh, mỗi ảnh có chú thích tuỳ chọn.',
+  description: 'Dùng để giới thiệu không gian, sản phẩm hoặc kết quả thực tế của shop bằng nhiều ảnh kèm chú thích. Không dùng để mô tả một dịch vụ cụ thể kèm giá; hãy dùng Lưới dịch vụ hoặc Dịch vụ nổi bật.',
   icon: 'Images',
   acceptsChildren: false,
   allowedChildTypes: null,
@@ -17,6 +17,7 @@ export default {
     {
       key: 'Gallery01',
       label: 'Lưới 3 cột',
+      description: 'Dùng khi có từ 3 ảnh trở lên và muốn khách xem được toàn bộ cùng lúc dạng lưới 2–4 cột. Không dùng khi có quá nhiều ảnh; khi đó chọn Gallery02.',
       preview: 'gallery/g01.webp',
       usesProps: ['heading', 'items', 'columns'],
       requiresProps: ['items'],
@@ -25,6 +26,7 @@ export default {
     {
       key: 'Gallery02',
       label: 'Băng cuộn ngang',
+      description: 'Dùng khi có nhiều ảnh và muốn tiết kiệm chiều cao trang, khách cuộn ngang để xem tiếp. Không dùng khi cần khách thấy hết ảnh ngay; khi đó chọn Gallery01.',
       preview: 'gallery/g02.webp',
       usesProps: ['heading', 'items'],
       requiresProps: ['items'],

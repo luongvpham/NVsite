@@ -18,6 +18,10 @@ export interface PropertyPanelField {
   allowKinds?: string[];
   sources?: string[];
   allowFilters?: string[];
+  /** Chỉ `repeater`: tên một item ("+ Thêm {itemLabel}") và giới hạn số item của manifest. */
+  itemLabel?: string;
+  minItems?: number;
+  maxItems?: number;
   itemFields?: PropertyPanelField[];
   fields?: PropertyPanelField[];
 }

@@ -6,6 +6,7 @@ import { getErrorCode } from '@vsite/shared';
 import { useGetPageDraft, type PageDraftDto } from '@vsite/api-sdk';
 import {
   Inspector,
+  componentManifests,
   opRules,
   propertyPanel,
   treeEnvelopeSchema,
@@ -144,6 +145,7 @@ function EditorSession({
     shopId,
     pageId,
     controller,
+    store,
     themeDirty: theme.dirty,
     autosaveStatus: autosave.status,
   });
@@ -332,6 +334,29 @@ function useEditorShortcuts(store: EditorStore, enabled: boolean) {
 }
 
 const propertyPanels = propertyPanel as Record<string, PropertyPanelField[]>;
+/** `usesProps` theo `type` → `variant` (manifest). Inspector chỉ hiện prop cấp đầu của variant đang chọn (R5, G5). */
+const usesPropsByVariant = new Map(
+  componentManifests.map((m) => [m.type, new Map(m.variants.map((v) => [v.key, new Set<string>(v.usesProps)]))]),
+);
+
+/**
+ * Lọc field cấp đầu theo `usesProps` của variant (WEBSITE-009 F5). Chỉ ẩn ở Inspector, không xoá prop khỏi dữ liệu:
+ * đổi lại variant cũ thì giá trị còn nguyên. Field của item trong list không lọc (G5: `usesProps` chỉ khai ở cấp đầu).
+ * Variant lạ (không có trong manifest) ⇒ hiện đủ, để vẫn sửa được. Field bị ẩn nhưng đang có lỗi (`invalidPaths` của 422)
+ * vẫn hiện — dữ liệu ẩn sai thì phải có chỗ sửa, không thì không lưu được mà cũng không thấy ô nào đỏ (review S2).
+ */
+function fieldsForVariant(
+  type: string,
+  variant: string | undefined,
+  fields: PropertyPanelField[],
+  invalidPaths: readonly (readonly PropPathSegment[])[] = [],
+): PropertyPanelField[] {
+  const uses = variant === undefined ? undefined : usesPropsByVariant.get(type)?.get(variant);
+  if (!uses) return fields;
+  const invalidTopLevel = new Set(invalidPaths.map((path) => path[0]));
+  return fields.filter((field) => uses.has(field.name) || invalidTopLevel.has(field.name));
+}
+
 const placementRules = opRules as unknown as Record<
   string,
   { editableInSystemPageProps: readonly string[] }
@@ -371,7 +396,7 @@ function InspectorPanel({
   }
 
   const thisNodeErrors = nodeErrors?.get(node.id);
-  const fields = propertyPanels[node.type] ?? [];
+  const fields = fieldsForVariant(node.type, node.variant, propertyPanels[node.type] ?? [], thisNodeErrors?.propPaths);
   const editableOnSystem = Object.hasOwn(placementRules, node.type)
     ? (placementRules[node.type]?.editableInSystemPageProps ?? [])
     : [];

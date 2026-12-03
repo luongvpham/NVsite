@@ -23,6 +23,7 @@ import {
   $createParagraphNode,
   $getSelection,
   $isRangeSelection,
+  CLEAR_HISTORY_COMMAND,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   FORMAT_TEXT_COMMAND,
@@ -146,7 +147,11 @@ function EditablePlugin({ editable }: { editable: boolean }) {
   return null;
 }
 
-/** Giá trị đổi từ bên ngoài (undo/redo của cây khi đang chọn khối này) → nạp lại editor; không phát lại `onChange`. */
+/**
+ * Giá trị đổi từ bên ngoài (undo/redo của cây khi đang chọn khối này, đổi chỗ item trong repeater — editor giữ theo vị trí)
+ * → nạp lại editor; không phát lại `onChange`. Xoá lịch sử undo của editor sau khi nạp: lịch sử đó thuộc về giá trị cũ
+ * (có khi của item khác), Hoàn tác trong editor mà còn nó sẽ ghi nội dung cũ đè lên giá trị mới (review S3).
+ */
 function SyncValuePlugin({
   value,
   profile,
@@ -162,7 +167,10 @@ function SyncValuePlugin({
     if (incoming === lastEmitted.current) return;
     lastEmitted.current = incoming;
     // `history-merge`: không thành bước undo riêng của editor, và OnChangePlugin bỏ qua.
-    editor.update(() => { $importHtml(editor, value, profile); }, { tag: 'history-merge' });
+    editor.update(() => { $importHtml(editor, value, profile); }, {
+      tag: 'history-merge',
+      onUpdate: () => { editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined); },
+    });
   }, [value, profile, editor, lastEmitted]);
   return null;
 }

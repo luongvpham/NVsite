@@ -197,6 +197,41 @@ describe('gen-registry — nhánh FAIL của cross-manifest invariants (§6.1) k
   );
 });
 
+describe('variant.description bắt buộc (WEBSITE-009 R1, #122)', () => {
+  // description đặt ngay sau `label`; khoá ghi đè đặt SAU `preview` nên thắng (khoá trùng: cuối cùng được dùng).
+  it.each([
+    ['thiếu (undefined)', 'description: undefined,'],
+    ['rỗng', "description: '',"],
+  ])(
+    'FAIL khi một variant có description %s',
+    (_name, override) => {
+      const { code, stderr } = runGenRegistryOnCopy(
+        'hero.manifest.ts',
+        "preview: 'hero/hero02.webp',",
+        `preview: 'hero/hero02.webp',
+      ${override}`,
+      );
+      expect(code).not.toBe(0);
+      expect(stderr).toContain('description');
+    },
+    30_000,
+  );
+
+  it('ai-tool-schema.json có description (không rỗng) cho MỌI variant của mọi manifest', () => {
+    runGenRegistry();
+    const schema = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'ai-tool-schema.json'), 'utf8')) as {
+      add_component: { variant: { enum: string[] } };
+      variantDescriptions: Record<string, string>;
+    };
+    const keys = schema.add_component.variant.enum;
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(schema.variantDescriptions[key], `variant ${key} thiếu description trong ai-tool-schema`).toBeTruthy();
+    }
+    expect(Object.keys(schema.variantDescriptions).sort()).toEqual([...keys].sort());
+  }, 60_000);
+});
+
 describe('gen-registry — binding.imagePresets (#86)', () => {
   it(
     'FAIL khi key của imagePresets không nằm trong sources',
@@ -445,6 +480,14 @@ describe('binding phẳng (CATALOG-001 R1) — { source, ...filter theo allowFil
     expect(field?.allowFilters).toEqual(['groupId', 'sort', 'take']);
   });
 
+  it('property-panel.ts mang itemLabel/minItems/maxItems của list (nút "+ Thêm {itemLabel}", tắt ở max — R6)', async () => {
+    const { statsPropertyPanel, faqPropertyPanel } = await import('../generated/property-panel');
+    const stats = statsPropertyPanel.find((f) => f.name === 'items') as Record<string, unknown> | undefined;
+    expect(stats).toMatchObject({ itemLabel: 'Chỉ số', minItems: 1, maxItems: 6 });
+    const faq = faqPropertyPanel.find((f) => f.name === 'items') as Record<string, unknown> | undefined;
+    expect(faq).toMatchObject({ itemLabel: 'Câu hỏi', minItems: 1, maxItems: 30 });
+  });
+
   it(
     'FAIL khi allowFilters chứa filter ngoài bảng cố định của codegen',
     () => {
@@ -524,6 +567,114 @@ describe('ServiceHighlight (CATALOG-001 R2) — manifest mới, bind một dịc
     expect(ok({ source: 'ServiceGroup', serviceId: SERVICE_ID })).toBe(false);
     expect(ok({ source: 'Service', serviceId: SERVICE_ID, take: 6 })).toBe(false);
     expect(ok({ source: 'Service', groupId: 1 })).toBe(false);
+  });
+});
+
+describe('khối C1 (WEBSITE-009 R3) — 7 type mới theo bảng Registry §4', () => {
+  type ListSchema = { type: string; minItems?: number; maxItems?: number; items: { properties: Record<string, unknown> } };
+  type PropRule = { kind: string; profile?: string; preset?: string; itemProps?: Record<string, PropRule> };
+  type TypeRule = { variants: string[]; requiresProps: Record<string, string[]>; props: Record<string, PropRule> };
+
+  /** Bảng §4 — variant, prop bắt buộc (đã sort như tree-rules), giới hạn list `items` (nếu có). */
+  const TABLE: Record<string, { category: string; variants: string[]; requires: string[]; items?: [number, number] }> = {
+    FeatureGrid: { category: 'Content', variants: ['FeatureGrid01', 'FeatureGrid02'], requires: ['items'], items: [1, 12] },
+    ImageText: { category: 'Content', variants: ['ImageText01', 'ImageText02'], requires: ['body', 'image'] },
+    Steps: { category: 'Content', variants: ['Steps01', 'Steps02'], requires: ['items'], items: [1, 8] },
+    CtaBand: { category: 'Content', variants: ['CtaBand01', 'CtaBand02'], requires: ['cta', 'heading'] },
+    Testimonials: { category: 'Social', variants: ['Testimonials01', 'Testimonials02'], requires: ['items'], items: [1, 12] },
+    Stats: { category: 'Content', variants: ['Stats01'], requires: ['items'], items: [1, 6] },
+    Faq: { category: 'Content', variants: ['Faq01'], requires: ['items'], items: [1, 30] },
+  };
+
+  let rules: Record<string, TypeRule> = {};
+  let schemas: Record<string, { properties: Record<string, unknown> }> = {};
+  beforeAll(() => {
+    runGenRegistry();
+    rules = (JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'tree-rules.json'), 'utf8')) as { types: Record<string, TypeRule> }).types;
+    schemas = JSON.parse(readFileSync(path.join(TEMP_GENERATED, 'props-schemas.json'), 'utf8')) as Record<string, { properties: Record<string, unknown> }>;
+  }, 60_000);
+
+  describe.each(Object.entries(TABLE))('%s', (type, spec) => {
+    it('variants + requiresProps đúng bảng, requiresProps ⊆ usesProps, có description', async () => {
+      const { componentManifests } = await import('../src/manifests');
+      const manifest = componentManifests.find((m) => m.type === type);
+      expect(manifest, `${type} chưa có trong src/manifests.ts`).toBeDefined();
+      expect(manifest?.category).toBe(spec.category);
+      expect(manifest?.description.length).toBeGreaterThan(0);
+      expect(rules[type]?.variants).toEqual(spec.variants);
+      for (const variant of manifest?.variants ?? []) {
+        expect(rules[type]?.requiresProps[variant.key], variant.key).toEqual(spec.requires);
+        for (const p of variant.requiresProps) expect(variant.usesProps, `${variant.key}: ${p}`).toContain(p);
+        expect(variant.description.length, variant.key).toBeGreaterThan(0);
+      }
+    });
+
+    it.runIf(spec.items !== undefined)('items: list với minItems/maxItems đúng bảng', () => {
+      const items = schemas[type]?.properties.items as ListSchema | undefined;
+      expect(items?.type).toBe('array');
+      expect([items?.minItems, items?.maxItems]).toEqual(spec.items);
+    });
+  });
+
+  it('richText/image dùng đúng profile/preset của bảng', () => {
+    const p = (type: string) => rules[type]?.props ?? {};
+    expect(p('FeatureGrid').intro).toEqual({ kind: 'richText', profile: 'inline' });
+    expect(p('FeatureGrid').items?.itemProps?.image).toEqual({ kind: 'image', preset: '800x600,cover' });
+    expect(p('FeatureGrid').items?.itemProps?.icon?.kind).toBe('icon');
+    expect(p('FeatureGrid').items?.itemProps?.description).toEqual({ kind: 'richText', profile: 'inline' });
+    expect(p('FeatureGrid').items?.itemProps?.link?.kind).toBe('link');
+    expect(p('FeatureGrid').columns?.kind).toBe('select');
+    expect(p('ImageText').body).toEqual({ kind: 'richText', profile: 'basic' });
+    expect(p('ImageText').image).toEqual({ kind: 'image', preset: '1200x1200,inside' });
+    expect(p('ImageText').imagePosition?.kind).toBe('select');
+    expect(p('ImageText').cta?.kind).toBe('group');
+    expect(p('Steps').items?.itemProps?.description).toEqual({ kind: 'richText', profile: 'inline' });
+    expect(p('CtaBand').text).toEqual({ kind: 'richText', profile: 'inline' });
+    expect(p('CtaBand').image).toEqual({ kind: 'image', preset: '1600x600,cover' });
+    expect(p('CtaBand').cta2?.kind).toBe('group');
+    expect(p('Testimonials').items?.itemProps?.quote).toEqual({ kind: 'text' });
+    expect(p('Testimonials').items?.itemProps?.avatar).toEqual({ kind: 'image', preset: '96x96,cover' });
+    expect(p('Stats').items?.itemProps?.value).toEqual({ kind: 'text' });
+    expect(p('Faq').items?.itemProps?.answer).toEqual({ kind: 'richText', profile: 'basic' });
+  });
+
+  it('JSON Schema: columns 2/3/4, imagePosition left/right, maxLength theo bảng', () => {
+    const prop = (type: string, name: string) => schemas[type]?.properties[name] as Record<string, unknown> | undefined;
+    const item = (type: string, name: string) => (prop(type, 'items') as ListSchema | undefined)?.items.properties[name];
+    expect(prop('FeatureGrid', 'columns')).toEqual({ type: 'string', enum: ['2', '3', '4'] });
+    expect(prop('ImageText', 'imagePosition')).toEqual({ type: 'string', enum: ['left', 'right'] });
+    expect(prop('ImageText', 'body')).toMatchObject({ maxLength: 2000 });
+    expect(item('FeatureGrid', 'title')).toMatchObject({ maxLength: 80 });
+    expect(item('Testimonials', 'quote')).toMatchObject({ maxLength: 500 });
+    expect(item('Stats', 'value')).toMatchObject({ maxLength: 20 });
+    expect(item('Stats', 'label')).toMatchObject({ maxLength: 60 });
+    expect(item('Faq', 'question')).toMatchObject({ maxLength: 200 });
+    expect(item('Faq', 'answer')).toMatchObject({ maxLength: 2000 });
+  });
+
+  it('Testimonials.quote là text nhiều dòng (manifest)', async () => {
+    const { componentManifests } = await import('../src/manifests');
+    const items = componentManifests.find((m) => m.type === 'Testimonials')?.props.items;
+    const quote = items?.kind === 'list' ? items.itemProps.quote : undefined;
+    expect(quote).toMatchObject({ kind: 'text', maxLength: 500, multiline: true });
+  });
+
+  it('Hero: thêm eyebrow (text 60) + cta2 (group như cta) vào usesProps cả hai variant, KHÔNG vào requiresProps', async () => {
+    const { componentManifests } = await import('../src/manifests');
+    const hero = componentManifests.find((m) => m.type === 'Hero');
+    expect(hero?.props.eyebrow).toMatchObject({ kind: 'text', maxLength: 60 });
+    expect(hero?.props.cta2?.kind).toBe('group');
+    const shape = (p: unknown) => (p as { props: Record<string, { kind: string }> }).props;
+    expect(Object.fromEntries(Object.entries(shape(hero?.props.cta2)).map(([k, v]) => [k, v.kind]))).toEqual(
+      Object.fromEntries(Object.entries(shape(hero?.props.cta)).map(([k, v]) => [k, v.kind])),
+    );
+    for (const variant of hero?.variants ?? []) {
+      expect(variant.usesProps, variant.key).toEqual(expect.arrayContaining(['eyebrow', 'cta2']));
+      expect(variant.requiresProps, variant.key).not.toContain('eyebrow');
+      expect(variant.requiresProps, variant.key).not.toContain('cta2');
+    }
+    expect(rules.Hero?.requiresProps).toEqual({ Hero01: ['image', 'title'], Hero02: ['title'] });
+    expect(schemas.Hero?.properties.cta2).toEqual(schemas.Hero?.properties.cta);
   });
 });
 

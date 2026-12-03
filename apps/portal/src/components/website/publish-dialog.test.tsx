@@ -11,7 +11,9 @@ import {
   getListPagesQueryKey,
   getListPublicationsQueryKey,
 } from '@vsite/api-sdk';
+import { createEditorStore, type TreeEnvelope } from '@vsite/builder-core';
 import { PublishDialog, type PublishDialogProps } from './publish-dialog';
+import type { PublishBlockTarget } from './publish-error-target';
 
 /** `Root`: thay dialog mặc định (open cố định) bằng component riêng — vd. harness tự đóng/mở. */
 function renderDialog(props: Partial<PublishDialogProps> = {}, Root?: ComponentType) {
@@ -317,6 +319,78 @@ describe('PublishDialog', () => {
     await openDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  describe('lỗi chỉ đúng khối (WEBSITE-007 #1, F7)', () => {
+    const tree: TreeEnvelope = {
+      schemaVersion: 1,
+      id: 'root',
+      type: 'Page',
+      children: [
+        { id: 'n-hero', type: 'Hero', variant: 'Hero01', props: { heading: 'Chào' } },
+        { id: 'n-cta', type: 'CtaBand', variant: 'CtaBand01', props: { heading: 'Đặt lịch' } },
+        { id: 'n-faq', type: 'Faq', variant: 'Faq01', props: { items: [{ question: '' }] } },
+      ],
+    };
+    const err = (path: string, code: string, message: string, pageId: string | null = 'p-1') => ({
+      pageId,
+      pageTitle: 'Trang chủ',
+      path,
+      code,
+      message,
+    });
+    const blockedAt = (errors: ReturnType<typeof err>[]) => ({
+      status: 422,
+      title: 'x',
+      error_code: 'PUBLISH_BLOCKED',
+      params: { truncated: false, errors },
+    });
+
+    function setup(errors: ReturnType<typeof err>[]) {
+      server.use(http.post(POST_URL, () => HttpResponse.json(blockedAt(errors), { status: 422 })));
+      const store = createEditorStore();
+      store.getState().loadDraft(tree, 'Composable');
+      const blockTarget: PublishBlockTarget = {
+        getTree: () => store.getState().tree,
+        onSelect: (id) => { store.getState().select(id); },
+      };
+      const utils = renderDialog({ currentPageId: 'p-1', blockTarget });
+      return { store, ...utils };
+    }
+
+    it('thiếu prop ⇒ "Khối {n} · {nhãn manifest} — thiếu “{nhãn prop}”"; "Chọn khối" chọn node và đóng dialog', async () => {
+      const { store, onOpenChange } = setup([
+        err('/children/1/props/cta', 'REQUIRED_PROP_MISSING', "Prop bắt buộc 'cta' bị thiếu."),
+        err('/children/2/props/items/0/question', 'PROP_INVALID', 'Câu hỏi không hợp lệ'),
+      ]);
+      await openDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+
+      expect(await screen.findByText('Khối 2 · Dải kêu gọi hành động — thiếu “Nút chính”')).toBeInTheDocument();
+      expect(
+        screen.getByText(/Khối 3 · Hỏi đáp — Câu hỏi không hợp lệ/),
+      ).toBeInTheDocument();
+      const buttons = screen.getAllByRole('button', { name: 'Chọn khối' });
+      expect(buttons).toHaveLength(2);
+      fireEvent.click(buttons[0] as HTMLElement);
+      expect(store.getState().selectedId).toBe('n-cta');
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('path mồ côi hoặc lỗi trang khác ⇒ in message như cũ, không có nút, không ném lỗi', async () => {
+      setup([
+        err('/children/9/props/heading', 'REQUIRED_PROP_MISSING', 'Thiếu tiêu đề (khối đã xoá)'),
+        err('/children/1/props/cta', 'REQUIRED_PROP_MISSING', 'Thiếu nút (trang khác)', 'p-2'),
+        err('/seoTitle', 'SEO_TITLE_MISSING', 'Thiếu tiêu đề SEO'),
+      ]);
+      await openDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+
+      expect(await screen.findByText('Thiếu tiêu đề (khối đã xoá)')).toBeInTheDocument();
+      expect(screen.getByText('Thiếu nút (trang khác)')).toBeInTheDocument();
+      expect(screen.getByText('Thiếu tiêu đề SEO')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Chọn khối' })).not.toBeInTheDocument();
+    });
   });
 
   describe('menu chưa publish (WEBSITE-007 F5)', () => {

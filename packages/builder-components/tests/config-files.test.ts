@@ -249,3 +249,24 @@ describe('config/sanitize-profiles.json — khoá dangerous (R4, plan §3 Flow 2
     expect(profiles.basic?.tags).toEqual(['p', 'strong', 'em', 'u', 's', 'br', 'a', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote']);
   });
 });
+
+describe('config/icon-set.json (#123)', () => {
+  const cfg = () => readJson('config/icon-set.json') as { set: string; icons: string[] };
+
+  it('có set "lucide" và danh sách icon không rỗng, tên PascalCase', () => {
+    const c = cfg();
+    expect(c.set).toBe('lucide');
+    expect(c.icons.length).toBeGreaterThan(0);
+    for (const name of c.icons) expect(name).toMatch(/^[A-Z][A-Za-z0-9]*$/);
+  });
+
+  it('không có tên trùng', () => {
+    const { icons } = cfg();
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
+  it('mọi tên là export thật của lucide-react', async () => {
+    const lucide = (await import('lucide-react')) as unknown as Record<string, unknown>;
+    for (const name of cfg().icons) expect(lucide[name], `lucide-react không export '${name}'`).toBeDefined();
+  });
+});

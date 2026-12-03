@@ -1,0 +1,281 @@
+{
+  "description": "WEBSITE-009 R3 — mỗi variant mới của khối C1 một node (12) với đủ requiresProps, kèm Hero01 có eyebrow + cta2. Ảnh là clone/direct của shop.",
+  "pageKind": "Composable",
+  "context": {
+    "media": {
+      "media_clone_1": {
+        "kind": "Clone",
+        "shop": "own"
+      },
+      "media_clone_2": {
+        "kind": "Clone",
+        "shop": "own"
+      },
+      "media_direct_1": {
+        "kind": "Direct",
+        "shop": "own"
+      }
+    }
+  },
+  "expect": "valid",
+  "tree": {
+    "schemaVersion": 1,
+    "id": "root",
+    "type": "Page",
+    "children": [
+      {
+        "id": "c_hero1",
+        "type": "Hero",
+        "variant": "Hero01",
+        "props": {
+          "eyebrow": "Spa thảo dược",
+          "title": "Chào mừng",
+          "image": {
+            "imageId": "media_clone_1",
+            "alt": "Banner"
+          },
+          "cta": {
+            "label": "Đặt lịch",
+            "target": {
+              "kind": "systemPage",
+              "systemType": "Booking"
+            }
+          },
+          "cta2": {
+            "label": "Xem dịch vụ",
+            "target": {
+              "kind": "anchor",
+              "nodeId": "c_feat1"
+            }
+          }
+        }
+      },
+      {
+        "id": "c_feat1",
+        "type": "FeatureGrid",
+        "variant": "FeatureGrid01",
+        "props": {
+          "heading": "Vì sao chọn chúng tôi",
+          "intro": "Ba điều <strong>khách hay nhắc</strong>",
+          "columns": "3",
+          "items": [
+            {
+              "icon": "Leaf",
+              "title": "Thảo dược tự nhiên",
+              "description": "Nguyên liệu <em>sạch</em>"
+            },
+            {
+              "icon": "ShieldCheck",
+              "title": "Dụng cụ vô trùng"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_feat2",
+        "type": "FeatureGrid",
+        "variant": "FeatureGrid02",
+        "props": {
+          "heading": "Gói nổi bật",
+          "columns": "2",
+          "items": [
+            {
+              "image": {
+                "imageId": "media_clone_2",
+                "alt": "Gói thư giãn"
+              },
+              "title": "Gói thư giãn",
+              "link": {
+                "kind": "systemPage",
+                "systemType": "Booking"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_imgt1",
+        "type": "ImageText",
+        "variant": "ImageText01",
+        "props": {
+          "heading": "Câu chuyện của chúng tôi",
+          "body": "<p>Mở cửa từ năm 2015.</p>",
+          "image": {
+            "imageId": "media_direct_1",
+            "alt": "Không gian spa"
+          },
+          "imagePosition": "left",
+          "cta": {
+            "label": "Tìm hiểu thêm",
+            "target": {
+              "kind": "external",
+              "url": "https://zalo.me/0900000000"
+            }
+          }
+        }
+      },
+      {
+        "id": "c_imgt2",
+        "type": "ImageText",
+        "variant": "ImageText02",
+        "props": {
+          "body": "<p>Không gian <strong>yên tĩnh</strong>.</p>",
+          "image": {
+            "imageId": "media_clone_1"
+          },
+          "imagePosition": "right"
+        }
+      },
+      {
+        "id": "c_step1",
+        "type": "Steps",
+        "variant": "Steps01",
+        "props": {
+          "heading": "Quy trình",
+          "intro": "Chỉ <strong>ba bước</strong>",
+          "items": [
+            {
+              "title": "Tư vấn",
+              "description": "Gặp chuyên viên"
+            },
+            {
+              "title": "Thực hiện"
+            },
+            {
+              "title": "Chăm sóc sau"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_step2",
+        "type": "Steps",
+        "variant": "Steps02",
+        "props": {
+          "items": [
+            {
+              "title": "Đặt lịch"
+            },
+            {
+              "title": "Đến spa"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_ctab1",
+        "type": "CtaBand",
+        "variant": "CtaBand01",
+        "props": {
+          "heading": "Đặt lịch hôm nay",
+          "text": "Giảm <strong>10%</strong> cho khách mới",
+          "cta": {
+            "label": "Đặt lịch",
+            "target": {
+              "kind": "systemPage",
+              "systemType": "Booking"
+            }
+          },
+          "cta2": {
+            "label": "Nhắn Zalo",
+            "target": {
+              "kind": "external",
+              "url": "https://zalo.me/0900000000"
+            }
+          }
+        }
+      },
+      {
+        "id": "c_ctab2",
+        "type": "CtaBand",
+        "variant": "CtaBand02",
+        "props": {
+          "heading": "Thư giãn cuối tuần",
+          "cta": {
+            "label": "Đặt lịch",
+            "target": {
+              "kind": "systemPage",
+              "systemType": "Booking"
+            }
+          },
+          "image": {
+            "imageId": "media_clone_2",
+            "alt": "Phòng trị liệu"
+          }
+        }
+      },
+      {
+        "id": "c_test1",
+        "type": "Testimonials",
+        "variant": "Testimonials01",
+        "props": {
+          "heading": "Khách nói gì",
+          "items": [
+            {
+              "quote": "Rất hài lòng.\nSẽ quay lại.",
+              "name": "Chị Lan",
+              "role": "Khách quen",
+              "avatar": {
+                "imageId": "media_direct_1"
+              }
+            },
+            {
+              "quote": "Nhân viên nhẹ nhàng.",
+              "name": "Anh Minh"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_test2",
+        "type": "Testimonials",
+        "variant": "Testimonials02",
+        "props": {
+          "items": [
+            {
+              "quote": "Dịch vụ chu đáo.",
+              "name": "Chị Hoa"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_stat1",
+        "type": "Stats",
+        "variant": "Stats01",
+        "props": {
+          "heading": "Những con số",
+          "items": [
+            {
+              "value": "10+",
+              "label": "Năm kinh nghiệm"
+            },
+            {
+              "value": "98%",
+              "label": "Khách quay lại"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_faqs1",
+        "type": "Faq",
+        "variant": "Faq01",
+        "props": {
+          "heading": "Câu hỏi thường gặp",
+          "intro": "Chưa thấy câu của bạn? Hãy <strong>nhắn cho shop</strong>",
+          "items": [
+            {
+              "question": "Có cần đặt lịch trước không?",
+              "answer": "<p>Nên đặt trước <strong>1 ngày</strong>.</p>"
+            },
+            {
+              "question": "Có chỗ gửi xe không?",
+              "answer": "<p>Có, miễn phí.</p>"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

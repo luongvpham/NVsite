@@ -1,4 +1,173 @@
 {
+  "CtaBand": {
+    "variants": {
+      "CtaBand01": {
+        "requiresProps": [
+          "cta",
+          "heading"
+        ]
+      },
+      "CtaBand02": {
+        "requiresProps": [
+          "cta",
+          "heading"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "text": {
+        "kind": "richText",
+        "maxLength": 300
+      },
+      "cta": {
+        "kind": "group",
+        "props": {
+          "label": {
+            "kind": "text",
+            "maxLength": 40
+          },
+          "target": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
+      "cta2": {
+        "kind": "group",
+        "props": {
+          "label": {
+            "kind": "text",
+            "maxLength": 40
+          },
+          "target": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
+      "image": {
+        "kind": "image",
+        "preset": "1600x600,cover"
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "Faq": {
+    "variants": {
+      "Faq01": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "intro": {
+        "kind": "richText",
+        "maxLength": 300
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "maxItems": 30,
+        "itemProps": {
+          "question": {
+            "kind": "text",
+            "maxLength": 200
+          },
+          "answer": {
+            "kind": "richText",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "FeatureGrid": {
+    "variants": {
+      "FeatureGrid01": {
+        "requiresProps": [
+          "items"
+        ]
+      },
+      "FeatureGrid02": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "intro": {
+        "kind": "richText",
+        "maxLength": 300
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "maxItems": 12,
+        "itemProps": {
+          "icon": {
+            "kind": "icon"
+          },
+          "image": {
+            "kind": "image",
+            "preset": "800x600,cover"
+          },
+          "title": {
+            "kind": "text",
+            "maxLength": 80
+          },
+          "description": {
+            "kind": "richText",
+            "maxLength": 300
+          },
+          "link": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
+      "columns": {
+        "kind": "select",
+        "options": [
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
   "Gallery": {
     "variants": {
       "Gallery01": {
@@ -86,6 +255,28 @@
           }
         }
       },
+      "eyebrow": {
+        "kind": "text",
+        "maxLength": 60
+      },
+      "cta2": {
+        "kind": "group",
+        "props": {
+          "label": {
+            "kind": "text",
+            "maxLength": 40
+          },
+          "target": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
       "overlayOpacity": {
         "kind": "number",
         "min": 0,
@@ -96,6 +287,63 @@
         "options": [
           "left",
           "center"
+        ]
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "ImageText": {
+    "variants": {
+      "ImageText01": {
+        "requiresProps": [
+          "body",
+          "image"
+        ]
+      },
+      "ImageText02": {
+        "requiresProps": [
+          "body",
+          "image"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "body": {
+        "kind": "richText",
+        "maxLength": 2000
+      },
+      "image": {
+        "kind": "image",
+        "preset": "1200x1200,inside"
+      },
+      "cta": {
+        "kind": "group",
+        "props": {
+          "label": {
+            "kind": "text",
+            "maxLength": 40
+          },
+          "target": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
+      "imagePosition": {
+        "kind": "select",
+        "options": [
+          "left",
+          "right"
         ]
       }
     },
@@ -215,6 +463,124 @@
           "Service": [
             "800x600,cover"
           ]
+        }
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "Stats": {
+    "variants": {
+      "Stats01": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "maxItems": 6,
+        "itemProps": {
+          "value": {
+            "kind": "text",
+            "maxLength": 20
+          },
+          "label": {
+            "kind": "text",
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "Steps": {
+    "variants": {
+      "Steps01": {
+        "requiresProps": [
+          "items"
+        ]
+      },
+      "Steps02": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "intro": {
+        "kind": "richText",
+        "maxLength": 300
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "maxItems": 8,
+        "itemProps": {
+          "title": {
+            "kind": "text",
+            "maxLength": 80
+          },
+          "description": {
+            "kind": "richText",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
+  "Testimonials": {
+    "variants": {
+      "Testimonials01": {
+        "requiresProps": [
+          "items"
+        ]
+      },
+      "Testimonials02": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "maxItems": 12,
+        "itemProps": {
+          "quote": {
+            "kind": "text",
+            "maxLength": 500
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 80
+          },
+          "role": {
+            "kind": "text",
+            "maxLength": 80
+          },
+          "avatar": {
+            "kind": "image",
+            "preset": "96x96,cover"
+          }
         }
       }
     },

@@ -150,6 +150,8 @@ propDefSchemaRef = propDefSchema;
 export const variantDefSchema = z.object({
   key: z.string().regex(/^[A-Z][a-zA-Z]*\d+$/, 'variant.key phải PascalCase + số, vd. Hero01'),
   label: z.string().min(1),
+  /** #122 — khi nào nên dùng / khi nào không (1–2 câu); đưa vào ai-tool-schema.json cho AI chọn variant. */
+  description: z.string().min(1),
   preview: z.string().min(1),
   usesProps: z.array(z.string()),
   requiresProps: z.array(z.string()),
@@ -246,6 +248,7 @@ export const componentManifestSchema = z
 export interface VariantDef {
   key: string;
   label: string;
+  description: string;
   preview: string;
   usesProps: string[];
   requiresProps: string[];

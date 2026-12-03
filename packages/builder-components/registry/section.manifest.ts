@@ -4,7 +4,7 @@ export default {
   type: 'Section',
   category: 'Layout',
   label: 'Khối chứa',
-  description: 'Khối bọc các component khác, đặt được nền và khoảng cách.',
+  description: 'Dùng để gom nhiều khối con lại thành một vùng có màu nền và khoảng cách riêng, giúp tách các phần của trang. Không dùng làm khối nội dung; bản thân nó không hiển thị gì nếu không có khối con.',
   icon: 'Square',
   acceptsChildren: true,
   allowedChildTypes: null,
@@ -17,6 +17,7 @@ export default {
     {
       key: 'Section01',
       label: 'Một cột, giới hạn bề rộng',
+      description: 'Dùng cho phần lớn nội dung trang: nội dung nằm giữa, giới hạn bề rộng cho dễ đọc. Không dùng khi cần ảnh hoặc nền kéo tràn hết màn hình; khi đó chọn Section02.',
       preview: 'section/s01.webp',
       usesProps: ['background', 'paddingY', 'maxWidth'],
       requiresProps: [],
@@ -25,6 +26,7 @@ export default {
     {
       key: 'Section02',
       label: 'Tràn viền',
+      description: 'Dùng khi muốn nền hoặc khối con kéo tràn sát hai mép màn hình, ví dụ dải màu hay ảnh rộng. Không dùng cho đoạn chữ dài vì sẽ khó đọc; khi đó chọn Section01.',
       preview: 'section/s02.webp',
       usesProps: ['background', 'paddingY'],
       requiresProps: [],

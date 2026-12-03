@@ -1,12 +1,31 @@
 import type { RichTextProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
+import { EmptyBlockHint } from '../shared/empty-block-hint';
+
+/** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
+const BLOCK_LABEL = 'Đoạn văn bản';
+
+/**
+ * HTML đã sanitize mà không còn chữ nào (vd. `<p><br></p>` khi xoá hết trong editor). Profile `basic` không có thẻ
+ * tự hiển thị (ảnh, `hr`…) nên "không có chữ" = "không có gì để xem". Chỉ dùng regex — isomorphic, không cần DOM.
+ */
+function hasVisibleText(safeHtml: string): boolean {
+  return (
+    safeHtml
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;|&#160;|&#xa0;/gi, ' ')
+      .trim() !== ''
+  );
+}
 
 /**
  * RichText01 — sanitize LẠI ở render time dù BE đã sanitize lúc ghi (defense in depth, #67).
  * Test invariant #6 (§6.1): allowedInPageKinds có 'System', content editableInSystemPage:true.
+ * Rỗng (R1): site không render, editor hiện khung gợi ý để khối chọn/xoá được (WEBSITE-007 #2).
  */
 export default function RichText01({ content, align }: RichTextProps) {
   const safeHtml = content ? sanitizeRichText(content, 'basic') : '';
+  if (!hasVisibleText(safeHtml)) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   // HTML đã sanitize theo whitelist profile 'basic' (sanitizeRichText) trước khi tới đây.
   return <div className={align === 'justify' ? 'text-justify' : 'text-left'} dangerouslySetInnerHTML={{ __html: safeHtml }} />;

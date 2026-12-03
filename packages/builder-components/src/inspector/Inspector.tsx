@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { themeColorKeys } from '@vsite/theme-engine';
 import { setAtPath, type PathSegment } from './path-utils';
 import { BindingBuilder, type BindingOptions } from './BindingBuilder';
+import { IconPicker } from './IconPicker';
 import type { PropertyPanelField } from './types';
 
 export type { BindingOptions } from './BindingBuilder';
@@ -91,6 +92,7 @@ export function Inspector({
                     renderMediaPicker={renderMediaPicker}
                     bindingOptions={bindingOptions}
                     disabled={isFieldDisabled?.(field) ?? false}
+                    invalidPaths={invalidPathsUnder(invalidPaths, [...pathPrefix, field.name])}
                   />
                 </fieldset>
               ))}
@@ -113,6 +115,17 @@ function isFieldInvalid(
   );
 }
 
+/** Các đường dẫn lỗi nằm dưới `prefix`, cắt bỏ `prefix` (so chỉ số mảng theo chuỗi: pointer có thể cho `'2'` hay `2`). */
+function invalidPathsUnder(
+  invalidPaths: InspectorProps['invalidPaths'],
+  prefix: readonly PathSegment[],
+): PathSegment[][] {
+  if (!invalidPaths) return [];
+  return invalidPaths
+    .filter((path) => path.length > prefix.length && prefix.every((seg, i) => String(path[i]) === String(seg)))
+    .map((path) => path.slice(prefix.length));
+}
+
 function FieldControl({
   field,
   value,
@@ -120,6 +133,7 @@ function FieldControl({
   renderMediaPicker,
   bindingOptions,
   disabled,
+  invalidPaths,
 }: {
   field: PropertyPanelField;
   value: unknown;
@@ -128,6 +142,8 @@ function FieldControl({
   bindingOptions?: BindingOptions;
   /** `<fieldset disabled>` khoá được input/button nhưng KHÔNG khoá `contenteditable` — control Lexical phải tự tắt. */
   disabled?: boolean;
+  /** Đường dẫn lỗi tính từ giá trị của chính field này (`[2, 'question']` với field `items`). Hiện chỉ repeater dùng. */
+  invalidPaths: PathSegment[][];
 }) {
   const label = (
     <label className="block text-sm font-medium">
@@ -286,17 +302,12 @@ function FieldControl({
 
     case 'icon-picker':
       return (
-        <div>
-          {label}
-          <input
-            className="mt-1 w-full rounded border border-border px-2 py-1"
-            placeholder="tên icon lucide-react"
-            value={stringValue}
-            onChange={(e) => {
-              onChange(e.target.value);
-            }}
-          />
-        </div>
+        <IconPicker
+          label={field.label}
+          labelNode={label}
+          value={typeof value === 'string' ? value : undefined}
+          onChange={onChange}
+        />
       );
 
     case 'link-picker': {
@@ -320,44 +331,94 @@ function FieldControl({
 
     case 'repeater': {
       const items: unknown[] = Array.isArray(value) ? value : [];
+      const itemLabel = field.itemLabel ?? field.label;
+      const atMax = field.maxItems !== undefined && items.length >= field.maxItems;
+      /** Đổi chỗ item `from` với `to` — MỘT lần onChange với cả mảng theo thứ tự mới (một op `update`). */
+      const swap = (from: number, to: number) => {
+        const next: unknown[] = [...items];
+        [next[from], next[to]] = [next[to], next[from]];
+        onChange(next);
+      };
       return (
         <div>
           {label}
           <div className="space-y-2">
-            {items.map((item, i) => (
-              <div key={i} className="rounded border border-border p-2">
-                <Inspector
-                  fields={field.itemFields ?? []}
-                  values={item as Record<string, unknown>}
-                  onChange={(path, v) => {
-                    const next: unknown[] = [...items];
-                    next[i] = setAtPath(item as Record<string, unknown>, path, v);
-                    onChange(next);
-                  }}
-                  renderMediaPicker={renderMediaPicker}
-                  bindingOptions={bindingOptions}
-                />
-                <button
-                  type="button"
-                  className="mt-2 text-xs text-destructive"
-                  onClick={() => {
-                    onChange(items.filter((_, idx) => idx !== i));
-                  }}
+            {items.map((item, i) => {
+              const itemInvalid = invalidPathsUnder(invalidPaths, [i]);
+              const position = `${itemLabel} ${String(i + 1)}`;
+              return (
+                // Key theo vị trí: item không có id. Đổi thứ tự thì control nhận value mới (Lexical có SyncValuePlugin).
+                <div
+                  key={i}
+                  role="group"
+                  aria-label={position}
+                  data-invalid={itemInvalid.length > 0 ? 'true' : undefined}
+                  className="rounded border border-border p-2 data-[invalid=true]:border-destructive"
                 >
-                  Xoá
-                </button>
-              </div>
-            ))}
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">{position}</span>
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Đưa ${position} lên`}
+                        className="rounded border border-border px-1.5 text-xs disabled:opacity-40"
+                        disabled={i === 0}
+                        onClick={() => {
+                          swap(i, i - 1);
+                        }}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Đưa ${position} xuống`}
+                        className="rounded border border-border px-1.5 text-xs disabled:opacity-40"
+                        disabled={i === items.length - 1}
+                        onClick={() => {
+                          swap(i, i + 1);
+                        }}
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  </div>
+                  <Inspector
+                    fields={field.itemFields ?? []}
+                    values={item as Record<string, unknown>}
+                    onChange={(path, v) => {
+                      const next: unknown[] = [...items];
+                      next[i] = setAtPath(item as Record<string, unknown>, path, v);
+                      onChange(next);
+                    }}
+                    renderMediaPicker={renderMediaPicker}
+                    bindingOptions={bindingOptions}
+                    invalidPaths={itemInvalid}
+                  />
+                  {/* R6: xoá xuống dưới minItems vẫn cho — publish sẽ báo thiếu, không chặn cứng ở UI. */}
+                  <button
+                    type="button"
+                    aria-label={`Xoá ${position}`}
+                    className="mt-2 text-xs text-destructive"
+                    onClick={() => {
+                      onChange(items.filter((_, idx) => idx !== i));
+                    }}
+                  >
+                    Xoá
+                  </button>
+                </div>
+              );
+            })}
           </div>
           <button
             type="button"
-            className="mt-2 rounded border border-border px-2 py-1 text-sm"
+            className="mt-2 rounded border border-border px-2 py-1 text-sm disabled:opacity-50"
+            disabled={atMax}
+            title={atMax ? `Tối đa ${String(field.maxItems)} ${itemLabel.toLowerCase()}` : undefined}
             onClick={() => {
-              const next: unknown[] = [...items, {}];
-              onChange(next);
+              onChange([...items, {}]);
             }}
           >
-            + Thêm {field.name}
+            + Thêm {itemLabel}
           </button>
         </div>
       );

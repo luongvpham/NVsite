@@ -4,7 +4,7 @@ export default {
   type: 'ServiceGrid',
   category: 'Service',
   label: 'Lưới dịch vụ',
-  description: 'Hiển thị danh sách dịch vụ của shop dạng lưới thẻ.',
+  description: 'Dùng để trình bày nhiều dịch vụ của shop cùng lúc, kèm ảnh và giá, để khách so sánh và chọn dịch vụ. Chỉ nên làm nổi bật một dịch vụ thì dùng Dịch vụ nổi bật; muốn giới thiệu bằng ảnh thuần thì dùng Thư viện ảnh.',
   icon: 'LayoutGrid',
   acceptsChildren: false,
   allowedChildTypes: null,
@@ -17,6 +17,7 @@ export default {
     {
       key: 'ServiceGrid01',
       label: 'Thẻ có ảnh',
+      description: 'Dùng để liệt kê dịch vụ theo thẻ có ảnh, chọn toàn bộ dịch vụ hoặc một nhóm, hiển thị 2–4 cột và có thể ẩn giá. Không dùng khi shop chưa có dịch vụ nào; khối sẽ trống.',
       preview: 'servicegrid/sg01.webp',
       usesProps: ['heading', 'source', 'showPrice', 'columns'],
       requiresProps: ['source'],

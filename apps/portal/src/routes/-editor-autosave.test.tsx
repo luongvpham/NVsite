@@ -5,7 +5,7 @@ import { pointerOf } from '@vsite/builder-core';
 import { treeEnvelopeSchema } from '@vsite/builder-components';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { draftBody, nodeEl, openFixture, validHome, type Fixture } from '../test/editor-helpers';
+import { draftBody, nodeEl, openFixture, validHome, variantFilterFixture, type Fixture } from '../test/editor-helpers';
 import invalidWrongType from '../../../../packages/builder-components/tests/fixtures/tree/invalid-prop-wrong-type.json';
 
 const DRAFT_URL = '*/api/shops/:shopId/website/pages/:pageId/draft';
@@ -212,6 +212,33 @@ describe('Autosave trong editor (F8)', () => {
       expect(statusText()).toMatch(/chưa hợp lệ/);
     });
 
+    it('lỗi trỏ prop bị usesProps của variant ẩn (Hero02 · overlayOpacity) ⇒ Inspector vẫn hiện ô đó, viền đỏ, sửa được (S2)', async () => {
+      const fixture = structuredClone(invalidWrongType);
+      fixture.tree.children = fixture.tree.children.map((child) => ({ ...child, variant: 'Hero02' }));
+      const tree = treeEnvelopeSchema.parse(fixture.tree);
+      const path = pointerOf(tree, 'c_hero1', ['overlayOpacity']) ?? '';
+      mockPut(
+        problem(422, 'TREE_INVALID', {
+          errors: [{ path, code: invalidWrongType.errorCodes[0], message: 'Độ mờ phải là số' }],
+          truncated: false,
+        }),
+      );
+      await openAndSelectHero(fixture);
+      // Trước khi có lỗi: Hero02 không dùng overlayOpacity ⇒ ô bị ẩn (F5).
+      expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
+
+      typeTitle('Có tiêu đề');
+      await elapse();
+
+      await waitFor(() => {
+        expect(nodeEl('c_hero1')).toHaveAttribute('data-invalid', 'true');
+      });
+      const marked = panel().querySelectorAll('[data-invalid="true"]');
+      expect(marked).toHaveLength(1);
+      expect(marked[0]?.textContent).toContain('Độ mờ lớp phủ');
+      expect(within(marked[0] as HTMLElement).getByRole('spinbutton')).toBeEnabled();
+    });
+
     it('R5: path trỏ node không tồn tại → không crash, không viền đỏ, banner vẫn hiện mã lỗi', async () => {
       mockPut(
         problem(422, 'TREE_INVALID', {
@@ -292,6 +319,27 @@ describe('Autosave trong editor (F8)', () => {
     expect(puts).toHaveLength(0);
     expect(statusText()).toMatch(/quá lớn/);
   }, 30000);
+
+  it('Inspector ẩn prop ngoài usesProps (Hero02 ẩn overlayOpacity) nhưng dữ liệu vẫn gửi nguyên (R5)', async () => {
+    const puts = mockPut(saved(2));
+    openFixture(variantFilterFixture);
+    await waitFor(() => {
+      expect(document.querySelector('[data-node-id="c_hero2"]')).not.toBeNull();
+    });
+    fireEvent.click(nodeEl('c_hero2'));
+    expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
+
+    typeTitle('Hero hai mới');
+    await elapse();
+
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(puts[0]?.tree.children.find((n) => n.id === 'c_hero2')?.props).toEqual({
+      title: 'Hero hai mới',
+      overlayOpacity: 40,
+    });
+  });
 
   it('lỗi mạng/5xx → "Lỗi", giữ chưa lưu, nút Thử lại lưu được', async () => {
     const puts = mockPut(problem(500, 'INTERNAL_ERROR'), saved(2));
