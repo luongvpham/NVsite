@@ -1,31 +1,24 @@
-import { colorVar, headingFontVar } from '@vsite/theme-engine';
 import type { HeroProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
-import { BlockShell } from '../primitives';
+import { BlockShell, Media } from '../primitives';
 import { shellOf } from '../shared/block-frame';
-import { HeroButtons, HeroEyebrow, HeroSubtitle } from './hero-parts';
+import { HeroContent, HERO_IMAGE_PRESET } from './hero-content';
 
-/** Hero02 — chia đôi: chữ trái, ảnh phải. Mặc định tràn viền (#124); lề hai bên do `BlockShell` lo. */
-export default function Hero02({ title, subtitle, image, align, cta, cta2, eyebrow, ...props }: HeroProps) {
+/**
+ * Hero02 — chữ + ảnh. Khối hẹp: xếp dọc (chữ trước, ảnh sau); khối từ `@3xl` (48rem): chia đôi — theo bề rộng KHỐI, không
+ * theo cửa sổ (R5). Thiếu ảnh trên site ⇒ chỉ còn cột chữ (editor vẫn chừa ô giữ chỗ ảnh). Mặc định tràn viền (#124).
+ */
+export default function Hero02({ image, align, ...props }: HeroProps) {
   const ctx = useRenderContext();
-  const imageUrl = image ? ctx.resolveImage(image.imageId, '1600x900,cover') : undefined;
-
+  const split = Boolean(image?.imageId) || ctx.editing;
   return (
     <BlockShell {...shellOf(props)} defaultMaxWidth="full">
-      <div className="flex min-h-[400px] items-stretch gap-8">
-        <div className={`flex flex-1 flex-col justify-center ${align === 'center' ? 'text-center' : 'text-left'}`}>
-          <HeroEyebrow eyebrow={eyebrow} />
-          <h1 className="text-3xl font-bold" style={{ fontFamily: headingFontVar }}>
-            {title}
-          </h1>
-          <HeroSubtitle subtitle={subtitle} />
-          <HeroButtons cta={cta} cta2={cta2} />
-        </div>
-        <div
-          className="flex-1 bg-cover bg-center"
-          style={{ backgroundColor: colorVar('surface'), ...(imageUrl ? { backgroundImage: `url(${imageUrl})` } : {}) }}
-          aria-hidden
-        />
+      <div
+        data-grid=""
+        className={`grid grid-cols-1 items-center gap-(--vs-stack-lg) ${split ? '@3xl:grid-cols-2' : ''}`}
+      >
+        <HeroContent {...props} align={align} />
+        <Media image={image} preset={HERO_IMAGE_PRESET} ratio="4/3" />
       </div>
     </BlockShell>
   );

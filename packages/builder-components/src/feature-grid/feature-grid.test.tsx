@@ -93,15 +93,16 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(anchors[0]?.textContent).toBe('Có link');
   });
 
-  it('columns là chuỗi select → lớp lưới theo số cột; giá trị lạ về mặc định 3', () => {
+  it('columns là chuỗi select → lưới theo bề rộng KHỐI (container query, R5); giá trị lạ về mặc định 3', () => {
     const grid = (columns: unknown) =>
       renderWith(Component, { items: [{ title: 'A' }], columns: columns as FeatureGridProps['columns'] }).container.querySelector(
         '[data-grid]',
       )?.className;
-    expect(grid('2')).toContain('md:grid-cols-2');
-    expect(grid('4')).toContain('lg:grid-cols-4');
-    expect(grid(undefined)).toContain('lg:grid-cols-3');
-    expect(grid('7')).toContain('lg:grid-cols-3');
+    expect(grid('2')).toContain('@xl:grid-cols-2');
+    expect(grid('4')).toContain('@5xl:grid-cols-4');
+    expect(grid(undefined)).toContain('@3xl:grid-cols-3');
+    expect(grid('7')).toContain('@3xl:grid-cols-3');
+    for (const c of ['2', '3', '4']) expect(grid(c)).not.toMatch(/(^|\s)(md|lg):/);
   });
 });
 
@@ -143,5 +144,29 @@ describe('FeatureGrid02 — ảnh', () => {
     expect(img?.getAttribute('src')).toBe('/media/img-1');
     expect(img?.getAttribute('alt')).toBe('Phòng xông');
     expect(container.querySelector('svg')).toBeNull();
+  });
+});
+
+describe.each(VARIANTS)('%s — khung giao diện (WEBSITE-010 T6)', (_key, Component) => {
+  const props: FeatureGridProps = {
+    heading: 'Vì sao chọn',
+    intro: 'Ba lý do',
+    items: [{ title: 'Sạch sẽ', icon: 'Leaf', image: { imageId: 'img-1' }, description: 'Mô tả' }],
+  };
+
+  it('thẻ dùng token theme qua class vs-* (viền, nền, bo góc, bóng)', () => {
+    const card = renderWith(Component, props).container.querySelector('article');
+    for (const cls of ['border-vs-border', 'bg-vs-surface', 'rounded-vs', 'shadow-vs']) expect(card?.className).toContain(cls);
+  });
+
+  it('tiêu đề khối h2 + tiêu đề thẻ h3, font heading, xuống dòng được (R4)', () => {
+    const { container } = renderWith(Component, props);
+    expect(container.querySelector('h2')?.className).toContain('text-vs-h2');
+    expect(container.querySelector('h3')?.className).toContain('text-vs-h3');
+    expect(container.querySelector('h3')?.className).toContain('wrap-anywhere');
+  });
+
+  it('layout không còn class md:/lg:/sm: theo cửa sổ (R5)', () => {
+    expect(renderWith(Component, props).container.innerHTML).not.toMatch(/class="[^"]*(?<![@\w])(sm|md|lg|xl):/);
   });
 });

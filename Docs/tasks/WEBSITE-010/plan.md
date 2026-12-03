@@ -414,13 +414,13 @@ Không đổi manifest (contract đã khoá ở Gate 1). Hero01: `BlockShell` me
 Vòng (tối đa 3): dựng → `shoot.mjs --only Hero,FeatureGrid` → **mở ảnh ra xem thật** (Read từng ảnh 375/768/1440/narrow ×
 2 theme) → nghi thì đo `getComputedStyle`/bounding box bằng Playwright → sửa. Ghi mỗi vòng thấy gì, sửa gì vào changelog.
 
-- [ ] Test trước: `hero.test.tsx`, `feature-grid.test.tsx` cập nhật có chủ đích (selector mới); thêm ca: không còn class
+- [x] Test trước: `hero.test.tsx`, `feature-grid.test.tsx` cập nhật có chủ đích (selector mới); thêm ca: không còn class
       `md:`/`lg:` trong layout (R5); nút ≥ `min-h-11`; Hero01 `overlayOpacity: 0` vẫn có gradient dưới chữ (R8)
-- [ ] FAIL → hiện thực → PASS
-- [ ] `shoot.mjs` không báo tràn ngang, không console error
-- [ ] Đo tương phản chữ trắng trên ảnh mẫu sáng nhất với `overlayOpacity` 0 và 35 (ghi số đo vào changelog)
-- [ ] **Gửi người `contact-sheet.html`** (Artifact hoặc đường dẫn file) — dừng chờ người duyệt hình trước khi sang T7
-- [ ] Commit `feat(builder-components): Hero + FeatureGrid dựng lại bằng primitives (WEBSITE-010 T6)`
+- [x] FAIL → hiện thực → PASS
+- [x] `shoot.mjs` không báo tràn ngang, không console error
+- [x] Đo tương phản chữ trắng trên ảnh mẫu sáng nhất với `overlayOpacity` 0 và 35 (ghi số đo vào changelog)
+- [x] **Gửi người `contact-sheet.html`** (Artifact hoặc đường dẫn file) — dừng chờ người duyệt hình trước khi sang T7
+- [x] Commit `feat(builder-components): Hero + FeatureGrid dựng lại bằng primitives (WEBSITE-010 T6)`
 
 ### T7: Header/Footer dùng `ChromeShell` (bước 7)
 

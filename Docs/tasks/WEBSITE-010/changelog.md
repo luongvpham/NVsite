@@ -143,3 +143,45 @@
   contact sheet; chỉ cảnh báo khớp đúng mẫu "externalized for browser compatibility" mới không làm ô đỏ, cảnh báo lúc nạp
   khác vẫn là lỗi.
 - Kết quả: lab lint + typecheck + test (20) + build xanh; builder-components 1138 passed / 2 skipped; `check:docs` xanh.
+
+### T6 — Hero + FeatureGrid dựng lại bằng primitives
+
+- Hero: `hero-content.tsx` (phần chữ chung: `Eyebrow` → `Heading level 1 size display` → `RichText inline` → `ButtonGroup`
+  size `lg`, trong `Stack`); xoá `hero-parts.tsx`. Hero01 = `BlockShell` (`full`, `tone inverse`, `minHeight hero`, media
+  `Media ratio=fill`, overlay `Overlay`), khối chữ có bóng chữ. Hero02 = `Grid` tự viết 1 cột → 2 cột từ `@3xl` (chỉ khi có
+  ảnh hoặc đang editing — site thiếu ảnh chỉ còn cột chữ), ảnh `Media ratio 4/3`. Preset `1600x900,cover` giữ nguyên.
+- FeatureGrid: `BlockHeader` + `Grid cols={2|3|4}` (container query `@xl/@3xl/@5xl`, R5) + `Card as=article` + `Heading
+  level 3` + `RichText inline small muted`. FeatureGrid01 icon `text-vs-primary`; FeatureGrid02 ảnh `Media ratio 4/3` (thiếu
+  ảnh ⇒ thẻ chỉ có chữ, kể cả editor; `alt` thiếu ⇒ tiêu đề thẻ như cũ).
+- `Overlay` (primitive): scrim cố định phủ cả khối `from-black/70 via-black/50 to-black/45` (trước: `from-black/40` chỉ 60%
+  dưới — không tới chữ). Fixture mới `Hero.lightImage35`.
+- Test trước (19 ca đỏ): `hero.test.tsx` (nút qua class `bg-vs-primary` thay style inline — đổi có chủ đích; h1 display +
+  `wrap-anywhere`, không `overflow-hidden`; nút `min-h-11|12`; không class `sm:/md:/lg:/xl:` theo cửa sổ; ảnh Hero01 ở lớp
+  media đúng preset; overlay 0 vẫn có gradient; Hero02 lưới `@3xl:grid-cols-2` + Media 4/3; thiếu ảnh không ô trống; bóng chữ
+  chỉ ở Hero01), `feature-grid.test.tsx` (cột theo `@xl/@3xl/@5xl` thay `md:/lg:` — đổi có chủ đích; thẻ class `vs-*`;
+  h2/h3; không class theo cửa sổ), `theme-vars` (Hero đọc theme qua class `bg-vs-primary`/`rounded-vs`/`font-vs-heading`).
+- **Vòng chụp** (`shoot.mjs --only Hero,FeatureGrid`, 4 khung × 2 theme):
+  - Vòng 1 (240 ảnh, 0 ô đỏ — ca `noSpaces` đã hết tràn nhờ `wrap-anywhere`): mở ảnh thấy **R8 hỏng** — Hero01 `lightImage`
+    (ảnh sáng, overlay 0) chữ trắng gần như vô hình. Theme b vẽ dấu tiếng Việt rời ("thiê ́t kê ́") vì font serif dự phòng
+    (Georgia) thiếu glyph — phát hiện 8 / A13 (font theme không được nạp), ngoài phạm vi. FeatureGrid đổi cột đúng: 4 cột
+    @1440 (`many`), 3 cột @768, 1 cột ở `narrow`/375; Hero02 xếp dọc ở 375 (trước đó chia đôi, chữ bị ép cột hẹp).
+  - Sửa: scrim mạnh hơn + bóng chữ `0 1px 3px rgb(0 0 0/.6)` ở Hero01. Viết `apps/lab/scripts/contrast.mjs` để đo.
+  - Vòng 2 (256 ảnh, 0 ô đỏ): chữ trên ảnh sáng đọc được; không thấy lỗi mới. Dừng ở vòng 2.
+- **Số đo tương phản** (chữ trắng / điểm nền sáng nhất trong vùng chữ, ảnh mẫu sáng nhất `16x9-light.svg`, chữ ẩn khi đo):
+
+  | Ca | Eyebrow (nhỏ) | Tiêu đề (lớn) | Mô tả |
+  |---|---|---|---|
+  | overlay 0, trước sửa (1440 / 375) | 1.05 / 1.06 | 1.06 / 1.01 | 1.5 / 1.4 |
+  | overlay 0, sau sửa (1440 / 375) | 3.65 / 3.74 | 3.75 / 3.7 | 4.96 / 4.67 |
+  | overlay 35 mặc định, sau sửa (1440 / 375) | 7.23 / 7.33 | 7.35 / 7.24 | 9.0 / 8.32 |
+  | ảnh mẫu tối, overlay 35 (1440) | 18.25 | 18.3 | 18.5 |
+
+  Overlay 0 trên ảnh trắng gần như tuyệt đối: tiêu đề đạt ngưỡng chữ lớn (≥ 3:1), mô tả đạt ≥ 4.5:1; eyebrow (chữ nhỏ in hoa)
+  3.65:1 — dưới 4.5, có bóng chữ hỗ trợ. Đánh đổi: ảnh tối + overlay 35 giờ tối hơn trước (scrim cố định cộng thêm).
+- **Snapshot SSR** (3 snapshot có Hero/FeatureGrid, `-u`): Hero — `h1 text-3xl` → `Heading` (`font-vs-heading … text-vs-display`),
+  eyebrow/subtitle → `Eyebrow`/`RichText` trong `Stack`, nút `mt-4 inline-block px-4 py-2` + style inline → `Button`
+  (`bg-vs-primary … min-h-12`), lớp overlay có thêm `div` scrim; FeatureGrid — `h2 text-2xl` + `p mb-6` → `BlockHeader`,
+  lưới `md:/lg:` → `Grid` (`@xl:`…), `article border p-4` + style → `Card`, ảnh `img aspect-[4/3]` → `Media`.
+- Kết quả: `pnpm test` toàn monorepo xanh (builder-components 1157 + 2 skipped, renderer 49, portal 466, web 282, lab 20,
+  builder-core 140, theme-engine 55, api-sdk 29, shared 10); lint + typecheck builder-components/lab xanh.
+- **Chờ người duyệt contact sheet** (`apps/lab/.shots/contact-sheet.html`) trước T7 (A12).

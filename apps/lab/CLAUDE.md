@@ -32,6 +32,12 @@ Fixture nằm **cạnh component**, không ở lab: `packages/builder-components
 đỏ** = tràn ngang (`scrollWidth > clientWidth` ở `<html>` hoặc một `[data-vs-shell]`) hoặc console error/warning. Thoát mã 1
 khi có ô đỏ. **Mở ảnh ra xem** — report không bắt được chữ xấu, dấu bị cắt, tương phản kém.
 
+## Đo tương phản chữ trên ảnh
+
+`MSYS_NO_PATHCONV=1 node apps/lab/scripts/contrast.mjs "#/c/Hero/Hero01/lightImage" "#/c/Hero/Hero01/lightImage?frame=375"` —
+ẩn chữ, chụp, báo tỉ lệ chữ trắng / điểm nền sáng nhất (p100) và p95 cho từng `h1/h2/p` (bỏ nút). WCAG: chữ lớn ≥ 3,
+chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — nó biến `#/c/…` thành đường dẫn Windows.)
+
 ## Ranh giới
 
 - Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).

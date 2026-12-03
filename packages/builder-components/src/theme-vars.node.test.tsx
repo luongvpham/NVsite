@@ -94,12 +94,11 @@ describe('Section — background là KEY màu của theme', () => {
 });
 
 describe('Hero / Gallery / ServiceGrid dùng biến cho bo góc, font tiêu đề, màu chữ phụ', () => {
-  it('Hero: nút CTA dùng màu primary + bo góc theo theme; tiêu đề dùng font heading', () => {
+  it('Hero: nút CTA dùng màu primary + bo góc theo theme; tiêu đề dùng font heading (class vs-*, T6)', () => {
     for (const key of ['Hero/Hero01', 'Hero/Hero02']) {
       const html = render(key);
-      expect(html, key).toContain('background-color:var(--vs-color-primary, #7c3aed)');
-      expect(html, key).toContain('border-radius:var(--vs-radius, 0.5rem)');
-      expect(html, key).toContain('font-family:var(--vs-font-heading, ');
+      expect(html, key).toMatch(/<a [^>]*class="(?=[^"]*\bbg-vs-primary\b)(?=[^"]*\brounded-vs\b)/);
+      expect(html, key).toMatch(/<h1 class="[^"]*\bfont-vs-heading\b/);
     }
   });
 

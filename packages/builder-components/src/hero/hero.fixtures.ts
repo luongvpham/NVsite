@@ -63,4 +63,12 @@ export const heroFixtures = {
     overlayOpacity: 0,
     cta: CTA,
   },
+  lightImage35: {
+    eyebrow: 'Ảnh sáng',
+    title: 'Chữ trắng trên ảnh rất sáng',
+    subtitle: 'Lớp phủ 35% (mặc định) + gradient dưới chữ (R8).',
+    image: { imageId: 'sample-light', alt: '' },
+    overlayOpacity: 35,
+    cta: CTA,
+  },
 } satisfies Fixtures<HeroProps>;
