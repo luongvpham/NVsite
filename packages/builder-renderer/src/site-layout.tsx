@@ -84,7 +84,7 @@ const NAV_CSS = `
 .vs-nav a:focus-visible,.vs-nav summary:focus-visible{outline:2px solid ${colorVar('primary')};outline-offset:2px;border-radius:${radiusVar}}
 .vs-nav-desktop{display:flex;align-items:center;gap:.25rem}
 .vs-nav-desktop li{position:relative}
-.vs-nav-desktop a{display:block;padding:.5rem .75rem;font-weight:500;border-radius:${radiusVar};transition:color .15s,background-color .15s}
+.vs-nav-desktop a{display:block;padding:.5rem .75rem;font-weight:500;border-radius:${radiusVar}}
 .vs-nav-desktop a:hover{color:${colorVar('primary')};background-color:color-mix(in srgb,${colorVar('primary')} 10%,transparent)}
 .vs-nav-desktop li>ul{display:none;position:absolute;top:100%;left:0;min-width:12rem;z-index:10;padding:.5rem;background-color:${colorVar('surface')};border:1px solid ${colorVar('border')};border-radius:${radiusVar};box-shadow:${shadowVar}}
 .vs-nav-desktop li>ul li>ul{top:-.5rem;left:100%;margin-left:.25rem}
@@ -101,10 +101,14 @@ const NAV_CSS = `
 .vs-nav-mobile li ul{padding-left:1rem}
 .vs-nav-mobile li.vs-has-sub{position:relative}
 .vs-nav-mobile li.vs-has-sub>a{padding-right:3rem}
-.vs-nav-mobile li.vs-has-sub>details>summary{position:absolute;right:0;top:0;font-size:1.125rem;transition:transform .15s}
+.vs-nav-mobile li.vs-has-sub>details>summary{position:absolute;right:0;top:0;font-size:1.125rem}
 .vs-nav-mobile li.vs-has-sub>details[open]>summary{transform:rotate(90deg);color:${colorVar('primary')}}
-.vs-nav-mobile>summary:hover,.vs-nav-mobile[open]>summary{color:${colorVar('primary')}}
-@media (prefers-reduced-motion:reduce){.vs-nav a,.vs-nav summary{transition:none}}
+.vs-nav-mobile>summary{font-size:0}
+.vs-nav-mobile>summary::before{content:"\\2630";font-size:1.5rem}
+.vs-nav-mobile[open]>summary::before{content:"\\2715"}
+.vs-nav-mobile[open]>summary{color:${colorVar('primary')}}
+@media (hover:hover){.vs-nav-mobile>summary:hover{color:${colorVar('primary')}}}
+@media (prefers-reduced-motion:no-preference){.vs-nav-desktop a{transition:color .15s,background-color .15s}.vs-nav-mobile li.vs-has-sub>details>summary{transition:transform .15s}}
 @media (max-width:767px){.vs-nav-desktop{display:none}.vs-nav-mobile{display:block}}
 `;
 
