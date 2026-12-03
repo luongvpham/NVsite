@@ -2,7 +2,8 @@ import { headingFontVar } from '@vsite/theme-engine';
 import type { ServiceGridProps } from '../../generated/component-types';
 import { isResolvedEmpty, resolveBinding } from '../binding/resolve-binding';
 import { useRenderContext } from '../context';
-import { EmptyBindingHint, GroupCard, ServiceCard } from './service-card';
+import { HintFrame } from '../shared/empty-block-hint';
+import { GroupCard, ServiceCard } from './service-card';
 
 const GRID_COLS_CLASS: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
@@ -16,9 +17,9 @@ export default function ServiceGrid01({ heading, source, showPrice, columns }: S
 
   if (isResolvedEmpty(resolved)) {
     return ctx.editing ? (
-      <EmptyBindingHint>
+      <HintFrame>
         {source ? 'Chưa có dịch vụ nào khớp với nguồn dữ liệu của khối này.' : 'Chọn nguồn dữ liệu cho khối dịch vụ.'}
-      </EmptyBindingHint>
+      </HintFrame>
     ) : null;
   }
 

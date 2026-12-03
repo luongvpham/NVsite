@@ -1,22 +1,8 @@
 import { colorVar, headingFontVar, radiusVar, shadowVar } from '@vsite/theme-engine';
-import type { ReactNode } from 'react';
 import { SERVICE_IMAGE_PRESET, serviceImageDerivative } from '../binding/images';
 import type { BindingImage, BindingService, BindingServiceGroup } from '../binding/types';
 import { useRenderContext } from '../context';
 import { formatServicePrice } from '../service-price';
-
-/** Khung gợi ý ở editor/preview khi khối chưa có dữ liệu (#121). Site công khai không render khối rỗng. */
-export function EmptyBindingHint({ children }: { children: ReactNode }) {
-  return (
-    <div
-      role="note"
-      className="border border-dashed p-6 text-center text-sm"
-      style={{ borderColor: colorVar('border'), borderRadius: radiusVar, color: colorVar('textMuted') }}
-    >
-      {children}
-    </div>
-  );
-}
 
 export function DraftBadge() {
   return (

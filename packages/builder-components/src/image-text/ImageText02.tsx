@@ -1,7 +1,7 @@
 import type { ImageTextProps } from '../../generated/component-types';
-import { BlockStub } from '../block-stub';
+import { ImageTextBlock } from './image-text-block';
 
-/** ImageText02 — ảnh tràn nửa khối. STUB (WEBSITE-009 R3); render thật ở S1. */
-export default function ImageText02({ heading }: ImageTextProps) {
-  return <BlockStub variant="ImageText02" heading={heading} count={2} layout="split" />;
+/** ImageText02 — ảnh phủ kín nửa khối (`object-cover`, mép có thể bị cắt). */
+export default function ImageText02(props: ImageTextProps) {
+  return <ImageTextBlock {...props} fill />;
 }

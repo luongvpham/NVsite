@@ -1,7 +1,7 @@
 import type { ImageTextProps } from '../../generated/component-types';
-import { BlockStub } from '../block-stub';
+import { ImageTextBlock } from './image-text-block';
 
-/** ImageText01 — ảnh trong khung. STUB (WEBSITE-009 R3); render thật ở S1. */
-export default function ImageText01({ heading }: ImageTextProps) {
-  return <BlockStub variant="ImageText01" heading={heading} count={2} layout="split" />;
+/** ImageText01 — ảnh trong khung, giữ nguyên tỉ lệ ảnh. */
+export default function ImageText01(props: ImageTextProps) {
+  return <ImageTextBlock {...props} fill={false} />;
 }

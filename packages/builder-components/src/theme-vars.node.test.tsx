@@ -62,11 +62,11 @@ const CASES: Record<string, Record<string, unknown>> = {
   'Faq/Faq01': { heading: 'Hỏi đáp', items: [{ question: 'Có cần đặt trước?' }] },
 };
 
-const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}): string => {
+const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}, ctx: { editing?: boolean } = {}): string => {
   const Component = registryMap[key] as ComponentType<Record<string, unknown> & { children?: ReactNode }> | undefined;
   if (!Component) throw new Error(`registryMap thiếu ${key}`);
   return renderToStaticMarkup(
-    <RenderContextProvider value={{ bindingData: BINDING_DATA }}>
+    <RenderContextProvider value={{ bindingData: BINDING_DATA, ...ctx }}>
       <Component {...props}>{key.startsWith('Section') ? <p>nội dung</p> : null}</Component>
     </RenderContextProvider>,
   );
@@ -92,13 +92,25 @@ describe('mọi variant: không còn màu của chrome tĩnh', () => {
   });
 });
 
-describe('stub khối C1 (WEBSITE-009 R3) — khối mới thả không có props', () => {
+describe('khối C1 (WEBSITE-009) — khối mới thả không có props', () => {
   const C1 = Object.keys(CASES).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
+  /** Đã render thật (F1–F3): theo R1. Còn lại vẫn là stub cho tới khi task của nó thay. */
+  const REAL = C1.filter((key) => /^(FeatureGrid|ImageText)\//.test(key));
+  const STUB = C1.filter((key) => !REAL.includes(key));
   it('đủ 12 variant C1', () => {
     expect(C1).toHaveLength(12);
   });
-  it.each(C1)('%s: props rỗng {} không ném lỗi', (key) => {
+  it.each(STUB)('%s (stub): props rỗng {} không ném lỗi', (key) => {
     expect(() => render(key, {})).not.toThrow();
+  });
+  it.each(REAL)('%s: props rỗng {} ⇒ site không render gì (R1)', (key) => {
+    expect(render(key, {})).toBe('');
+  });
+  it.each(REAL)('%s: props rỗng {} ⇒ editor hiện khung gợi ý dùng biến --vs-* (R1)', (key) => {
+    const html = render(key, {}, { editing: true });
+    expect(html).toContain('role="note"');
+    expect(html).toContain('thêm nội dung ở bảng bên phải');
+    expect(html).toContain('var(--vs-');
   });
 });
 

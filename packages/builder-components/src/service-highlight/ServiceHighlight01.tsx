@@ -4,7 +4,8 @@ import { isResolvedEmpty, resolveBinding } from '../binding/resolve-binding';
 import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
 import { formatServicePrice } from '../service-price';
-import { DraftBadge, EmptyBindingHint, useBindingImageUrl, useServiceHref } from '../service-grid/service-card';
+import { DraftBadge, useBindingImageUrl, useServiceHref } from '../service-grid/service-card';
+import { HintFrame } from '../shared/empty-block-hint';
 
 /**
  * ServiceHighlight01 — làm nổi một dịch vụ (`source.serviceId`). Thiếu serviceId / dịch vụ đã xoá hoặc ẩn
@@ -20,11 +21,11 @@ export default function ServiceHighlight01({ source }: ServiceHighlightProps) {
 
   if (!service || isResolvedEmpty(resolved)) {
     return ctx.editing ? (
-      <EmptyBindingHint>
+      <HintFrame>
         {source?.serviceId
           ? 'Dịch vụ được chọn không còn hiển thị (đã xoá hoặc ẩn).'
           : 'Chọn một dịch vụ để làm nổi bật.'}
-      </EmptyBindingHint>
+      </HintFrame>
     ) : null;
   }
 
