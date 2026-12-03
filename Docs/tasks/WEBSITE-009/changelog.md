@@ -171,7 +171,7 @@ Ghi chú môi trường khi chạy test:
 - **F9 — Nghiệm thu tay.**
   - App thật: API 5270, Portal 5173, web 3000.
   - Trang "Giới Thiệu" của `spa-abc` được ghi thẳng vào `page_draft` theo yêu cầu của người: 10 khối theo kịch bản, đã kiểm bằng validator tham chiếu FE. Có cố ý 1 item Stats thiếu `value` và 1 câu FAQ thiếu câu hỏi để kiểm R2.
-  - **Người duyệt 2026-12-03** ("ok. duyệt gate 2").
+  - **Người duyệt Gate 2 ngày 2026-12-03** ("ok. duyệt gate 2"), nói ở điểm dừng F9, **trước** review toàn nhánh §11. Review sau đó không có lỗi code chặn; Critical tài liệu và các Warning đã sửa (`be55ca4` + commit tài liệu), xem [`review.md`](review.md).
 
 ### Commit
 
@@ -214,6 +214,7 @@ S1 không chạm backend và không thêm test Testcontainers. Đã đọc `Docs
 | 4 | Gallery02 cũng dùng `EmptyBlockHint` (plan chỉ nêu Gallery01) | Hai variant cùng phần render | agent |
 | 5 | Thêm commit `39f3926` (test chập chờn) và `9945a81` (sửa review F8) ngoài commit plan ghi | Sửa gốc theo brief; sửa theo review | agent |
 | 6 | F7 viết test sau code (RED chứng minh bằng cách stash code) | Lỗi quy trình của subagent; review xác nhận test kiểm hành vi thật, trừ ca path mồ côi chỉ có tác dụng bảo vệ | — (ghi ở `review.md` "Ma sát quy trình") |
+| 7 | F9 không dựng trang bằng kéo-thả: người yêu cầu ghi thẳng 10 khối vào `page_draft` (bỏ qua validate/sanitize của BE; đã kiểm bằng validator tham chiếu FE). Phần "khối vừa thả thấy/chọn/xoá được" có test portal F6 | Người yêu cầu | người |
 
 ### Giả định tôi đã tự đặt
 
@@ -229,4 +230,12 @@ S1 không chạm backend và không thêm test Testcontainers. Đã đọc `Docs
 
 ### Chưa làm xong / theo dõi
 
-Ghi ở `DesignIdeal/00-INDEX.md` §4 dòng WEBSITE-009, chi tiết trong `review.md`.
+Ghi ở `DesignIdeal/00-INDEX.md` §4 dòng WEBSITE-009, chi tiết trong `review.md` (Triage).
+
+### Sau review toàn nhánh
+
+| Commit | Nội dung |
+|---|---|
+| `be55ca4` | fix(WEBSITE-009): sửa theo review toàn nhánh — test schema bắt đúng path, lint chỉ cho `shared/icon.tsx` import `lucide-react` (#123), giữ heading khi 0 item (Steps/Faq/Stats/Testimonials), hiện field bị ẩn khi có lỗi 422, xoá lịch sử undo Lexical sau khi nạp giá trị từ ngoài (lỗi undo ghi nhầm item sau khi đổi thứ tự), Hero eyebrow trim, chữ cái avatar NFC |
+
+`pnpm test` sau đợt sửa: 10/10 xanh (builder-components 876 + 2 skip có sẵn · portal 466 · renderer 46).

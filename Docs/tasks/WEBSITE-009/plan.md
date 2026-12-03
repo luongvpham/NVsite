@@ -313,11 +313,11 @@ ImageText01 → Steps → Stats → Testimonials → ImageText02 → FAQ → Cta
 - [x] Hero subtitle không còn HTML thô
 
 ## 11. Đóng task (trước Gate 2)
-- [ ] `change-reviewer` toàn nhánh → `review.md` (kèm "Ma sát quy trình")
-- [ ] `changelog.md` đủ S0 + S1 (DoD). Không có test Testcontainers mới ⇒ ghi rõ ở changelog, vẫn đọc `Docs/DOCKER-TEST-DEBT.md`
-- [ ] Viết đè `DesignIdeal/step.md` §C theo cách tách: C1 xong; C2 gồm video, bản đồ, slide, before/after, `ServiceList`/`PriceTable`/`ServiceGroupTabs`, menu `serviceGroup`; Giờ mở cửa/Liên hệ chuyển vào dòng M2. Sửa `00-INDEX` §3 dòng C và §4 dòng `step.md` C (thay chứ không chồng)
-- [ ] #122, #123 sang ✅ kèm test giữ
-- [ ] `Docs/tasks/WEBSITE-007/changelog.md` feedback #1, #2, #4 trỏ sang WEBSITE-009
+- [x] `change-reviewer` toàn nhánh → `review.md` (kèm "Ma sát quy trình")
+- [x] `changelog.md` đủ S0 + S1 (DoD). Không có test Testcontainers mới ⇒ ghi rõ ở changelog, vẫn đọc `Docs/DOCKER-TEST-DEBT.md`
+- [x] Viết đè `DesignIdeal/step.md` §C theo cách tách: C1 xong; C2 gồm video, bản đồ, slide, before/after, `ServiceList`/`PriceTable`/`ServiceGroupTabs`, menu `serviceGroup`; Giờ mở cửa/Liên hệ chuyển vào dòng M2. Sửa `00-INDEX` §3 dòng C và §4 dòng `step.md` C (thay chứ không chồng)
+- [x] #122, #123 sang ✅ kèm test giữ
+- [x] `Docs/tasks/WEBSITE-007/changelog.md` feedback #1, #2, #4 trỏ sang WEBSITE-009
 
 ## 12. Giả định tôi đã tự đặt
 
