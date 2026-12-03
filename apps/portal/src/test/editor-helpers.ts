@@ -1,3 +1,8 @@
+// Nạp sẵn cả cây module của editor lúc file test được import, không để test đầu tiên tự nạp. `autoCodeSplitting` biến
+// component route thành `import()` lười. Nếu không nạp sẵn, transform + evaluate editor-shell, builder-components,
+// renderer và dnd-kit rơi vào thân test đầu tiên của mỗi file. Chạy riêng mất khoảng 2,7 s, chạy `pnpm test` song song
+// thì vượt timeout 5 s. Pha import của file không bị timeout từng test, và chunk route sau đó dùng lại đúng module này.
+import '../components/website/editor-shell';
 import { http, HttpResponse } from 'msw';
 import type { ShopSummaryDto } from '@vsite/api-sdk';
 import { useSessionStore } from '../stores/session-store';
