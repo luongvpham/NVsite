@@ -342,11 +342,19 @@ const usesPropsByVariant = new Map(
 /**
  * Lọc field cấp đầu theo `usesProps` của variant (WEBSITE-009 F5). Chỉ ẩn ở Inspector, không xoá prop khỏi dữ liệu:
  * đổi lại variant cũ thì giá trị còn nguyên. Field của item trong list không lọc (G5: `usesProps` chỉ khai ở cấp đầu).
- * Variant lạ (không có trong manifest) ⇒ hiện đủ, để vẫn sửa được.
+ * Variant lạ (không có trong manifest) ⇒ hiện đủ, để vẫn sửa được. Field bị ẩn nhưng đang có lỗi (`invalidPaths` của 422)
+ * vẫn hiện — dữ liệu ẩn sai thì phải có chỗ sửa, không thì không lưu được mà cũng không thấy ô nào đỏ (review S2).
  */
-function fieldsForVariant(type: string, variant: string | undefined, fields: PropertyPanelField[]): PropertyPanelField[] {
+function fieldsForVariant(
+  type: string,
+  variant: string | undefined,
+  fields: PropertyPanelField[],
+  invalidPaths: readonly (readonly PropPathSegment[])[] = [],
+): PropertyPanelField[] {
   const uses = variant === undefined ? undefined : usesPropsByVariant.get(type)?.get(variant);
-  return uses ? fields.filter((field) => uses.has(field.name)) : fields;
+  if (!uses) return fields;
+  const invalidTopLevel = new Set(invalidPaths.map((path) => path[0]));
+  return fields.filter((field) => uses.has(field.name) || invalidTopLevel.has(field.name));
 }
 
 const placementRules = opRules as unknown as Record<
@@ -388,7 +396,7 @@ function InspectorPanel({
   }
 
   const thisNodeErrors = nodeErrors?.get(node.id);
-  const fields = fieldsForVariant(node.type, node.variant, propertyPanels[node.type] ?? []);
+  const fields = fieldsForVariant(node.type, node.variant, propertyPanels[node.type] ?? [], thisNodeErrors?.propPaths);
   const editableOnSystem = Object.hasOwn(placementRules, node.type)
     ? (placementRules[node.type]?.editableInSystemPageProps ?? [])
     : [];

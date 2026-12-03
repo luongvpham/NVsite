@@ -37,6 +37,13 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it('0 item: editor vẫn hiện tiêu đề đã gõ phía trên khung gợi ý (S1, như FeatureGrid)', () => {
+    const { getByRole, container } = renderWith(Component, { heading: 'Khách nói gì', items: [] }, { editing: true });
+    expect(getByRole('heading', { name: 'Khách nói gì' })).toBeInTheDocument();
+    expect(getByRole('note').textContent).toBe(HINT);
+    expect(container.querySelector('[data-testimonials]')).toBeNull();
+  });
+
   it('item thiếu quote: site bỏ item; còn 0 item ⇒ không render khối (R2)', () => {
     const { container } = renderWith(Component, {
       heading: 'Khách nói gì',
@@ -102,6 +109,13 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     const noName = renderWith(Component, { items: [{ quote: 'Tốt' }] });
     expect(noName.container.querySelector('[data-avatar-initial]')).toBeNull();
     expect(noName.container.querySelector('img')).toBeNull();
+  });
+
+  it('chữ cái đầu chuẩn hoá NFC (S7): tên gõ dạng NFD (a + dấu sắc rời) ⇒ "Á" trọn, không mất dấu', () => {
+    const nfd = 'ánh';
+    expect(nfd).toHaveLength(4);
+    const { container } = renderWith(Component, { items: [{ quote: 'Tốt', name: nfd }] });
+    expect(container.querySelector('[data-avatar-initial]')?.textContent).toBe('Á');
   });
 
   it('không phải Review: không có số sao hay điểm đánh giá, không link', () => {

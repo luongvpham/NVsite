@@ -53,6 +53,14 @@ const WEBSITE_DRAFT_MSW_NAMES = [
 const NO_DRAFT_MESSAGE =
   'apps/web chỉ đọc site đã publish (GET /api/site, 05 §7, #108) — không import API draft/website editing (review I2, WEBSITE-005).';
 
+// #123: component chỉ vẽ được icon TRONG bộ đóng (`config/icon-set.json`) — mọi import lucide đi qua `shared/icon.tsx`
+// (map ICONS, test giữ khớp icon-set.json). Import thẳng `lucide-react` ở chỗ khác là lách được bộ đóng (review W4).
+const LUCIDE_IMPORT_PATTERN = {
+  group: ['lucide-react', 'lucide-react/*'],
+  message: 'Chỉ src/shared/icon.tsx được import lucide-react (#123) — dùng ICONS/Icon từ shared/icon.tsx để giữ bộ icon đóng.',
+};
+const ICON_MODULE = 'packages/builder-components/src/shared/icon.tsx';
+
 const APPS_IMPORT_PATTERNS = [
   {
     group: ['@vsite/portal', '@vsite/portal/*', '@vsite/web', '@vsite/web/*', 'apps/**', '**/apps/**'],
@@ -121,7 +129,18 @@ export default tseslint.config(
     // Ranh giới kiến trúc: `builder-core` (Operations Engine + store) CHỈ dùng bởi apps/portal. builder-renderer phải chạy
     // ở apps/web (chỉ render), builder-components là model mà chính builder-core import (import ngược = vòng phụ thuộc).
     // apps/web có block riêng ngay dưới (thêm luật cấm draft) — flat config ghi đè chứ không gộp rule cùng tên.
+    // Cùng block: cấm lucide-react ngoài shared/icon.tsx (#123) — block ngay dưới gỡ riêng cho đúng file đó.
     files: ['packages/builder-renderer/**/*.{ts,tsx}', 'packages/builder-components/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [BUILDER_CORE_IMPORT_PATTERN, ...APPS_IMPORT_PATTERNS, LUCIDE_IMPORT_PATTERN] },
+      ],
+    },
+  },
+  {
+    // shared/icon.tsx là cửa duy nhất vào lucide-react (#123): giữ các luật ranh giới khác, chỉ bỏ luật lucide.
+    files: [ICON_MODULE],
     rules: {
       'no-restricted-imports': ['error', { patterns: [BUILDER_CORE_IMPORT_PATTERN, ...APPS_IMPORT_PATTERNS] }],
     },

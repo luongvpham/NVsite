@@ -33,6 +33,18 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it('0 item: editor vẫn hiện tiêu đề + giới thiệu đã gõ phía trên khung gợi ý (S1, như FeatureGrid)', () => {
+    const { getByRole, container } = renderWith(
+      Component,
+      { heading: 'Quy trình', intro: 'Ba bước đơn giản', items: [] },
+      { editing: true },
+    );
+    expect(getByRole('heading', { name: 'Quy trình' })).toBeInTheDocument();
+    expect(container.textContent).toContain('Ba bước đơn giản');
+    expect(getByRole('note').textContent).toBe(HINT);
+    expect(container.querySelector('ol')).toBeNull();
+  });
+
   it('item thiếu title: site bỏ item, đánh số lại liên tục; còn 0 item ⇒ không render khối (R2)', () => {
     const { container } = renderWith(Component, {
       heading: 'Quy trình',

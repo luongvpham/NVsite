@@ -38,6 +38,14 @@ describe('Faq01', () => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it('0 item: editor vẫn hiện tiêu đề + giới thiệu đã gõ phía trên khung gợi ý (S1, như FeatureGrid)', () => {
+    const { getByRole, container } = renderWith({ heading: 'Hỏi đáp', intro: 'Câu hỏi thường gặp', items: [] }, { editing: true });
+    expect(getByRole('heading', { name: 'Hỏi đáp' })).toBeInTheDocument();
+    expect(container.textContent).toContain('Câu hỏi thường gặp');
+    expect(getByRole('note').textContent).toBe(HINT);
+    expect(container.querySelector('details')).toBeNull();
+  });
+
   it('item thiếu question: site bỏ item; còn 0 item ⇒ không render khối (R2)', () => {
     const { container } = renderWith({
       heading: 'Hỏi đáp',

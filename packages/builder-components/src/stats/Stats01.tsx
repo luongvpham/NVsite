@@ -17,7 +17,9 @@ const hasValue = (item: StatItem) => Boolean(item.value?.trim());
 export default function Stats01({ heading, items }: StatsProps) {
   const ctx = useRenderContext();
   const visible = (items ?? []).filter((item) => ctx.editing || hasValue(item));
-  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   return (
     <div className="text-center" style={{ color: colorVar('text') }}>
@@ -26,26 +28,30 @@ export default function Stats01({ heading, items }: StatsProps) {
           {heading}
         </h2>
       ) : null}
-      <div className="flex flex-wrap justify-center gap-8">
-        {visible.map((item, i) => (
-          <div key={i} data-stat className="min-w-[8rem] flex-1">
-            <div className="text-4xl font-bold" style={{ fontFamily: headingFontVar, color: colorVar('primary') }}>
-              {hasValue(item) ? (
-                item.value
-              ) : (
-                <span className="text-base font-normal italic" style={{ color: colorVar('textMuted') }}>
-                  Chưa có con số
-                </span>
-              )}
-            </div>
-            {item.label ? (
-              <div className="mt-1 text-sm" style={{ color: colorVar('textMuted') }}>
-                {item.label}
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <div className="flex flex-wrap justify-center gap-8">
+          {visible.map((item, i) => (
+            <div key={i} data-stat className="min-w-[8rem] flex-1">
+              <div className="text-4xl font-bold" style={{ fontFamily: headingFontVar, color: colorVar('primary') }}>
+                {hasValue(item) ? (
+                  item.value
+                ) : (
+                  <span className="text-base font-normal italic" style={{ color: colorVar('textMuted') }}>
+                    Chưa có con số
+                  </span>
+                )}
               </div>
-            ) : null}
-          </div>
-        ))}
-      </div>
+              {item.label ? (
+                <div className="mt-1 text-sm" style={{ color: colorVar('textMuted') }}>
+                  {item.label}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

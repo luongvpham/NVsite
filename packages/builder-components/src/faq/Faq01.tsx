@@ -19,7 +19,9 @@ const hasQuestion = (item: FaqItem) => Boolean(item.question?.trim());
 export default function Faq01({ heading, intro, items }: FaqProps) {
   const ctx = useRenderContext();
   const visible = (items ?? []).filter((item) => ctx.editing || hasQuestion(item));
-  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
 
@@ -34,11 +36,15 @@ export default function Faq01({ heading, intro, items }: FaqProps) {
         // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
         <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
       ) : null}
-      <div className="flex flex-col gap-3">
-        {visible.map((item, i) => (
-          <FaqEntry key={i} item={item} />
-        ))}
-      </div>
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          {visible.map((item, i) => (
+            <FaqEntry key={i} item={item} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

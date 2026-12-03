@@ -19,7 +19,9 @@ const hasTitle = (item: StepItem) => Boolean(item.title?.trim());
 export function StepsBlock({ heading, intro, items, row }: StepsProps & { row: boolean }) {
   const ctx = useRenderContext();
   const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
-  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
 
@@ -34,11 +36,15 @@ export function StepsBlock({ heading, intro, items, row }: StepsProps & { row: b
         // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
         <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
       ) : null}
-      <ol className={`flex flex-col gap-6 ${row ? 'md:flex-row' : ''}`.trim()}>
-        {visible.map((item, i) => (
-          <StepCard key={i} item={item} number={i + 1} row={row} />
-        ))}
-      </ol>
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <ol className={`flex flex-col gap-6 ${row ? 'md:flex-row' : ''}`.trim()}>
+          {visible.map((item, i) => (
+            <StepCard key={i} item={item} number={i + 1} row={row} />
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

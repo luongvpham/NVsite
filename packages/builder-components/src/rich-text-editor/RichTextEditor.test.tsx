@@ -5,6 +5,7 @@ import {
   $isRangeSelection,
   $selectAll,
   KEY_ENTER_COMMAND,
+  UNDO_COMMAND,
   type LexicalEditor,
 } from 'lexical';
 import { describe, expect, it, vi } from 'vitest';
@@ -230,6 +231,25 @@ describe('RichTextEditor — đồng bộ với giá trị bên ngoài', () => {
     rerender(<RichTextEditor value={emitted} onChange={onChange} profile="basic" label="Nội dung" />);
     await act(async () => { await Promise.resolve(); });
     expect(spy).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('sửa rồi value đổi từ ngoài (đổi chỗ item, undo của cây) → Hoàn tác trong editor KHÔNG phát lại nội dung cũ (S3)', async () => {
+    // Repeater giữ editor theo vị trí: đổi chỗ item thì editor ở slot này nhận value của item khác. Lịch sử undo cũ của
+    // editor thuộc về item kia — undo mà còn lịch sử đó sẽ ghi câu trả lời của item kia vào item này.
+    const { onChange, editor, editable, rerender } = await setup({ value: '<p>Đáp A</p>' });
+    await selectAll(editor);
+    fireEvent.click(within(toolbar()).getByRole('button', { name: 'In đậm' }));
+    await waitFor(() => { expect(onChange).toHaveBeenCalledTimes(1); });
+
+    rerender(<RichTextEditor value="<p>Đáp B</p>" onChange={onChange} profile="basic" label="Nội dung" />);
+    await waitFor(() => { expect(editable).toHaveTextContent('Đáp B'); });
+
+    await act(async () => {
+      editor.dispatchCommand(UNDO_COMMAND, undefined);
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(editable).toHaveTextContent('Đáp B');
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

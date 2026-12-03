@@ -6,9 +6,9 @@ import { sanitizeRichText } from '../sanitize-html';
 
 type HeroButton = NonNullable<HeroProps['cta']>;
 
-/** Dòng chữ nhỏ trên tiêu đề; trống ⇒ không có thẻ. */
+/** Dòng chữ nhỏ trên tiêu đề; trống hoặc chỉ khoảng trắng ⇒ không có thẻ (S4). */
 export function HeroEyebrow({ eyebrow }: { eyebrow: HeroProps['eyebrow'] }) {
-  return eyebrow ? <p className="mb-2 text-sm font-medium uppercase tracking-wide">{eyebrow}</p> : null;
+  return eyebrow?.trim() ? <p className="mb-2 text-sm font-medium uppercase tracking-wide">{eyebrow}</p> : null;
 }
 
 /**

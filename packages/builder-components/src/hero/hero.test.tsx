@@ -60,6 +60,11 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(renderWith(Component, { title: 'Chào', eyebrow: '' }).container.querySelector('p')).toBeNull();
   });
 
+  it('eyebrow chỉ có khoảng trắng ⇒ không có thẻ (S4)', () => {
+    expect(renderWith(Component, { title: 'Chào', eyebrow: '   ' }).container.querySelector('p')).toBeNull();
+    expect(renderWith(Component, { title: 'Chào', eyebrow: '\n\t' }).container.querySelector('p')).toBeNull();
+  });
+
   it('eyebrow nằm trước tiêu đề', () => {
     const { container } = renderWith(Component, { title: 'Chào', eyebrow: 'Spa' });
     const eyebrow = container.querySelector('p');

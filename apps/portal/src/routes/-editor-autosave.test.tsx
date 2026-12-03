@@ -212,6 +212,33 @@ describe('Autosave trong editor (F8)', () => {
       expect(statusText()).toMatch(/chưa hợp lệ/);
     });
 
+    it('lỗi trỏ prop bị usesProps của variant ẩn (Hero02 · overlayOpacity) ⇒ Inspector vẫn hiện ô đó, viền đỏ, sửa được (S2)', async () => {
+      const fixture = structuredClone(invalidWrongType);
+      fixture.tree.children = fixture.tree.children.map((child) => ({ ...child, variant: 'Hero02' }));
+      const tree = treeEnvelopeSchema.parse(fixture.tree);
+      const path = pointerOf(tree, 'c_hero1', ['overlayOpacity']) ?? '';
+      mockPut(
+        problem(422, 'TREE_INVALID', {
+          errors: [{ path, code: invalidWrongType.errorCodes[0], message: 'Độ mờ phải là số' }],
+          truncated: false,
+        }),
+      );
+      await openAndSelectHero(fixture);
+      // Trước khi có lỗi: Hero02 không dùng overlayOpacity ⇒ ô bị ẩn (F5).
+      expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
+
+      typeTitle('Có tiêu đề');
+      await elapse();
+
+      await waitFor(() => {
+        expect(nodeEl('c_hero1')).toHaveAttribute('data-invalid', 'true');
+      });
+      const marked = panel().querySelectorAll('[data-invalid="true"]');
+      expect(marked).toHaveLength(1);
+      expect(marked[0]?.textContent).toContain('Độ mờ lớp phủ');
+      expect(within(marked[0] as HTMLElement).getByRole('spinbutton')).toBeEnabled();
+    });
+
     it('R5: path trỏ node không tồn tại → không crash, không viền đỏ, banner vẫn hiện mã lỗi', async () => {
       mockPut(
         problem(422, 'TREE_INVALID', {

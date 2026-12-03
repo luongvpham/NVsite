@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -177,6 +178,56 @@ describe('Inspector — repeater (WEBSITE-009 F5, R6)', () => {
     // Khung item 3 cũng được đánh dấu để thấy ngay khi danh sách dài.
     expect(screen.getByRole('group', { name: 'Câu hỏi 3' })).toHaveAttribute('data-invalid', 'true');
     expect(screen.getByRole('group', { name: 'Câu hỏi 1' })).not.toHaveAttribute('data-invalid');
+  });
+
+  it('đổi chỗ item Faq có answer richText (Lexical) ⇒ câu trả lời đi theo câu hỏi, dữ liệu không bị ghi lẫn (S3)', async () => {
+    const initial = [
+      { question: 'Hỏi A', answer: '<p>Đáp A</p>' },
+      { question: 'Hỏi B', answer: '<p>Đáp B</p>' },
+      { question: 'Hỏi C', answer: '<p>Đáp C</p>' },
+    ];
+    const emitted: unknown[] = [];
+    /** Giữ state như editor thật: mỗi onChange ghi lại vào values rồi render lại. */
+    function Harness() {
+      const [values, setValues] = useState<Record<string, unknown>>({ items: initial });
+      return (
+        <Inspector
+          fields={faqPropertyPanel.filter((f) => f.name === 'items')}
+          values={values}
+          onChange={(path, v) => {
+            emitted.push(v);
+            expect(path).toEqual(['items']);
+            setValues({ items: v });
+          }}
+        />
+      );
+    }
+    render(<Harness />);
+    const answerOf = (n: number) =>
+      within(screen.getByRole('group', { name: `Câu hỏi ${String(n)}` })).findByRole('textbox', { name: 'Câu trả lời' });
+    expect(await answerOf(1)).toHaveTextContent('Đáp A');
+    expect(await answerOf(3)).toHaveTextContent('Đáp C');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa Câu hỏi 3 lên' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa Câu hỏi 2 lên' }));
+
+    const expectedOrder = [
+      ['Hỏi C', 'Đáp C'],
+      ['Hỏi A', 'Đáp A'],
+      ['Hỏi B', 'Đáp B'],
+    ];
+    for (const [i, [question, answer]] of expectedOrder.entries()) {
+      const group = screen.getByRole('group', { name: `Câu hỏi ${String(i + 1)}` });
+      expect(within(group).getByDisplayValue(question as string)).toBeInTheDocument();
+      await waitFor(async () => {
+        expect(await answerOf(i + 1)).toHaveTextContent(answer as string);
+      });
+    }
+    // Đúng hai lần đổi chỗ, không có onChange thừa từ Lexical (SyncValuePlugin không được phát ngược giá trị cũ vào slot mới).
+    expect(emitted).toEqual([
+      [initial[0], initial[2], initial[1]],
+      [initial[2], initial[0], initial[1]],
+    ]);
   });
 });
 

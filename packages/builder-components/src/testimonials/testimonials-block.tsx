@@ -22,7 +22,9 @@ const hasQuote = (item: TestimonialItem) => Boolean(item.quote?.trim());
 export function TestimonialsBlock({ heading, items, large }: TestimonialsProps & { large: boolean }) {
   const ctx = useRenderContext();
   const visible = (items ?? []).filter((item) => ctx.editing || hasQuote(item));
-  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   return (
     <div style={{ color: colorVar('text') }}>
@@ -31,14 +33,18 @@ export function TestimonialsBlock({ heading, items, large }: TestimonialsProps &
           {heading}
         </h2>
       ) : null}
-      <div
-        data-testimonials
-        className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
-      >
-        {visible.map((item, i) => (
-          <TestimonialCard key={i} item={item} large={large} />
-        ))}
-      </div>
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <div
+          data-testimonials
+          className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
+        >
+          {visible.map((item, i) => (
+            <TestimonialCard key={i} item={item} large={large} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -86,7 +92,8 @@ function TestimonialCard({ item, large }: { item: TestimonialItem; large: boolea
   );
 }
 
-/** Ảnh đại diện qua `ctx.resolveImage` đúng preset; không có ảnh ⇒ chữ cái đầu của `name`; không có cả hai ⇒ không vẽ. */
+/** Ảnh đại diện qua `ctx.resolveImage` đúng preset; không có ảnh ⇒ chữ cái đầu của `name` (NFC trước để tên gõ dạng NFD không
+ * mất dấu, S7); không có cả hai ⇒ không vẽ. */
 function Avatar({ avatar, name }: { avatar: TestimonialItem['avatar']; name: string | undefined }) {
   const ctx = useRenderContext();
   if (avatar) {
@@ -99,7 +106,7 @@ function Avatar({ avatar, name }: { avatar: TestimonialItem['avatar']; name: str
       />
     );
   }
-  const initial = name ? Array.from(name)[0]?.toLocaleUpperCase('vi') : undefined;
+  const initial = name ? Array.from(name.normalize('NFC'))[0]?.toLocaleUpperCase('vi') : undefined;
   if (!initial) return null;
   return (
     <span

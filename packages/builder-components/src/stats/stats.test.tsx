@@ -26,6 +26,13 @@ describe('Stats01', () => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it('0 item: editor vẫn hiện tiêu đề đã gõ phía trên khung gợi ý (S1, như FeatureGrid)', () => {
+    const { getByRole, container } = renderWith({ heading: 'Con số', items: [] }, { editing: true });
+    expect(getByRole('heading', { name: 'Con số' })).toBeInTheDocument();
+    expect(getByRole('note').textContent).toBe(HINT);
+    expect(container.querySelector('[data-stat]')).toBeNull();
+  });
+
   it('item thiếu value: site bỏ item; còn 0 item ⇒ không render khối (R2, R3)', () => {
     const { container } = renderWith({
       heading: 'Con số',
