@@ -401,6 +401,12 @@ importers:
 
   packages/theme-engine:
     devDependencies:
+      '@types/node':
+        specifier: ^26.4.1
+        version: 26.4.1
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.3
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

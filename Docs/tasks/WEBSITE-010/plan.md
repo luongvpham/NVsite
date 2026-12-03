@@ -259,16 +259,16 @@ DesignIdeal/DECISIONS.md                (#124–#127)
 :root { --vs-gutter: clamp(1rem, 4vw, 2rem); --vs-content-md: 48rem; --vs-content-lg: 64rem; --vs-content-xl: 80rem;
         --vs-stack-sm: .75rem; --vs-stack-md: 1.5rem; --vs-stack-lg: 2.5rem; }
 ```
-- [ ] Test trước `packages/theme-engine/src/tailwind-css.test.ts`: (a) mỗi `colorKeys` của `config/theme-tokens.json` có
+- [x] Test trước `packages/theme-engine/src/tailwind-css.test.ts`: (a) mỗi `colorKeys` của `config/theme-tokens.json` có
       đúng một `--color-vs-<kebab>` với fallback = `defaults.colors[key]`; (b) font/radius/shadow fallback =
       `defaultThemeVars`; (c) mọi `--text-vs-*` nhân `var(--vs-font-scale`; (d) không định nghĩa `--color-primary`,
       `--color-background`… (không đụng chrome portal); (e) compile thử bằng `@tailwindcss/node` một chuỗi có
       `bg-vs-primary text-vs-h2 @container @3xl:grid-cols-3` ⇒ CSS có các rule tương ứng (nếu API compile không ổn định
       thì thay (e) bằng `pnpm --filter @vsite/portal build` + kiểm CSS output, ghi lại trong changelog)
-- [ ] FAIL → viết `tailwind.css` → PASS (`pnpm --filter @vsite/theme-engine test`)
-- [ ] `@import` vào `apps/web/src/styles/app.css`, `apps/portal/src/styles/app.css` (sau `@import 'tailwindcss'`)
-- [ ] `pnpm --filter @vsite/web build && pnpm --filter @vsite/portal build` xanh
-- [ ] Commit `feat(theme-engine): cầu nối theme ↔ Tailwind namespace vs-* (WEBSITE-010 T1, #125)`
+- [x] FAIL → viết `tailwind.css` → PASS (`pnpm --filter @vsite/theme-engine test`)
+- [x] `@import` vào `apps/web/src/styles/app.css`, `apps/portal/src/styles/app.css` (sau `@import 'tailwindcss'`)
+- [x] `pnpm --filter @vsite/web build && pnpm --filter @vsite/portal build` xanh
+- [x] Commit `feat(theme-engine): cầu nối theme ↔ Tailwind namespace vs-* (WEBSITE-010 T1, #125)`
 
 ### T2: Primitives (bước 2)
 
