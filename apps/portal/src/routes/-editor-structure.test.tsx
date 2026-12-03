@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { componentManifests } from '@vsite/builder-components';
 import { useSessionStore } from '../stores/session-store';
 import {
   canvasNodeIds,
@@ -32,6 +33,19 @@ describe('Palette + thêm khối (F7)', () => {
     expect(addButton('Banner đầu trang — Ảnh nền toàn khối')).toBeEnabled();
     expect(addButton('Banner đầu trang — Chia đôi: chữ trái, ảnh phải')).toBeEnabled();
     expect(addButton('Đoạn văn bản — Một cột')).toBeInTheDocument();
+  });
+
+  it('mỗi kiểu hiển thị kèm mô tả variant lấy từ manifest (WEBSITE-009 F6)', async () => {
+    openFixture(validEmptyHome);
+    await screen.findByText(/Trang trống/);
+
+    for (const manifest of componentManifests.filter((m) => (m.allowedInPageKinds as readonly string[]).includes('Composable'))) {
+      for (const variant of manifest.variants) {
+        const button = addButton(`${manifest.label} — ${variant.label}`);
+        expect(button).toHaveAccessibleDescription(variant.description);
+        expect(within(palette()).getByText(variant.description)).toBeVisible();
+      }
+    }
   });
 
   it('trang rỗng: thêm Hero → xuất hiện trên canvas, được chọn, Inspector mở', async () => {
@@ -236,6 +250,34 @@ describe('Xoá khối (F7)', () => {
 
     expect(topLevelIds()).toEqual(['c_hero1', 'c_sect1', 'c_grid1', 'c_gall1']);
     expect(nodeEl('c_sect1').contains(nodeEl('c_rich1'))).toBe(true);
+  });
+
+  it.each([
+    ['Đoạn văn bản — Một cột', 'Đoạn văn bản'],
+    ['Thư viện ảnh — Lưới 3 cột', 'Thư viện ảnh'],
+  ])('khối rỗng vừa thêm (%s) thấy được, click chọn được, xoá được (WEBSITE-007 #2)', async (button, label) => {
+    openFixture(validEmptyHome);
+    await screen.findByText(/Trang trống/);
+    fireEvent.click(addButton(button));
+    const [id] = topLevelIds();
+    // Bỏ chọn để kiểm click trên khối rỗng tự chọn lại được.
+    fireEvent.click(screen.getByTestId('editor-canvas'));
+    expect(nodeEl(id as string)).not.toHaveAttribute('data-selected');
+
+    const hint = within(nodeEl(id as string)).getByRole('note');
+    expect(hint).toHaveTextContent(`${label} — thêm nội dung ở bảng bên phải`);
+    fireEvent.click(hint);
+    expect(nodeEl(id as string)).toHaveAttribute('data-selected', 'true');
+
+    fireEvent.click(action('Xoá khối'));
+    expect(topLevelIds()).toHaveLength(0);
+  });
+
+  it('khung khối trên canvas có min-height + viền đứt khi khối render rỗng (lưới an toàn cho khối trả null)', async () => {
+    openFixture(validHome);
+    await screen.findByText('Chào mừng');
+    const classes = nodeEl('c_hero1').className.split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(['empty:min-h-12', 'empty:border', 'empty:border-dashed']));
   });
 
   it('trang System: Delete không xoá được khối', async () => {

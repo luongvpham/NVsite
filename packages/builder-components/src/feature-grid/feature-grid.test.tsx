@@ -33,6 +33,17 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it('0 item: editor vẫn hiện tiêu đề + giới thiệu đã gõ phía trên khung gợi ý (F1 review, F6)', () => {
+    const { getByRole, container } = renderWith(
+      Component,
+      { heading: 'Vì sao chọn', intro: 'Ba lý do', items: [] },
+      { editing: true },
+    );
+    expect(getByRole('heading', { name: 'Vì sao chọn' })).toBeInTheDocument();
+    expect(container.textContent).toContain('Ba lý do');
+    expect(getByRole('note').textContent).toBe(HINT);
+  });
+
   it('item thiếu title: site bỏ item; còn 0 item ⇒ không render khối (R2)', () => {
     const { container } = renderWith(Component, {
       heading: 'Vì sao chọn',

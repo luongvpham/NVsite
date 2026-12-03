@@ -1,22 +1,21 @@
-import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
+import { colorVar, radiusVar } from '@vsite/theme-engine';
 import type { GalleryProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
+import { GalleryEmpty, GalleryHeading, galleryItemHasContent } from './gallery-parts';
 
 const GRID_COLS_CLASS: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
 /** Gallery01 — lưới N cột. */
 export default function Gallery01({ heading, items, columns }: GalleryProps) {
   const ctx = useRenderContext();
+  const visible = (items ?? []).filter(galleryItemHasContent);
+  if (visible.length === 0) return <GalleryEmpty heading={heading} />;
 
   return (
     <div>
-      {heading ? (
-        <h2 className="mb-4 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-          {heading}
-        </h2>
-      ) : null}
+      <GalleryHeading heading={heading} />
       <div className={`grid gap-4 ${GRID_COLS_CLASS[columns ?? 3]}`}>
-        {(items ?? []).map((item, i) => (
+        {visible.map((item, i) => (
           <figure key={i}>
             {item.image ? (
               <img

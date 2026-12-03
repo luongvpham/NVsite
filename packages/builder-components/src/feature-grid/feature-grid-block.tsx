@@ -32,7 +32,9 @@ export function FeatureGridBlock({
 }: FeatureGridProps & { media: (item: FeatureGridItem) => ReactNode }) {
   const ctx = useRenderContext();
   const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
-  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ lưới.
+  if (visible.length === 0 && !ctx.editing) return null;
+  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
 
   const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
   const cols = GRID_COLS_CLASS[Number(columns)] ?? GRID_COLS_CLASS[3];
@@ -48,11 +50,15 @@ export function FeatureGridBlock({
         // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
         <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
       ) : null}
-      <div data-grid className={`grid gap-4 ${cols}`}>
-        {visible.map((item, i) => (
-          <FeatureCard key={i} item={item} media={media(item)} />
-        ))}
-      </div>
+      {visible.length === 0 ? (
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      ) : (
+        <div data-grid className={`grid gap-4 ${cols}`}>
+          {visible.map((item, i) => (
+            <FeatureCard key={i} item={item} media={media(item)} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

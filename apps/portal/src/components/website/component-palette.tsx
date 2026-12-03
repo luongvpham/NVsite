@@ -47,10 +47,12 @@ export function ComponentPalette({ store }: { store: EditorStore }) {
                   },
                   { tree, pageKind },
                 );
+                const descriptionId = `palette-desc-${variant.key}`;
                 return (
                   <li key={variant.key}>
                     <PaletteButton
                       label={`Thêm ${manifest.label} — ${variant.label}`}
+                      descriptionId={descriptionId}
                       source={{ kind: 'palette', type: manifest.type, variant: variant.key }}
                       enabled={check.ok}
                       onAdd={() => {
@@ -59,6 +61,14 @@ export function ComponentPalette({ store }: { store: EditorStore }) {
                     >
                       {variant.label}
                     </PaletteButton>
+                    {/* Mô tả variant (#122) — dòng phụ cắt 2 dòng cho palette gọn; đủ chữ ở tooltip và mô tả a11y của nút. */}
+                    <p
+                      id={descriptionId}
+                      title={variant.description}
+                      className="mt-0.5 line-clamp-2 px-1 text-xs text-muted-foreground"
+                    >
+                      {variant.description}
+                    </p>
                     {!check.ok && <p className="mt-0.5 px-1 text-xs text-muted-foreground">{check.message}</p>}
                   </li>
                 );
@@ -87,12 +97,15 @@ function addNode(store: EditorStore, tree: TreeEnvelope, type: string, variant: 
  */
 function PaletteButton({
   label,
+  descriptionId,
   source,
   enabled,
   onAdd,
   children,
 }: {
   label: string;
+  /** Id phần tử mô tả variant — gắn `aria-describedby`. */
+  descriptionId: string;
   source: DragSource;
   enabled: boolean;
   onAdd: () => void;
@@ -109,6 +122,7 @@ function PaletteButton({
       {...listeners}
       type="button"
       aria-label={label}
+      aria-describedby={descriptionId}
       disabled={!enabled}
       className="w-full rounded border border-border px-2 py-1.5 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
       onClick={onAdd}
