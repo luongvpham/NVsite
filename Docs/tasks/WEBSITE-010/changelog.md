@@ -63,4 +63,4 @@
   repo. `meta/shell-props.ts` chỉ `import type` nên chạy được ngoài repo.
 - Kết quả: builder-components 1010 passed / 2 skipped; typecheck + lint xanh; portal 466 passed; BE ComponentSchemaTests
   177 passed; IntegrationTests `PageTreeValidatorTests` 117 passed (fixture mới có trong cả hai theory).
-- **Dừng ở Gate 1** — chờ người duyệt `registry-diff.md`.
+- **Gate 1:** người duyệt `registry-diff.md` ngày 2026-12-03, không đổi gì. Kết thúc S0; S1 (T4–T8) mở ở session riêng.

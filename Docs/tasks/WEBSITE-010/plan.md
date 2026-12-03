@@ -355,7 +355,7 @@ prop mới vẫn `1.0.0`), `editableInSystemPage: false`.
 - [x] Viết `Docs/tasks/WEBSITE-010/registry-diff.md`: diff `registry.lock.json` theo type, bảng 3 prop, câu hỏi còn lại
       (nếu có), xác nhận "không chạm OpenAPI, BE không đổi code"
 - [x] Commit `feat(registry): 3 prop khung chung cho 13 khối (WEBSITE-010 T3, #124)`
-- [ ] **DỪNG — Gate 1.** Gửi người `registry-diff.md`. Không sang T4 khi chưa có "duyệt".
+- [x] **DỪNG — Gate 1.** (người duyệt 2026-12-03) Gửi người `registry-diff.md`. Không sang T4 khi chưa có "duyệt".
 
 ## 10. Session S1: Áp khung + lab (mở SAU Gate 1)
 

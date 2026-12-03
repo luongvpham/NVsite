@@ -49,4 +49,14 @@
 
 ## Sau Gate 1
 
-_(S0 điền: người duyệt ngày nào, có đổi gì so với plan.)_
+- **Người duyệt Gate 1 ngày 2026-12-03** ([`registry-diff.md`](registry-diff.md)), không đổi gì so với plan: 3 prop khung,
+  tập giá trị, nhóm "Khung", `Section02` không `maxWidth` giữ đúng như T3 đã commit (`48ba37c`).
+- 3 lưu ý trong `registry-diff.md` được chấp nhận như đã ghi: Section cũ rộng ra đúng nhãn 1024/1280px; Section không
+  `background` thành trong suốt; ô `select` khung khi trống vẫn hiện "— chọn —" (người không yêu cầu thêm "Mặc định" ⇒ T4
+  giữ phạm vi plan: chỉ thêm "Theo nền trang" cho `color-token`).
+- Thêm cho S1: manifest giờ có import chạy thật (`../meta/shell-props`) — test chép `registry/` ra thư mục tạm phải chép cả
+  `meta/` (đã sửa ở `gen-registry.test.ts`, `icon-set.test.ts`); `scripts/new-block.ts` (T8) sinh manifest cũng import
+  `shellProps` theo cùng đường dẫn.
+- Primitive đã có (T2): `BlockShell` nhận `background`/`paddingY`/`maxWidth` dạng `unknown` (tự lọc giá trị lạ), `bleed`,
+  `media`/`overlay`, `tone`, `minHeight`; `Media` có `ratio: 'fill'`; type props của primitive `RichText` là
+  `RichTextPrimitiveProps`.
