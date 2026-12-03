@@ -1,6 +1,6 @@
 import { registryMap, type ComponentNode } from '@vsite/builder-components';
 import { fixturesFor } from '@vsite/builder-components/src/fixtures';
-import { RenderTree, type PageRoot } from '@vsite/builder-renderer';
+import { RenderTree, SiteLayout, type PageRoot, type SiteMenuItem } from '@vsite/builder-renderer';
 import { themeStyle } from '@vsite/theme-engine';
 import type { CSSProperties, ReactNode } from 'react';
 import { LabRenderContext } from './lab-context';
@@ -101,10 +101,58 @@ function AllView({ route }: { route: LabRoute }) {
   );
 }
 
+/** Menu mẫu 3 cấp (desktop hover + `<details>` mobile) — giống đầu ra `resolveNavigation`. */
+const SITE_MENU: SiteMenuItem[] = [
+  { label: 'Trang chủ', href: '#' },
+  {
+    label: 'Dịch vụ',
+    href: '#',
+    children: [
+      { label: 'Massage', href: '#', children: [{ label: 'Massage đá nóng', href: '#' }] },
+      { label: 'Chăm sóc da', href: '#' },
+    ],
+  },
+  { label: 'Bảng giá', href: '#' },
+  { label: 'Liên hệ', href: '#' },
+];
+
+/** Khối của trang mẫu: tràn viền (Hero), khung mặc định `xl`, Section có khối lồng, dải CTA — xem mép thẳng với header/footer. */
+const SITE_BLOCKS: [type: string, variant: string, fixture: string][] = [
+  ['Hero', 'Hero01', 'default'],
+  ['FeatureGrid', 'FeatureGrid01', 'default'],
+  ['Section', 'Section01', 'default'],
+  ['Faq', 'Faq01', 'default'],
+  ['CtaBand', 'CtaBand01', 'default'],
+];
+
+/** `#/site` (T7): `SiteLayout` thật + vài khối qua `RenderTree` — cùng thứ tự lớp với `apps/web` (`site-view.tsx`). */
+function SiteView() {
+  const tree: PageRoot = {
+    id: 'root',
+    type: 'Page',
+    children: SITE_BLOCKS.map(([type, variant, fixture], i) => ({
+      ...nodeFor(type, variant, fixturesFor(`${type}/${variant}`)?.[fixture] ?? {}),
+      id: `lab-site-${String(i)}`,
+    })),
+  };
+  return (
+    <SiteLayout
+      shop={{ name: 'Spa Thảo Mộc', logoUrl: null }}
+      homeHref="#"
+      menuItems={SITE_MENU}
+      contact={{ address: '12 Lê Lợi, Quận 1, TP.HCM', phone: '0900 000 000' }}
+      year={2026}
+    >
+      <RenderTree tree={tree} />
+    </SiteLayout>
+  );
+}
+
 export function App({ route }: { route: LabRoute }) {
   const width = FRAME_WIDTH[route.frame];
   let body: ReactNode;
   if (route.view === 'component') body = <ComponentView route={route} />;
+  else if (route.view === 'site') body = <SiteView />;
   else body = <AllView route={route} />;
 
   return (

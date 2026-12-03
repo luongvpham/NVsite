@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { BlockShell } from '@vsite/builder-components';
 import { describe, expect, it } from 'vitest';
 import { SiteLayout } from './site-layout';
 
@@ -46,6 +47,45 @@ describe('SiteLayout — Header/Footer ngoài Component Tree (WEBSITE-003 T2)', 
     const addr = container.querySelector('footer address');
     expect(addr).toHaveTextContent('1 Lê Lợi');
     expect(addr).toHaveTextContent('0900000000');
+  });
+
+  describe('thẳng mép với khối — ChromeShell (WEBSITE-010 T7, #124)', () => {
+    /** Class của lớp nội dung (`[data-vs-container]`) mà `BlockShell` mặc định dựng — mép nội dung của mọi khối ở gốc. */
+    const blockContainerClass = () => {
+      const { container, unmount } = render(<BlockShell>khối</BlockShell>);
+      const cls = container.querySelector('[data-vs-container]')?.className;
+      unmount();
+      return cls;
+    };
+
+    it('header và footer có lớp nội dung cùng max-width + gutter với BlockShell mặc định', () => {
+      const expected = blockContainerClass();
+      expect(expected).toMatch(/max-w-\(--vs-content-xl\)/);
+      expect(expected).toMatch(/px-\(--vs-gutter\)/);
+      const { container } = render(
+        <SiteLayout {...base} menuItems={[{ label: 'Liên hệ', href: '/lien-he' }]}>
+          x
+        </SiteLayout>,
+      );
+      for (const tag of ['header', 'footer']) {
+        const inner = container.querySelector(`${tag} > [data-vs-container]`);
+        expect(inner, tag).not.toBeNull();
+        expect(inner?.className, tag).toBe(expected);
+      }
+      expect(container.querySelector('header > [data-vs-container] a')).toHaveAttribute('href', '/');
+      expect(container.querySelector('header > [data-vs-container] nav details > summary')).not.toBeNull();
+      expect(container.querySelector('footer > [data-vs-container]')).toHaveTextContent('© 2026 Spa ABC');
+    });
+
+    it('header/footer không tự đặt lề ngang riêng (px-*) — lề chỉ đến từ gutter', () => {
+      const { container } = render(<SiteLayout {...base}>x</SiteLayout>);
+      for (const el of container.querySelectorAll('header, header *, footer, footer *')) {
+        const cls = typeof el.className === 'string' ? el.className : '';
+        expect(cls.split(/\s+/).filter((c) => /^px-/.test(c) && c !== 'px-(--vs-gutter)')).toEqual([]);
+      }
+    });
+
+    // Isomorphic (#23): `tests/ssr-hydrate.node.test.tsx` render SiteLayout (kèm menu 3 cấp) ở Node không window/document.
   });
 
   describe('menu con + mobile (WEBSITE-007 F2)', () => {

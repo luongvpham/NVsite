@@ -184,4 +184,25 @@
   lưới `md:/lg:` → `Grid` (`@xl:`…), `article border p-4` + style → `Card`, ảnh `img aspect-[4/3]` → `Media`.
 - Kết quả: `pnpm test` toàn monorepo xanh (builder-components 1157 + 2 skipped, renderer 49, portal 466, web 282, lab 20,
   builder-core 140, theme-engine 55, api-sdk 29, shared 10); lint + typecheck builder-components/lab xanh.
-- **Chờ người duyệt contact sheet** (`apps/lab/.shots/contact-sheet.html`) trước T7 (A12).
+- Người **duyệt** contact sheet 2026-12-04 (A12) ⇒ sang T7.
+
+### T7 — SiteLayout dùng `ChromeShell`, thẳng mép với khối
+
+- `packages/builder-renderer/src/site-layout.tsx`: `<header>`/`<footer>` → `ChromeShell as=header|footer` (nền/viền vẫn inline
+  qua `style`), nội dung trong `Container` mặc định (`max-w-(--vs-content-xl) px-(--vs-gutter)`) — cùng lớp nội dung với
+  `BlockShell` mặc định. Bỏ `px-6` riêng; `py-4`/`py-8` + flex của header chuyển vào `div` con. `NAV_CSS` và
+  `@media (max-width:767px)` giữ nguyên.
+- Test trước (2 ca đỏ): `site-layout.test.tsx` — header/footer có `> [data-vs-container]` cùng `className` với lớp nội dung
+  của `<BlockShell>` mặc định (so trực tiếp, không viết tay class), logo + `<details>` mobile + © nằm trong đó; không phần tử
+  nào trong header/footer có `px-*` khác `px-(--vs-gutter)`. Isomorphic: `ssr-hydrate.node.test.tsx` vẫn render SiteLayout
+  (kèm menu 3 cấp) ở Node không window/document — không thêm test quét mã nguồn (package không có kiểu Node).
+- **Snapshot SSR** (`ssr-hydrate.node.test.tsx`, 6 snapshot, `-u`): chỉ đổi header/footer —
+  `<header class="flex … px-6 py-4">` → `<header data-vs-chrome="">` + `div[data-vs-container]` + `div.flex … py-4`;
+  `<footer class="px-6 py-8">` → `<footer data-vs-chrome="">` + `div[data-vs-container]` + `div.py-8`. Thân trang không đổi.
+- Lab `#/site` (`apps/lab/src/app.tsx` `SiteView`): `SiteLayout` thật (menu 3 cấp, contact, © 2026) + Hero01, FeatureGrid01,
+  Section01 (có RichText lồng), Faq01, CtaBand01 ca `default` qua `RenderTree`. Test `apps/lab/src/app.test.tsx` (SSR, đỏ
+  trước): header/footer/khối gốc dùng chung lớp nội dung `xl` + gutter.
+- Chụp `shoot.mjs --only None --frames 375,1440 --site` (4 ảnh, 0 ô đỏ): @1440 logo, menu, footer, FeatureGrid, Section,
+  Faq cùng mép trái x=112 (mép phải menu ≈ mép thẻ cuối); @375 mọi mép x=16. Hero01 (chữ ở x=32 @1440) và CtaBand (dải ở
+  x=32) bám gutter vì `maxWidth` mặc định `full` (Registry #124 — đúng thiết kế; shop chọn `xl` thì thẳng mép).
+- Kết quả: renderer 51, lab 23, web 282, portal `site-preview` 16 — xanh; typecheck + lint renderer/lab/portal xanh.

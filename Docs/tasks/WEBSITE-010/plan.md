@@ -428,11 +428,11 @@ Vòng (tối đa 3): dựng → `shoot.mjs --only Hero,FeatureGrid` → **mở �
 thẳng với mép nội dung khối. Giữ nguyên `NAV_CSS` và `@media (max-width:767px)` của menu
 ([site-layout.tsx:112](../../../packages/builder-renderer/src/site-layout.tsx#L112)) — đó là viewport thật.
 
-- [ ] Test trước `site-layout.test.tsx`: header và footer chứa phần tử có cùng class max-width + gutter với
+- [x] Test trước `site-layout.test.tsx`: header và footer chứa phần tử có cùng class max-width + gutter với
       `BlockShell` mặc định; menu vẫn có `<details>` mobile; không `window`/`document`
-- [ ] FAIL → hiện thực → PASS; snapshot `ssr-hydrate.node.test.tsx` cập nhật có chủ đích
-- [ ] Lab: thêm route `#/site` (SiteLayout + vài khối) để chụp 375/1440 xem mép thẳng
-- [ ] Commit `refactor(builder-renderer): SiteLayout dùng ChromeShell, thẳng mép với khối (WEBSITE-010 T7)`
+- [x] FAIL → hiện thực → PASS; snapshot `ssr-hydrate.node.test.tsx` cập nhật có chủ đích
+- [x] Lab: thêm route `#/site` (SiteLayout + vài khối) để chụp 375/1440 xem mép thẳng
+- [x] Commit `refactor(builder-renderer): SiteLayout dùng ChromeShell, thẳng mép với khối (WEBSITE-010 T7)`
 
 ### T8: `pnpm new:block` + tài liệu + changelog (bước 8)
 
