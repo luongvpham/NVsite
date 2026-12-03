@@ -457,7 +457,7 @@ function propToPanelFieldExpr(name: string, prop: PropDef): string {
     case 'binding':
       return `{ ${common}, sources: ${JSON.stringify(prop.sources)}, allowFilters: ${JSON.stringify(bindingFiltersOf(prop))} }`;
     case 'list':
-      return `{ ${common}, itemFields: ${propsToPanelFieldsArrayExpr(prop.itemProps)} }`;
+      return `{ ${common}${prop.itemLabel ? `, itemLabel: ${JSON.stringify(prop.itemLabel)}` : ''}${prop.minItems !== undefined ? `, minItems: ${prop.minItems}` : ''}${prop.maxItems !== undefined ? `, maxItems: ${prop.maxItems}` : ''}, itemFields: ${propsToPanelFieldsArrayExpr(prop.itemProps)} }`;
     case 'group':
       return `{ ${common}, fields: ${propsToPanelFieldsArrayExpr(prop.props)} }`;
     case 'boolean':

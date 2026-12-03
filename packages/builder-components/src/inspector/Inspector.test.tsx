@@ -1,6 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { heroPropertyPanel, sectionPropertyPanel } from '../../generated/property-panel';
+import {
+  faqPropertyPanel,
+  featureGridPropertyPanel,
+  heroPropertyPanel,
+  sectionPropertyPanel,
+  statsPropertyPanel,
+} from '../../generated/property-panel';
+import iconSet from '../../../../config/icon-set.json';
 import { Inspector } from './Inspector';
 
 describe('Inspector (§10 — property-panel.ts đủ metadata để sinh form dùng được)', () => {
@@ -102,5 +109,110 @@ describe('Inspector (§10 — property-panel.ts đủ metadata để sinh form d
   it('không có invalidPaths → không field nào bị tô', () => {
     render(<Inspector fields={heroPropertyPanel} values={{ title: 'a' }} onChange={vi.fn()} />);
     expect(document.querySelectorAll('[data-invalid]').length).toBe(0);
+  });
+});
+
+describe('Inspector — repeater (WEBSITE-009 F5, R6)', () => {
+  const stats = (n: number) => Array.from({ length: n }, (_, i) => ({ value: `v${String(i)}`, label: `l${String(i)}` }));
+
+  it('nút thêm mang itemLabel của manifest; bấm ⇒ một update mảng có thêm item rỗng ở cuối', () => {
+    const onChange = vi.fn();
+    render(<Inspector fields={statsPropertyPanel} values={{ items: stats(2) }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: '+ Thêm Chỉ số' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(['items'], [...stats(2), {}]);
+  });
+
+  it('đủ maxItems ⇒ nút thêm tắt; dưới max ⇒ bật', () => {
+    const { unmount } = render(<Inspector fields={statsPropertyPanel} values={{ items: stats(6) }} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: '+ Thêm Chỉ số' })).toBeDisabled();
+    unmount();
+    render(<Inspector fields={statsPropertyPanel} values={{ items: stats(5) }} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: '+ Thêm Chỉ số' })).toBeEnabled();
+  });
+
+  it('xoá xuống dưới minItems vẫn cho (không chặn cứng, publish mới báo thiếu)', () => {
+    const onChange = vi.fn();
+    render(<Inspector fields={statsPropertyPanel} values={{ items: stats(1) }} onChange={onChange} />);
+    const remove = screen.getByRole('button', { name: 'Xoá Chỉ số 1' });
+    expect(remove).toBeEnabled();
+    fireEvent.click(remove);
+    expect(onChange).toHaveBeenCalledWith(['items'], []);
+  });
+
+  it('đưa item lên/xuống ⇒ MỘT op update cả mảng theo thứ tự mới', () => {
+    const onChange = vi.fn();
+    render(<Inspector fields={statsPropertyPanel} values={{ items: stats(3) }} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa Chỉ số 3 lên' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith(['items'], [stats(3)[0], stats(3)[2], stats(3)[1]]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa Chỉ số 1 xuống' }));
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith(['items'], [stats(3)[1], stats(3)[0], stats(3)[2]]);
+  });
+
+  it('item đầu không lên được, item cuối không xuống được', () => {
+    render(<Inspector fields={statsPropertyPanel} values={{ items: stats(2) }} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Đưa Chỉ số 1 lên' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Đưa Chỉ số 2 xuống' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Đưa Chỉ số 1 xuống' })).toBeEnabled();
+  });
+
+  it('invalidPaths ["items", 2, "question"] tô đúng ô question của item thứ 3, item khác không bị tô', () => {
+    const items = [{ question: 'q0' }, { question: 'q1' }, { question: 'q2' }];
+    render(
+      <Inspector
+        fields={faqPropertyPanel.filter((f) => f.name === 'items')}
+        values={{ items }}
+        onChange={vi.fn()}
+        invalidPaths={[['items', 2, 'question']]}
+      />,
+    );
+    // Ô `question` trong item 3 bị tô; cùng ô ở item 1, 2 thì không.
+    expect(screen.getByDisplayValue('q2').closest('fieldset')?.getAttribute('data-invalid')).toBe('true');
+    expect(screen.getByDisplayValue('q0').closest('fieldset')?.getAttribute('data-invalid')).toBeNull();
+    expect(screen.getByDisplayValue('q1').closest('fieldset')?.getAttribute('data-invalid')).toBeNull();
+    // Khung item 3 cũng được đánh dấu để thấy ngay khi danh sách dài.
+    expect(screen.getByRole('group', { name: 'Câu hỏi 3' })).toHaveAttribute('data-invalid', 'true');
+    expect(screen.getByRole('group', { name: 'Câu hỏi 1' })).not.toHaveAttribute('data-invalid');
+  });
+});
+
+describe('IconPicker (WEBSITE-009 F5, #123)', () => {
+  const featureItems = [{ icon: 'Leaf', title: 'a' }];
+
+  it('thay ô gõ tay: lưới chỉ gồm đúng các icon trong config/icon-set.json', () => {
+    render(<Inspector fields={featureGridPropertyPanel} values={{ items: featureItems }} onChange={vi.fn()} />);
+    expect(screen.queryByPlaceholderText('tên icon lucide-react')).not.toBeInTheDocument();
+    const grid = screen.getByRole('radiogroup', { name: 'Biểu tượng' });
+    const names = within(grid).getAllByRole('radio').map((b) => b.getAttribute('aria-label'));
+    expect(names.sort()).toEqual([...iconSet.icons].sort());
+    expect(within(grid).getByRole('radio', { name: 'Leaf' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('chọn icon ⇒ update item với tên icon; "Bỏ icon" ⇒ icon undefined', () => {
+    const onChange = vi.fn();
+    render(<Inspector fields={featureGridPropertyPanel} values={{ items: featureItems }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Sparkles' }));
+    expect(onChange).toHaveBeenLastCalledWith(['items'], [{ icon: 'Sparkles', title: 'a' }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ icon' }));
+    expect(onChange).toHaveBeenLastCalledWith(['items'], [{ icon: undefined, title: 'a' }]);
+  });
+
+  it('ô lọc theo tên (không phân biệt hoa thường) thu hẹp lưới', () => {
+    render(<Inspector fields={featureGridPropertyPanel} values={{ items: featureItems }} onChange={vi.fn()} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Lọc biểu tượng' }), { target: { value: 'heart' } });
+    const names = within(screen.getByRole('radiogroup', { name: 'Biểu tượng' }))
+      .getAllByRole('radio')
+      .map((b) => b.getAttribute('aria-label'));
+    expect(names.sort()).toEqual(['Heart', 'HeartPulse']);
+  });
+
+  it('tên icon lạ trong dữ liệu cũ (R4) ⇒ không chọn ô nào, không ném lỗi', () => {
+    render(<Inspector fields={featureGridPropertyPanel} values={{ items: [{ icon: 'NotARealIcon' }] }} onChange={vi.fn()} />);
+    const grid = screen.getByRole('radiogroup', { name: 'Biểu tượng' });
+    expect(within(grid).queryAllByRole('radio', { checked: true })).toHaveLength(0);
   });
 });

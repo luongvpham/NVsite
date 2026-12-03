@@ -86,3 +86,26 @@ export function canvasNodeIds(): string[] {
     (el) => el.getAttribute('data-node-id') ?? '',
   );
 }
+
+/**
+ * WEBSITE-009 F5 (R5): cùng dữ liệu, khác variant. Hero02 không có `overlayOpacity` trong `usesProps`; item của
+ * FeatureGrid02 vẫn giữ `icon` (G5: chỉ lọc prop cấp đầu).
+ */
+export const variantFilterFixture: Fixture = {
+  pageKind: 'Composable',
+  tree: {
+    schemaVersion: 1,
+    id: 'root',
+    type: 'Page',
+    children: [
+      { id: 'c_hero1', type: 'Hero', variant: 'Hero01', props: { title: 'Hero một', overlayOpacity: 40 } },
+      { id: 'c_hero2', type: 'Hero', variant: 'Hero02', props: { title: 'Hero hai', overlayOpacity: 40 } },
+      {
+        id: 'c_feat2',
+        type: 'FeatureGrid',
+        variant: 'FeatureGrid02',
+        props: { heading: 'Lưới', items: [{ icon: 'Leaf', title: 'Thẻ A' }] },
+      },
+    ],
+  },
+};

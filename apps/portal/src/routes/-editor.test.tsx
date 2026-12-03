@@ -11,6 +11,7 @@ import {
   validEmptyHome,
   validHome,
   validSystemContact,
+  variantFilterFixture,
 } from '../test/editor-helpers';
 
 /** Thay toàn bộ chữ trong một editor Lexical (jsdom không có thao tác gõ thật) — đi qua đúng đường onChange của control. */
@@ -131,6 +132,34 @@ describe('Editor — chọn node + Inspector', () => {
 
     expect(within(nodeEl('c_hero1')).getByText('Mới')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('Editor — Inspector lọc theo usesProps của variant (WEBSITE-009 F5, R5)', () => {
+  const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối' });
+
+  it('Hero01 hiện "Độ mờ lớp phủ"; Hero02 (không có trong usesProps) ẩn ô đó, ô khác còn', async () => {
+    openFixture(variantFilterFixture);
+    await screen.findByText('Hero một');
+
+    fireEvent.click(nodeEl('c_hero1'));
+    expect(within(panel()).getByText('Độ mờ lớp phủ')).toBeInTheDocument();
+    expect(within(panel()).getByDisplayValue('40')).toBeInTheDocument();
+
+    fireEvent.click(nodeEl('c_hero2'));
+    expect(within(panel()).getByDisplayValue('Hero hai')).toBeInTheDocument();
+    expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
+    expect(within(panel()).queryByDisplayValue('40')).not.toBeInTheDocument();
+  });
+
+  it('FeatureGrid02: field của item không bị lọc (G5), ô icon còn và giữ icon đã chọn', async () => {
+    openFixture(variantFilterFixture);
+    await screen.findByText('Hero một');
+
+    fireEvent.click(nodeEl('c_feat2'));
+    const item = within(panel()).getByRole('group', { name: 'Thẻ 1' });
+    expect(within(item).getByRole('radio', { name: 'Leaf' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(item).getByDisplayValue('Thẻ A')).toBeInTheDocument();
   });
 });
 

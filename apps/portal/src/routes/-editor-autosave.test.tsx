@@ -5,7 +5,7 @@ import { pointerOf } from '@vsite/builder-core';
 import { treeEnvelopeSchema } from '@vsite/builder-components';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { draftBody, nodeEl, openFixture, validHome, type Fixture } from '../test/editor-helpers';
+import { draftBody, nodeEl, openFixture, validHome, variantFilterFixture, type Fixture } from '../test/editor-helpers';
 import invalidWrongType from '../../../../packages/builder-components/tests/fixtures/tree/invalid-prop-wrong-type.json';
 
 const DRAFT_URL = '*/api/shops/:shopId/website/pages/:pageId/draft';
@@ -292,6 +292,27 @@ describe('Autosave trong editor (F8)', () => {
     expect(puts).toHaveLength(0);
     expect(statusText()).toMatch(/quá lớn/);
   }, 30000);
+
+  it('Inspector ẩn prop ngoài usesProps (Hero02 ẩn overlayOpacity) nhưng dữ liệu vẫn gửi nguyên (R5)', async () => {
+    const puts = mockPut(saved(2));
+    openFixture(variantFilterFixture);
+    await waitFor(() => {
+      expect(document.querySelector('[data-node-id="c_hero2"]')).not.toBeNull();
+    });
+    fireEvent.click(nodeEl('c_hero2'));
+    expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
+
+    typeTitle('Hero hai mới');
+    await elapse();
+
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(puts[0]?.tree.children.find((n) => n.id === 'c_hero2')?.props).toEqual({
+      title: 'Hero hai mới',
+      overlayOpacity: 40,
+    });
+  });
 
   it('lỗi mạng/5xx → "Lỗi", giữ chưa lưu, nút Thử lại lưu được', async () => {
     const puts = mockPut(problem(500, 'INTERNAL_ERROR'), saved(2));

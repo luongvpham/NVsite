@@ -6,6 +6,7 @@ import { getErrorCode } from '@vsite/shared';
 import { useGetPageDraft, type PageDraftDto } from '@vsite/api-sdk';
 import {
   Inspector,
+  componentManifests,
   opRules,
   propertyPanel,
   treeEnvelopeSchema,
@@ -332,6 +333,21 @@ function useEditorShortcuts(store: EditorStore, enabled: boolean) {
 }
 
 const propertyPanels = propertyPanel as Record<string, PropertyPanelField[]>;
+/** `usesProps` theo `type` → `variant` (manifest). Inspector chỉ hiện prop cấp đầu của variant đang chọn (R5, G5). */
+const usesPropsByVariant = new Map(
+  componentManifests.map((m) => [m.type, new Map(m.variants.map((v) => [v.key, new Set<string>(v.usesProps)]))]),
+);
+
+/**
+ * Lọc field cấp đầu theo `usesProps` của variant (WEBSITE-009 F5). Chỉ ẩn ở Inspector, không xoá prop khỏi dữ liệu:
+ * đổi lại variant cũ thì giá trị còn nguyên. Field của item trong list không lọc (G5: `usesProps` chỉ khai ở cấp đầu).
+ * Variant lạ (không có trong manifest) ⇒ hiện đủ, để vẫn sửa được.
+ */
+function fieldsForVariant(type: string, variant: string | undefined, fields: PropertyPanelField[]): PropertyPanelField[] {
+  const uses = variant === undefined ? undefined : usesPropsByVariant.get(type)?.get(variant);
+  return uses ? fields.filter((field) => uses.has(field.name)) : fields;
+}
+
 const placementRules = opRules as unknown as Record<
   string,
   { editableInSystemPageProps: readonly string[] }
@@ -371,7 +387,7 @@ function InspectorPanel({
   }
 
   const thisNodeErrors = nodeErrors?.get(node.id);
-  const fields = propertyPanels[node.type] ?? [];
+  const fields = fieldsForVariant(node.type, node.variant, propertyPanels[node.type] ?? []);
   const editableOnSystem = Object.hasOwn(placementRules, node.type)
     ? (placementRules[node.type]?.editableInSystemPageProps ?? [])
     : [];

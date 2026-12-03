@@ -480,6 +480,14 @@ describe('binding phẳng (CATALOG-001 R1) — { source, ...filter theo allowFil
     expect(field?.allowFilters).toEqual(['groupId', 'sort', 'take']);
   });
 
+  it('property-panel.ts mang itemLabel/minItems/maxItems của list (nút "+ Thêm {itemLabel}", tắt ở max — R6)', async () => {
+    const { statsPropertyPanel, faqPropertyPanel } = await import('../generated/property-panel');
+    const stats = statsPropertyPanel.find((f) => f.name === 'items') as Record<string, unknown> | undefined;
+    expect(stats).toMatchObject({ itemLabel: 'Chỉ số', minItems: 1, maxItems: 6 });
+    const faq = faqPropertyPanel.find((f) => f.name === 'items') as Record<string, unknown> | undefined;
+    expect(faq).toMatchObject({ itemLabel: 'Câu hỏi', minItems: 1, maxItems: 30 });
+  });
+
   it(
     'FAIL khi allowFilters chứa filter ngoài bảng cố định của codegen',
     () => {
