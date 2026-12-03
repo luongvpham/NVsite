@@ -181,10 +181,10 @@ tôi", xoá mục cha không hỏi lại) và đưa chúng vào danh sách feedb
 
 | # | Vấn đề | Thuộc | Ghi chú |
 |---|---|---|---|
-| 1 | Lỗi publish chỉ in `message` ("Prop bắt buộc 'items' bị thiếu." × n), không nói khối nào | Portal, có từ WEBSITE-006 | BE đã trả `path` JSON Pointer; `publish-errors.tsx` bỏ qua. Dò `path` trên cây ⇒ "Khối n · {nhãn manifest} — thiếu “{nhãn prop}”" + nút "Chọn khối". Không chạm contract |
-| 2 | Khối rỗng (Gallery không ảnh/tiêu đề, RichText trống) cao 0px trên canvas ⇒ không thấy, không chọn, không xoá được | Portal editor + component | Khung khối cần chiều cao tối thiểu + placeholder; cân nhắc bảng cấu trúc trang |
+| 1 | ✅ **Đã sửa ở WEBSITE-009 F7** (`b4be0a5`). Lỗi publish chỉ in `message` ("Prop bắt buộc 'items' bị thiếu." × n), không nói khối nào | Portal, có từ WEBSITE-006 | BE đã trả `path` JSON Pointer; `publish-errors.tsx` bỏ qua. Dò `path` trên cây ⇒ "Khối n · {nhãn manifest} — thiếu “{nhãn prop}”" + nút "Chọn khối". Không chạm contract |
+| 2 | ✅ **Đã sửa ở WEBSITE-009 F6** (`a9565fe`). Khối rỗng (Gallery không ảnh/tiêu đề, RichText trống) cao 0px trên canvas ⇒ không thấy, không chọn, không xoá được | Portal editor + component | Khung khối cần chiều cao tối thiểu + placeholder; cân nhắc bảng cấu trúc trang |
 | 3 | ServiceGrid bắt buộc `source` nhưng ô `binding` ở Inspector là stub (Bước 9) ⇒ mọi Lưới dịch vụ chặn publish | builder-components | Đề xuất: ẩn ServiceGrid khỏi palette tới Bước 9 |
-| 4 | CSS/giao diện menu (typography, kiểu dropdown, mobile) | builder-renderer | Nội dung đúng, chỉ trau chuốt |
+| 4 | ✅ **Đã sửa ở WEBSITE-009 F8** (`f7ab11b`, `9945a81`). CSS/giao diện menu (typography, kiểu dropdown, mobile) | builder-renderer | Nội dung đúng, chỉ trau chuốt |
 | 5 | Gate 2 còn mở: mục ẩn tính vào giới hạn 12 + tự sinh không cắt ở 12 (W1, BE) · "Giữ bản của tôi" khi 409 (W4) · xoá mục cha có hỏi lại / giữ con | BE + Portal | Hiện chấp nhận như đang chạy |
 
 ## Lệch so với `DesignIdeal/05` §8

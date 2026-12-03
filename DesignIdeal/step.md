@@ -1,6 +1,6 @@
 # vsite — Thứ tự triển khai
 
-> **STATUS:** `STABLE` · **Tasks:** `DESIGN-ROADMAP-002,DESIGN-ROADMAP-001` · **Changelog:** `—` · **Stale:** `—`
+> **STATUS:** `STABLE` · **Tasks:** `DESIGN-ROADMAP-002,DESIGN-ROADMAP-001,WEBSITE-009` · **Changelog:** `—` · **Stale:** `—`
 > **Cửa vào:** [`00-INDEX.md`](00-INDEX.md) §3 — **trạng thái từng bước chỉ ghi ở đó**, file này không ghi trạng thái.
 
 **Thứ tự code ≠ Phase.** Phase ở `01` §8 nói một tính năng thuộc **đợt ra mắt** nào (#39.1). File này
@@ -10,7 +10,7 @@ nói **làm theo thứ tự nào**. Hai thứ được phép khác nhau — ti�
 code, changelog và `DECISIONS.md` đã trỏ tới chúng. Thứ tự làm là **thứ tự các mục trong file này**:
 
 ```
-1 → 2 → 3 → 4 → 5a → 5b → 6 → 8b → 8c → 8e → 7 → 8a → 8d → 9 → C → 11 → A0 → A1 → A2 → A3
+1 → 2 → 3 → 4 → 5a → 5b → 6 → 8b → 8c → 8e → 7 → 8a → 8d → 9 → C1 → C2 → 11 → A0 → A1 → A2 → A3
   → M0…M5 → 10a → 10b → 10c → A4
 ```
 
@@ -151,7 +151,7 @@ retention (#55, #72 — MEDIA-001 #3) · dọn mục menu mồ côi · dọn dra
 **Xong khi:** website có hơn 20 bản thì còn đúng 20 và bản current vẫn còn; ảnh clone không còn bản
 publish nào tham chiếu thì file bị dọn, ảnh còn được tham chiếu thì không.
 
-## 9. `Service` + Binding Resolver (`06`) — ✅ đã code (CATALOG-001, chờ Gate 2; `ServiceList`/`PriceTable`/`ServiceGroupTabs` và nguồn menu `serviceGroup:{id}` còn lại cho Bước C)
+## 9. `Service` + Binding Resolver (`06`) — ✅ đã code (CATALOG-001, chờ Gate 2; `ServiceList`/`PriceTable`/`ServiceGroupTabs` và nguồn menu `serviceGroup:{id}` còn lại cho Bước C2)
 
 **Chốt trước:** Binding Resolver **chạy ở đâu** (SSR loader `apps/web` gọi API, hay BE resolve sẵn) và
 **chữ ký** của nó. Chữ ký nhận `{ shopId, locale }` ngay từ đầu (#98), dù dữ liệu chưa dịch. Đọc dữ liệu
@@ -169,26 +169,38 @@ bind dùng đúng mô hình đọc công khai đã chốt ở 8b.
 **Xong khi:** thêm hoặc sửa `Service` ở Portal thì site công khai đổi theo **không cần publish**; xoá
 `Service` đang được bind thì Portal cảnh báo trước khi xoá.
 
-## C. Thư viện component đợt 2
+## C. Thư viện component đợt 2 — tách C1 / C2
 
-Registry mới có 5 loại. Template theo lĩnh vực (11) và AI ghép trang (A2, A3) đều cần đủ khối để ghép.
+Template theo lĩnh vực (11) và AI ghép trang (A2, A3) đều cần đủ khối để ghép. Bước C tách hai phần theo
+hạ tầng cần có. "Giờ mở cửa" và "Liên hệ" bind vào Hồ sơ shop nên dời sang **M2**; `ContactForm` vẫn ở M3.
+
+### C1. Khối nội dung tĩnh (WEBSITE-009)
+
+**Gồm**
+- 7 type mới, mỗi type 1–2 variant:
+  - `FeatureGrid` (lưới thẻ icon/ảnh), `ImageText` (chia đôi ảnh–chữ), `Steps`, `CtaBand`
+  - `Testimonials` (shop tự nhập, **không phải** `Review`), `Stats`, `Faq` (`<details>`, không JS)
+- Mở rộng `Hero` thêm `eyebrow` và `cta2`.
+- `variant.description` bắt buộc, đưa vào `ai-tool-schema.json` (#122). Bộ icon đóng `config/icon-set.json` (#123).
+- Inspector: lọc prop cấp đầu theo `usesProps`, repeater đổi thứ tự, chọn icon dạng lưới.
+- Nợ WEBSITE-007 #1, #2, #4: lỗi publish chỉ đúng khối, khối rỗng thấy được trên canvas, CSS menu.
+
+**Xong khi:** dựng được phần lớn một trang giới thiệu tham chiếu chỉ bằng kéo-thả (trừ khối C2/M2); mọi
+component mới qua snapshot SSR↔CSR; `check-additive` xanh; mọi variant có `description`.
+
+### C2. Khối nhúng / cần JS phía client
 
 **Chốt trước**
-- **Danh sách component và variant của đợt này**, lấy từ `01` §7 cộng các khối trang giới thiệu hay dùng:
-  lưới thẻ (icon/ảnh + tiêu đề + mô tả), chia đôi ảnh–chữ, các bước, dải kêu gọi hành động, lời chứng
-  thực, chỉ số, FAQ, giờ mở cửa, liên hệ + bản đồ, slide ảnh, before/after, video; mở rộng `Hero`
-  (nhãn nhỏ, nút thứ hai). `ContactForm` vẫn ở M3; nhóm `Service` đã có từ Bước 9.
-- **Quy ước mô tả cho AI.** `description` của mỗi component và variant phải nói **khi nào nên dùng**,
-  không chỉ nó là gì — chất lượng AI ghép trang phụ thuộc vào đây. Nếu cần field mới trong manifest thì
-  đó là đổi contract Registry (additive, #43), phải qua người duyệt.
 - **Video nhúng bằng gì.** Sanitizer đang cấm `iframe`; cần một prop có whitelist nguồn (chỉ nhận ID
   video, cùng cách với `TrackingSnippets` ở `05` §2), không mở HTML tự do.
 
-**Gồm:** manifest + component + variant cho danh sách đã chốt; ảnh preview của từng variant; preset ảnh
-mới (nếu có) thêm vào `config/image-presets.json`.
+**Gồm:**
+- Video, bản đồ, slide ảnh, before/after.
+- `ServiceList`, `PriceTable`, `ServiceGroupTabs` và nguồn menu `serviceGroup:{id}` (còn lại từ Bước 9).
+- Ảnh preview `.webp` của variant: hiện chưa gì đọc file preview, có thể dời tới Bước 11.
 
-**Xong khi:** dựng lại được một trang giới thiệu tham chiếu khoảng 12 section chỉ bằng kéo-thả; mọi
-component mới qua snapshot SSR↔CSR; `check-additive` xanh.
+**Xong khi:** mọi component mới qua snapshot SSR↔CSR, khối cần JS vẫn render được khi tắt JS (có nội dung
+thay thế); `check-additive` xanh.
 
 ## 11. `WebsiteTemplate` + khởi tạo từ template
 
@@ -278,7 +290,7 @@ Thứ tự phụ thuộc theo `02` §1.2: `ServiceCategory` → `Listing` → `R
 |---|---|---|
 | M0 | Mô hình **ghi** không có tenant context cho `Review`/`Lead` và **đọc xuyên shop** cho tìm kiếm (review kiến trúc P1). Nửa "đọc công khai một shop" đã chốt ở 8b | — chặn mọi bước M |
 | M1 | `administrative_unit` (#93) + `ServiceCategory` + màn quản trị taxonomy cho `PlatformAdmin` | |
-| M2 | Hồ sơ shop đầy đủ (địa chỉ, toạ độ, giờ mở cửa — `04` §2) · `Listing`: ảnh theo #79/#81 kèm bản TS của hàm tên `thumb_`/`fthumb_` (MEDIA-001 #4), đủ 3 `TargetKind` vì `Page` đã có · **outbox** (REFACTOR-DB-001 #4) · Portal chế độ rút gọn cho shop `ExternalOnly` (`01` §4.2) | |
+| M2 | Hồ sơ shop đầy đủ (địa chỉ, toạ độ, giờ mở cửa — `04` §2) kèm khối builder **Giờ mở cửa** và **Liên hệ** bind vào hồ sơ (dời từ Bước C) · `Listing`: ảnh theo #79/#81 kèm bản TS của hàm tên `thumb_`/`fthumb_` (MEDIA-001 #4), đủ 3 `TargetKind` vì `Page` đã có · **outbox** (REFACTOR-DB-001 #4) · Portal chế độ rút gọn cho shop `ExternalOnly` (`01` §4.2) | |
 | M3 | `Lead` — gồm form trên website shop (#47) + component `ContactForm` — và `Review`. Kèm đăng nhập khách trên `vsite.vn` | `02` §6 #10 (SLA khiếu nại) |
 | M4 | **Elasticsearch** index + sync qua outbox · tìm kiếm bản đồ · trang hồ sơ `vsite.vn/shop/{slug}` · landing SEO khu vực | |
 | M5 | Kiểm duyệt + job kiểm link chết (8a) | `02` §6 #9 |

@@ -1,6 +1,6 @@
 # WEBSITE-009 — Thư viện component đợt 2, phần 1 (Bước C1)
 
-> **Đã chốt 2026-12-02 — chưa code** (người duyệt cả G1–G7 ở §12)
+> **Đã code — Gate 2 đóng 2026-12-03** (người duyệt cả G1–G7 ở §12; changelog: `changelog.md`)
 >
 > **Lane B + cổng Registry.**
 > - Chạm Component Registry: 7 type mới, Hero thêm prop, field `variant.description`, và config mới `config/icon-set.json`.
@@ -257,60 +257,60 @@ variant (khung tối thiểu, dùng `var(--vs-*)`) → ca `CASES` ở `theme-var
 - `src/shared/empty-block-hint.tsx`: tổng quát hoá `EmptyBindingHint` ([service-card.tsx:9-17](../../../packages/builder-components/src/service-grid/service-card.tsx#L9-L17)). Có `ctx.editing` thì hiện khung gợi ý "{nhãn khối} — thêm nội dung ở bảng bên phải", không thì `null`.
 - `src/shared/icon.tsx`: map tên → component lucide, import riêng từng icon trong bộ (#123). Tên lạ ⇒ `null` (R4).
 - `FeatureGrid01/02`, `ImageText01/02` thật.
-- [ ] Test trước `src/feature-grid/feature-grid.test.tsx`, `src/image-text/image-text.test.tsx`: props rỗng (site `null`, editor gợi ý) · item thiếu `title` bị bỏ (R2) · icon lạ không ném lỗi (R4) · richText sanitize đúng profile · link qua `resolveUrl`
-- [ ] Snapshot SSR↔CSR: thêm fixture vào [site-app.tsx:1-20](../../../packages/builder-renderer/tests/helpers/site-app.tsx#L1-L20), cập nhật `__snapshots__`
-- [ ] Commit `feat(builder-components): FeatureGrid + ImageText (WEBSITE-009)`
+- [x] Test trước `src/feature-grid/feature-grid.test.tsx`, `src/image-text/image-text.test.tsx`: props rỗng (site `null`, editor gợi ý) · item thiếu `title` bị bỏ (R2) · icon lạ không ném lỗi (R4) · richText sanitize đúng profile · link qua `resolveUrl`
+- [x] Snapshot SSR↔CSR: thêm fixture vào [site-app.tsx:1-20](../../../packages/builder-renderer/tests/helpers/site-app.tsx#L1-L20), cập nhật `__snapshots__`
+- [x] Commit `feat(builder-components): FeatureGrid + ImageText (WEBSITE-009)`
 
 ### F2: `Steps`, `CtaBand`, `Stats`
-- [ ] Test trước như F1, thêm: `Stats` bỏ item thiếu `value` · `CtaBand02` không có ảnh thì về nền màu như 01 · `CtaBand` chỉ có `cta2` thì vẫn hiện nút
-- [ ] SSR↔CSR · Commit `feat(builder-components): Steps + CtaBand + Stats (WEBSITE-009)`
+- [x] Test trước như F1, thêm: `Stats` bỏ item thiếu `value` · `CtaBand02` không có ảnh thì về nền màu như 01 · `CtaBand` chỉ có `cta2` thì vẫn hiện nút
+- [x] SSR↔CSR · Commit `feat(builder-components): Steps + CtaBand + Stats (WEBSITE-009)`
 
 ### F3: `Testimonials`, `Faq`
 `Faq01` dùng `<details>/<summary>`, không state React (#23). `Testimonials` chỉ đọc props, không đụng `Review`.
-- [ ] Test trước: FAQ không có `useState`/`onClick`; item thiếu `question` bị bỏ (R2); answer sanitize profile `basic` · Testimonials không có `avatar` thì hiện chữ cái đầu của `name`
-- [ ] SSR↔CSR · Commit `feat(builder-components): Testimonials + Faq (WEBSITE-009)`
+- [x] Test trước: FAQ không có `useState`/`onClick`; item thiếu `question` bị bỏ (R2); answer sanitize profile `basic` · Testimonials không có `avatar` thì hiện chữ cái đầu của `name`
+- [x] SSR↔CSR · Commit `feat(builder-components): Testimonials + Faq (WEBSITE-009)`
 
 ### F4: Hero `eyebrow`/`cta2` + sửa `subtitle`
 `subtitle` render qua `sanitizeRichText(subtitle, 'inline')` ([Hero01.tsx:21](../../../packages/builder-components/src/hero/Hero01.tsx#L21), [Hero02.tsx:17](../../../packages/builder-components/src/hero/Hero02.tsx#L17)).
-- [ ] Test trước: subtitle `<b>x</b>` ⇒ in đậm, không in thô · chuỗi thường giữ nguyên (R8) · `<script>` bị lọc · có `eyebrow`, `cta2` thì hiện; thiếu thì không có thẻ rỗng
-- [ ] Snapshot Hero cũ: đổi **chỉ** do sửa subtitle (ghi lý do trong commit)
-- [ ] Commit `fix(builder-components): Hero subtitle render richText + eyebrow/cta2 (WEBSITE-009)`
+- [x] Test trước: subtitle `<b>x</b>` ⇒ in đậm, không in thô · chuỗi thường giữ nguyên (R8) · `<script>` bị lọc · có `eyebrow`, `cta2` thì hiện; thiếu thì không có thẻ rỗng
+- [x] Snapshot Hero cũ: đổi **chỉ** do sửa subtitle (ghi lý do trong commit)
+- [x] Commit `fix(builder-components): Hero subtitle render richText + eyebrow/cta2 (WEBSITE-009)`
 
 ### F5: Inspector — lọc `usesProps`, repeater, chọn icon
 - [editor-shell.tsx:374](../../../apps/portal/src/components/website/editor-shell.tsx#L374): lọc field cấp đầu theo `usesProps` của variant đang chọn (R5). Prop ngoài `usesProps` vẫn giữ trong dữ liệu.
 - Repeater ([Inspector.tsx:321-364](../../../packages/builder-components/src/inspector/Inspector.tsx#L321-L364)): nút lên/xuống, nhãn "+ Thêm {itemLabel}", tắt nút ở `maxItems` (R6), truyền `invalidPaths` cho item con.
 - `IconPicker.tsx` thay ô gõ tay (`:287-300`): lưới icon từ `config/icon-set.json`, có ô lọc theo tên, nút "Bỏ icon".
-- [ ] Test trước `Inspector.test.tsx`: đổi thứ tự ⇒ op `update` mảng đúng thứ tự · max ⇒ nút tắt · lỗi `/items/2/question` tô đúng item · IconPicker chỉ hiện icon trong bộ · test portal: đổi variant FeatureGrid 01→02 ẩn ô icon, dữ liệu còn
-- [ ] Commit `feat(inspector): repeater đổi thứ tự + IconPicker + lọc usesProps (WEBSITE-009, #123)`
+- [x] Test trước `Inspector.test.tsx`: đổi thứ tự ⇒ op `update` mảng đúng thứ tự · max ⇒ nút tắt · lỗi `/items/2/question` tô đúng item · IconPicker chỉ hiện icon trong bộ · test portal: đổi variant FeatureGrid 01→02 ẩn ô icon, dữ liệu còn
+- [x] Commit `feat(inspector): repeater đổi thứ tự + IconPicker + lọc usesProps (WEBSITE-009, #123)`
 
 ### F6: Palette có mô tả + khối rỗng thấy được (nợ 007 #2)
 - [component-palette.tsx:34-61](../../../apps/portal/src/components/website/component-palette.tsx#L34-L61): hiện `variant.description` (dòng phụ hoặc tooltip).
 - `CanvasNode` ([editor-canvas.tsx:174-205](../../../apps/portal/src/components/website/editor-canvas.tsx#L174-L205)): `min-height` (vd. 48px) + viền nét đứt khi khối render rỗng. `RichText01`/`Gallery01` dùng `empty-block-hint` khi `ctx.editing`.
-- [ ] Test trước: RichText rỗng và Gallery không ảnh trên canvas ⇒ có phần tử nhìn thấy, click chọn được, xoá được · palette hiện description
-- [ ] Commit `fix(portal): khối rỗng chọn được trên canvas + mô tả variant ở palette (WEBSITE-007 #2)`
+- [x] Test trước: RichText rỗng và Gallery không ảnh trên canvas ⇒ có phần tử nhìn thấy, click chọn được, xoá được · palette hiện description
+- [x] Commit `fix(portal): khối rỗng chọn được trên canvas + mô tả variant ở palette (WEBSITE-007 #2)`
 
 ### F7: Lỗi publish chỉ đúng khối (nợ 007 #1)
 [publish-errors.tsx:52-57](../../../apps/portal/src/components/website/publish-errors.tsx#L52-L57): dùng lại
 [map-tree-errors.ts:12-42](../../../apps/portal/src/lib/autosave/map-tree-errors.ts#L12-L42) để dò `path` → node. Hiện
 "Khối {n} · {nhãn manifest} — thiếu “{nhãn prop}”" + nút "Chọn khối" (chọn node, đóng hộp). Path không tìm thấy node ⇒
 in `message` như cũ (R7).
-- [ ] Test trước `publish-dialog.test.tsx`: lỗi có path ⇒ đúng tên khối + prop · bấm "Chọn khối" ⇒ node được chọn · path mồ côi ⇒ không có nút, không ném lỗi
-- [ ] Commit `fix(portal): lỗi publish chỉ đúng khối (WEBSITE-007 #1)`
+- [x] Test trước `publish-dialog.test.tsx`: lỗi có path ⇒ đúng tên khối + prop · bấm "Chọn khối" ⇒ node được chọn · path mồ côi ⇒ không có nút, không ném lỗi
+- [x] Commit `fix(portal): lỗi publish chỉ đúng khối (WEBSITE-007 #1)`
 
 ### F8: CSS menu (nợ 007 #4)
 `NAV_CSS` ở [site-layout.tsx:76-99](../../../packages/builder-renderer/src/site-layout.tsx#L76-L99): typography theo token, dropdown có
 bóng/viền/khoảng cách, mobile `<details>` có icon mở/đóng và vùng chạm ≥ 44px. Giữ CSS thuần, không JS.
-- [ ] Snapshot SSR cập nhật (chỉ đổi CSS) · test menu sẵn có xanh
-- [ ] Người xem tay ở F9 (desktop + mobile)
-- [ ] Commit `style(builder-renderer): trau chuốt menu (WEBSITE-007 #4)`
+- [x] Snapshot SSR cập nhật (chỉ đổi CSS) · test menu sẵn có xanh
+- [x] Người xem tay ở F9 (desktop + mobile)
+- [x] Commit `style(builder-renderer): trau chuốt menu (WEBSITE-007 #4)`
 
 ### F9: Nghiệm thu tay với app thật
 Dựng một trang "Giới thiệu" tham chiếu khoảng 10 section **chỉ bằng kéo-thả**: Hero (eyebrow + 2 nút) → FeatureGrid01 →
 ImageText01 → Steps → Stats → Testimonials → ImageText02 → FAQ → CtaBand02 → ServiceGrid. Publish rồi xem site.
-- [ ] Mọi khối vừa thả đều thấy, chọn và xoá được khi còn rỗng
-- [ ] Publish khi thiếu nội dung ⇒ lỗi chỉ đúng khối, "Chọn khối" hoạt động
-- [ ] Site: đúng nội dung; FAQ mở/đóng được khi tắt JS; xem tốt ở mobile; menu đẹp ở desktop và mobile
-- [ ] Hero subtitle không còn HTML thô
+- [x] Mọi khối vừa thả đều thấy, chọn và xoá được khi còn rỗng
+- [x] Publish khi thiếu nội dung ⇒ lỗi chỉ đúng khối, "Chọn khối" hoạt động
+- [x] Site: đúng nội dung; FAQ mở/đóng được khi tắt JS; xem tốt ở mobile; menu đẹp ở desktop và mobile
+- [x] Hero subtitle không còn HTML thô
 
 ## 11. Đóng task (trước Gate 2)
 - [ ] `change-reviewer` toàn nhánh → `review.md` (kèm "Ma sát quy trình")

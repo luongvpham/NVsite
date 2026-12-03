@@ -1,6 +1,6 @@
 # WEBSITE-009 — changelog (Bước C1: thư viện component đợt 2, phần 1)
 
-> Trạng thái: **S0 (Registry) xong, người duyệt cổng Registry 2026-12-03** (giữ nguyên như đề xuất, gồm 4 câu hỏi bên dưới). S1 (FE) chưa mở.
+> Trạng thái: **XONG — Gate 2 đóng 2026-12-03.** S0 (Registry) người duyệt cổng Registry 2026-12-03; S1 (FE) F1–F8 xong, nghiệm thu tay F9 với app thật người duyệt 2026-12-03. Review toàn nhánh: [`review.md`](review.md).
 > Plan: `plan.md` (duyệt 2026-12-02) · quyết định #122, #123.
 
 ## S0 — Registry (R1–R4)
@@ -121,3 +121,112 @@ Ghi chú môi trường khi chạy test:
 2. **FAQ:** mô tả nói "nhiều hơn 10 câu thì tách trang riêng", nhưng `maxItems` là 30. Nên hạ `maxItems` hay đổi ngưỡng trong câu?
 3. **Câu "dùng khối nào thay"** đang trộn hai cách gọi: key variant (`FeatureGrid01`, `RichText01`) và nhãn component (Lưới dịch vụ, Banner đầu trang). AI (A2/A3) đọc text này, nên có cần thống nhất một cách không?
 4. **Danh sách 39 icon** có cần thêm hoặc bỏ icon nào không?
+
+## S1 — Frontend (F1–F9)
+
+### Đã làm
+
+- **F1 — Hạ tầng chung + `FeatureGrid`, `ImageText`.**
+  - `src/shared/empty-block-hint.tsx`:
+    - `EmptyBlockHint({label})`: hiện khung gợi ý "{nhãn manifest} — thêm nội dung ở bảng bên phải" khi `ctx.editing`, trả `null` trên site (R1).
+    - `HintFrame` tách từ `EmptyBindingHint`; ServiceGrid01/ServiceHighlight01 dùng lại, output không đổi.
+  - `src/shared/icon.tsx`: import riêng 39 icon theo tên. Test đối chiếu key với `config/icon-set.json`. Tên lạ, rỗng hoặc tên prototype (`constructor`) trả `null` (R4).
+  - FeatureGrid01/02, ImageText01/02 thật, layout chung ở `*-block.tsx`.
+  - Site bỏ item thiếu `title` (R2); editor vẫn hiện item với chữ gợi ý. 01 bỏ qua `image`, 02 bỏ qua `icon` (R5).
+  - richText qua `sanitizeRichText` đúng profile; test đối chiếu profile và preset ảnh với manifest.
+- **F2 — `Steps`, `CtaBand`, `Stats`.**
+  - Stats bỏ item thiếu `value`. Steps đánh số lại sau khi bỏ item.
+  - CtaBand ẩn nút không có `label` (kể cả `cta: {}`); chỉ có `cta2` vẫn hiện nút; CtaBand02 không ảnh thì về nền màu như 01.
+- **F3 — `Testimonials`, `Faq`; xoá `src/block-stub.tsx`.**
+  - Faq01 dùng `<details>/<summary>`, không state, có test chặn `useState`/`onClick`. `answer` profile `basic`.
+  - Testimonials: `quote` là text thường, giữ xuống dòng; không đọc `Review`, không có số sao; không avatar thì hiện chữ cái đầu của `name`.
+  - Ca `{}` ở `theme-vars.node.test.tsx` giờ kiểm R1 cho cả 12 variant C1.
+  - Sửa a11y Steps (từ review F2): bỏ `aria-hidden` ở số thứ tự bước.
+- **F4 — Hero `subtitle` + `eyebrow`/`cta2`.**
+  - `subtitle` render qua `sanitizeRichText(…, 'inline')` (lỗi có sẵn: trước đây HTML hiện thô). Chuỗi thường giữ nguyên (R8).
+  - Nút đầu tiên còn hiện là nút chính (áp cho cả Hero và CtaBand, sửa từ review F2).
+  - Snapshot Hero cũ không đổi; chỉ snapshot `valid-c1-blocks` đổi do field mới.
+- **F5 — Inspector.**
+  - Lọc field cấp đầu theo `usesProps` của variant (R5); dữ liệu prop bị ẩn vẫn giữ (test autosave: PUT còn `overlayOpacity`).
+  - Repeater: nút lên/xuống (một op `update` cả mảng), "+ Thêm {itemLabel}", tắt nút ở `maxItems` (R6), xoá dưới `minItems` vẫn cho, `invalidPaths` cho item con.
+  - `IconPicker.tsx`: lưới 39 icon lấy từ map F1, ô lọc theo tên, nút "Bỏ icon".
+  - `gen-registry.ts` đưa thêm `itemLabel`, `minItems`, `maxItems` vào `generated/property-panel.ts` (chỉ output codegen; không đổi manifest/lock).
+  - **Sửa gốc test portal chập chờn** (commit riêng `39f3926`):
+    - Route editor bị code-split (`autoCodeSplitting`), nên test đầu mỗi file `-editor-*` phải nạp cả cây module editor trong giới hạn 5 s.
+    - `editor-helpers.ts` giờ import tĩnh editor. Thời gian test đầu: 2126 → 984 ms (`-editor-theme`), 2136 → 1053 ms (`-editor-publish`).
+    - Không tăng timeout.
+- **F6 — Palette + khối rỗng (nợ WEBSITE-007 #2).**
+  - Palette hiện `variant.description` (dòng phụ cắt 2 dòng + tooltip, `aria-describedby`).
+  - RichText01, Gallery01/02 dùng `EmptyBlockHint`: trên site không còn `div`/`figure` rỗng.
+  - `CanvasNode` thêm lưới an toàn CSS `empty:min-h-12 empty:border-dashed` cho khối trả `null`.
+  - FeatureGrid 0 item trong editor giữ heading/intro đã gõ, gợi ý nằm dưới (từ review F1).
+- **F7 — Lỗi publish chỉ đúng khối (nợ WEBSITE-007 #1).**
+  - `publish-error-target.ts` dùng lại `mapTreeErrors` + `resolvePointer`. `REQUIRED_PROP_MISSING` ⇒ "Khối {n} · {nhãn} — thiếu “{nhãn prop}”"; mã khác ⇒ tên khối + message server.
+  - Nút "Chọn khối" chọn node và đóng hộp. Path mồ côi, lỗi của trang khác hoặc path cấp trang ⇒ message cũ, không nút (R7).
+  - Chỉ hộp publish trong editor có tính năng này; hộp ở màn tổng quan giữ như cũ.
+- **F8 — CSS menu (nợ WEBSITE-007 #4).** Chỉ sửa `NAV_CSS`, không đổi markup.
+  - Desktop: padding, bo góc, hover theo màu primary, dropdown có viền, bóng và cầu nối hover, focus ring.
+  - Mobile: vùng chạm ≥ 44px, nút ☰ đổi thành ✕ khi mở, mũi tên menu con xoay.
+  - Transition chỉ chạy khi `prefers-reduced-motion: no-preference`; hover của nút mobile nằm trong `@media (hover:hover)`.
+- **F9 — Nghiệm thu tay.**
+  - App thật: API 5270, Portal 5173, web 3000.
+  - Trang "Giới Thiệu" của `spa-abc` được ghi thẳng vào `page_draft` theo yêu cầu của người: 10 khối theo kịch bản, đã kiểm bằng validator tham chiếu FE. Có cố ý 1 item Stats thiếu `value` và 1 câu FAQ thiếu câu hỏi để kiểm R2.
+  - **Người duyệt 2026-12-03** ("ok. duyệt gate 2").
+
+### Commit
+
+| Commit | Nội dung |
+|---|---|
+| `e25480c` | feat(builder-components): FeatureGrid + ImageText (WEBSITE-009) |
+| `663c5bf` | feat(builder-components): Steps + CtaBand + Stats (WEBSITE-009) |
+| `a7a86e1` | feat(builder-components): Testimonials + Faq (WEBSITE-009) |
+| `5ba19bb` | fix(builder-components): Hero subtitle render richText + eyebrow/cta2 (WEBSITE-009) |
+| `39f3926` | fix(portal): nạp sẵn module editor trong editor-helpers (test chập chờn) |
+| `36ea65b` | feat(inspector): repeater đổi thứ tự + IconPicker + lọc usesProps (WEBSITE-009, #123) |
+| `a9565fe` | fix(portal): khối rỗng chọn được trên canvas + mô tả variant ở palette (WEBSITE-007 #2) |
+| `b4be0a5` | fix(portal): lỗi publish chỉ đúng khối (WEBSITE-007 #1) |
+| `f7ab11b` | style(builder-renderer): trau chuốt menu (WEBSITE-007 #4) |
+| `9945a81` | style(builder-renderer): menu — reduced-motion + icon mở/đóng (sửa theo review F8) |
+
+Mỗi bước có review riêng (spec + chất lượng). F1–F7 được duyệt ngay; F8 qua một vòng sửa.
+
+### Kết quả test (2026-12-03, HEAD `9945a81`)
+
+| Lệnh | Kết quả |
+|---|---|
+| `pnpm gen:registry` / `check-additive` | OK, không tạo diff |
+| `pnpm build` | 4/4 xanh |
+| `pnpm test` (turbo song song) | 10/10 xanh, **không còn timeout portal**: builder-components 862 (2 skip có sẵn) · portal 465 · web 282 · builder-core 139 · builder-renderer 46 · theme-engine 49 · api-sdk 29 · shared 10 |
+| `dotnet test backend/tests/ComponentSchemaTests` | 60/60 |
+| `pnpm check:docs` | OK |
+
+### Docker test debt
+
+S1 không chạm backend và không thêm test Testcontainers. Đã đọc `Docs/DOCKER-TEST-DEBT.md`: mục Pending rỗng. Không ghi thêm.
+
+### Lệch so với plan
+
+| # | Lệch | Lý do | Ai chốt |
+|---|---|---|---|
+| 1 | Test portal F5 "đổi variant FeatureGrid 01→02 ẩn ô icon" không làm được như chữ. `icon` là prop của item; R5/G5 chỉ lọc cấp đầu. Test dùng Hero01→Hero02 (`overlayOpacity`) cho "ẩn + dữ liệu còn", và kiểm FeatureGrid02 vẫn hiện IconPicker | Plan tự mâu thuẫn (§10 F5 với §7 R5, §12 G5); R5/G5 thắng | agent (controller) |
+| 2 | `gen-registry.ts` đổi (thêm 3 field vào property panel) dù plan F5 không nhắc | Không có thì không làm được "+ Thêm {itemLabel}" và tắt ở max | agent |
+| 3 | Plan F4 ghi "`<b>x</b>` ⇒ in đậm"; profile `inline` cho `<strong>`, không cho `<b>`. Test dùng `<strong>` | Profile trong manifest là contract | agent (controller) |
+| 4 | Gallery02 cũng dùng `EmptyBlockHint` (plan chỉ nêu Gallery01) | Hai variant cùng phần render | agent |
+| 5 | Thêm commit `39f3926` (test chập chờn) và `9945a81` (sửa review F8) ngoài commit plan ghi | Sửa gốc theo brief; sửa theo review | agent |
+| 6 | F7 viết test sau code (RED chứng minh bằng cách stash code) | Lỗi quy trình của subagent; review xác nhận test kiểm hành vi thật, trừ ca path mồ côi chỉ có tác dụng bảo vệ | — (ghi ở `review.md` "Ma sát quy trình") |
+
+### Giả định tôi đã tự đặt
+
+| # | Giả định | Nếu sai thì |
+|---|---|---|
+| B1 | Nhãn khối trong khung gợi ý là `manifest.label` (tên ở palette) | Đổi một chỗ ở `EmptyBlockHint` |
+| B2 | ImageText rỗng = không heading, body (sau sanitize) và ảnh. CtaBand chỉ có ảnh mà không chữ/nút thì coi là rỗng | Sửa điều kiện ở `*-block.tsx` |
+| B3 | Link item FeatureGrid và nút trỏ trang đã xoá vẫn render `'#'` (như Hero01); ServiceCard thì bỏ link | Thống nhất một cách |
+| B4 | Avatar Testimonials lấy ký tự đầu của `name` ("Chị Hoa" ⇒ "C") | Thêm luật bỏ danh xưng |
+| B5 | CtaBand không dùng điểm lấy nét dù manifest bật `allowFocalPoint`: kiểu ảnh sinh ra không có dữ liệu focal | Thêm focal vào kiểu ảnh của tree (đổi Registry) |
+| B6 | "Khối {n}" là thứ tự pre-order trên cả cây, tính cả khối lồng, bắt đầu từ 1. Canvas không hiện số này; người dùng định vị qua "Chọn khối" | Hiện số trên canvas, hoặc đổi cách đếm |
+| B7 | Bốn điểm hỏi người ở điểm dừng trước F9 không được trả lời riêng ⇒ giữ như hiện tại: ô icon/ảnh không dùng vẫn hiện ở Inspector (cần `usesProps` lồng), "Khối n" không hiện trên canvas, chữ cái đầu avatar, comment "Stub ở src/…" trong 7 manifest | Theo dõi ở `00-INDEX` §4 dòng WEBSITE-009 |
+
+### Chưa làm xong / theo dõi
+
+Ghi ở `DesignIdeal/00-INDEX.md` §4 dòng WEBSITE-009, chi tiết trong `review.md`.
