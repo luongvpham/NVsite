@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — chia đôi ảnh–chữ. Một preset `1200x1200,inside` cho cả hai variant: ImageText02 phủ kín nửa khối
@@ -23,7 +24,7 @@ export default {
       label: 'Ảnh trong khung',
       description: 'Dùng khi muốn giữ nguyên tỉ lệ ảnh, ảnh nằm gọn trong khung bên cạnh đoạn chữ. Không dùng khi muốn ảnh phủ kín một nửa khối; khi đó chọn ImageText02.',
       preview: 'imagetext/it01.webp',
-      usesProps: ['heading', 'body', 'image', 'imagePosition', 'cta'],
+      usesProps: ['heading', 'body', 'image', 'imagePosition', 'cta', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['image', 'body'],
       since: '1.0.0',
     },
@@ -32,7 +33,7 @@ export default {
       label: 'Ảnh tràn nửa khối',
       description: 'Dùng khi muốn ảnh phủ kín một nửa khối để tạo cảm giác rộng, mép ảnh có thể bị cắt bớt cho đầy khung. Không dùng khi ảnh có chữ hoặc chi tiết quan trọng sát mép; khi đó chọn ImageText01.',
       preview: 'imagetext/it02.webp',
-      usesProps: ['heading', 'body', 'image', 'imagePosition', 'cta'],
+      usesProps: ['heading', 'body', 'image', 'imagePosition', 'cta', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['image', 'body'],
       since: '1.0.0',
     },
@@ -110,5 +111,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

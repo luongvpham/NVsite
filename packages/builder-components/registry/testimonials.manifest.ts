@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — lời chứng thực do shop TỰ NHẬP trong builder. KHÔNG phải `Review`: không đọc dữ liệu đánh giá, không
@@ -24,7 +25,7 @@ export default {
       label: 'Lưới thẻ',
       description: 'Dùng khi có nhiều lời chứng thực ngắn, xếp thành lưới thẻ để khách lướt nhanh. Không dùng khi chỉ có một vài lời dài muốn làm nổi bật; khi đó chọn Testimonials02.',
       preview: 'testimonials/t01.webp',
-      usesProps: ['heading', 'items'],
+      usesProps: ['heading', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -33,7 +34,7 @@ export default {
       label: 'Trích dẫn lớn',
       description: 'Dùng khi có ít lời chứng thực nhưng dài và có giá trị, mỗi lời là một trích dẫn lớn xếp dọc. Không dùng khi có nhiều lời ngắn; khi đó chọn Testimonials01.',
       preview: 'testimonials/t02.webp',
-      usesProps: ['heading', 'items'],
+      usesProps: ['heading', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -103,5 +104,7 @@ export default {
         },
       },
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

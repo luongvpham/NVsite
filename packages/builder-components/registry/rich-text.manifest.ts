@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 export default {
   type: 'RichText',
@@ -19,7 +20,7 @@ export default {
       label: 'Một cột',
       description: 'Dùng cho đoạn văn bản dài đọc theo một cột, căn trái hoặc đều hai bên. Không dùng cho nội dung ngắn cần ảnh minh hoạ hay nút bấm; khi đó chọn ImageText01.',
       preview: 'richtext/r01.webp',
-      usesProps: ['content', 'align'],
+      usesProps: ['content', 'align', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['content'],
       since: '1.0.0',
     },
@@ -49,5 +50,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

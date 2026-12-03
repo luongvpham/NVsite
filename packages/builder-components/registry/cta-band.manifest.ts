@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — dải kêu gọi hành động, một hoặc hai nút. `image` chỉ CtaBand02 dùng; 02 thiếu ảnh thì lùi về nền màu
@@ -23,7 +24,7 @@ export default {
       label: 'Nền màu theme',
       description: 'Dùng khi muốn dải kêu gọi nổi bật bằng màu chính của theme, không cần ảnh. Không dùng khi có ảnh đẹp muốn làm nền; khi đó chọn CtaBand02.',
       preview: 'ctaband/cb01.webp',
-      usesProps: ['heading', 'text', 'cta', 'cta2'],
+      usesProps: ['heading', 'text', 'cta', 'cta2', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['heading', 'cta'],
       since: '1.0.0',
     },
@@ -32,7 +33,7 @@ export default {
       label: 'Ảnh nền',
       description: 'Dùng khi có ảnh khổ ngang đẹp làm nền cho lời kêu gọi, chữ nằm đè lên ảnh. Không dùng khi chưa có ảnh nền phù hợp; khi đó chọn CtaBand01.',
       preview: 'ctaband/cb02.webp',
-      usesProps: ['heading', 'text', 'cta', 'cta2', 'image'],
+      usesProps: ['heading', 'text', 'cta', 'cta2', 'image', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['heading', 'cta'],
       since: '1.0.0',
     },
@@ -125,5 +126,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'full' }),
   },
 } satisfies ComponentManifest;

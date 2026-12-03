@@ -117,6 +117,48 @@ describe('Zod ↔ JSON Schema equivalence (#60)', () => {
     ]);
   });
 
+  it('prop khung background/paddingY/maxWidth ở mọi type (WEBSITE-010 T3, #124)', () => {
+    const pairs = [
+      ['Hero', heroPropsSchema, propsSchemasJson.Hero],
+      ['Section', sectionPropsSchema, propsSchemasJson.Section],
+      ['RichText', richTextPropsSchema, propsSchemasJson.RichText],
+      ['Gallery', galleryPropsSchema, propsSchemasJson.Gallery],
+      ['ServiceGrid', serviceGridPropsSchema, propsSchemasJson.ServiceGrid],
+      ['ServiceHighlight', serviceHighlightPropsSchema, propsSchemasJson.ServiceHighlight],
+      ['FeatureGrid', featureGridPropsSchema, propsSchemasJson.FeatureGrid],
+      ['ImageText', imageTextPropsSchema, propsSchemasJson.ImageText],
+      ['Steps', stepsPropsSchema, propsSchemasJson.Steps],
+      ['CtaBand', ctaBandPropsSchema, propsSchemasJson.CtaBand],
+      ['Testimonials', testimonialsPropsSchema, propsSchemasJson.Testimonials],
+      ['Stats', statsPropsSchema, propsSchemasJson.Stats],
+      ['Faq', faqPropsSchema, propsSchemasJson.Faq],
+    ] as const;
+    const valid = [
+      { paddingY: 'none' },
+      { paddingY: 'md' },
+      { maxWidth: 'md' },
+      { maxWidth: 'full' },
+      { background: 'surface', paddingY: 'lg', maxWidth: 'xl' },
+    ];
+    const invalid = [{ paddingY: 'huge' }, { maxWidth: 'xxl' }, { paddingY: 1 }, { background: 7 }];
+    for (const [type, zod, json] of pairs) {
+      assertEquivalent(zod, json, [
+        ...valid.map((value) => ({ name: `${type} ${JSON.stringify(value)}`, value })),
+        ...invalid.map((value) => ({ name: `${type} ${JSON.stringify(value)}`, value })),
+      ]);
+      // Không chỉ "hai bên đồng ý": giá trị mới phải được CẢ HAI nhận, giá trị lạ bị CẢ HAI từ chối.
+      const validateJson = ajv.compile(json);
+      for (const value of valid) {
+        expect(zod.safeParse(value).success, `${type} Zod ${JSON.stringify(value)}`).toBe(true);
+        expect(validateJson(value), `${type} JSON ${JSON.stringify(value)}`).toBe(true);
+      }
+      for (const value of invalid) {
+        expect(zod.safeParse(value).success, `${type} Zod ${JSON.stringify(value)}`).toBe(false);
+        expect(validateJson(value), `${type} JSON ${JSON.stringify(value)}`).toBe(false);
+      }
+    }
+  });
+
   it('FeatureGrid — icon trong bộ đóng (#123, prop icon thật đầu tiên), columns enum, items 1–12', () => {
     const item = (extra: Record<string, unknown>) => ({ items: [{ title: 'Sạch sẽ', ...extra }] });
     assertEquivalent(featureGridPropsSchema, propsSchemasJson.FeatureGrid, [

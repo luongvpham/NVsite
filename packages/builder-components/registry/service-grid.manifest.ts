@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 export default {
   type: 'ServiceGrid',
@@ -19,7 +20,7 @@ export default {
       label: 'Thẻ có ảnh',
       description: 'Dùng để liệt kê dịch vụ theo thẻ có ảnh, chọn toàn bộ dịch vụ hoặc một nhóm, hiển thị 2–4 cột và có thể ẩn giá. Không dùng khi shop chưa có dịch vụ nào; khối sẽ trống.',
       preview: 'servicegrid/sg01.webp',
-      usesProps: ['heading', 'source', 'showPrice', 'columns'],
+      usesProps: ['heading', 'source', 'showPrice', 'columns', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['source'],
       since: '1.0.0',
     },
@@ -68,5 +69,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

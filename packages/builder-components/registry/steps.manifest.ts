@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — các bước theo thứ tự; số thứ tự do component tự đánh, không phải prop. Item thiếu `title` ⇒ site bỏ
@@ -23,7 +24,7 @@ export default {
       label: 'Dọc, đánh số',
       description: 'Dùng khi mỗi bước cần mô tả dài, các bước xếp dọc và được đánh số. Không dùng khi chỉ có vài bước ngắn muốn xem trên một hàng; khi đó chọn Steps02.',
       preview: 'steps/st01.webp',
-      usesProps: ['heading', 'intro', 'items'],
+      usesProps: ['heading', 'intro', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -32,7 +33,7 @@ export default {
       label: 'Hàng ngang',
       description: 'Dùng khi có khoảng 3–5 bước ngắn và muốn khách xem chúng trên một hàng ngang. Không dùng khi có nhiều bước hoặc mô tả dài; khi đó chọn Steps01.',
       preview: 'steps/st02.webp',
-      usesProps: ['heading', 'intro', 'items'],
+      usesProps: ['heading', 'intro', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -92,5 +93,7 @@ export default {
         },
       },
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

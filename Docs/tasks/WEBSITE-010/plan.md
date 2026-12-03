@@ -339,22 +339,22 @@ export function shellProps(opts: { maxWidthDefault: 'xl' | 'full' }) { return { 
 Giá trị theo data-needs §1, group `Khung`, `order` 1–3, `since: '1.0.0'` (theo quy ước WEBSITE-009: trước production mọi
 prop mới vẫn `1.0.0`), `editableInSystemPage: false`.
 
-- [ ] Test trước `meta/shell-props.test.ts`: 13 manifest đều có 3 prop với kind/options **giống hệt nhau** (so sâu, kể cả
+- [x] Test trước `meta/shell-props.test.ts`: 13 manifest đều có 3 prop với kind/options **giống hệt nhau** (so sâu, kể cả
       Section); mọi variant có 3 tên trong `usesProps` (trừ `Section02` không có `maxWidth`); không prop khung nào trong
       `requiresProps`; group = `Khung`
-- [ ] Test trước: `tests/fixtures/tree/valid-shell-props.json` — mỗi type một node có đủ 3 prop (FE
+- [x] Test trước: `tests/fixtures/tree/valid-shell-props.json` — mỗi type một node có đủ 3 prop (FE
       `fixtures-tree.test.ts` + BE `PageTreeValidatorTests` tự đọc mọi `*.json` trong thư mục, [TreeFixtures.cs:29](../../../backend/tests/IntegrationTests/Website/TreeFixtures.cs#L29)); cập nhật `README.md` của thư mục fixture
-- [ ] Test trước: `tests/schema-equivalence.test.ts` + [PropsSchemaEquivalenceTests.cs](../../../backend/tests/ComponentSchemaTests/PropsSchemaEquivalenceTests.cs) — Hero `paddingY: 'none'` hợp lệ, `paddingY: 'huge'` không hợp lệ (Zod ≡ JSON Schema)
-- [ ] Spread `...shellProps(...)` vào 12 manifest; Section: **thêm** option `none`, `md` (paddingY) và `md`, `full`
+- [x] Test trước: `tests/schema-equivalence.test.ts` + [PropsSchemaEquivalenceTests.cs](../../../backend/tests/ComponentSchemaTests/PropsSchemaEquivalenceTests.cs) — Hero `paddingY: 'none'` hợp lệ, `paddingY: 'huge'` không hợp lệ (Zod ≡ JSON Schema)
+- [x] Spread `...shellProps(...)` vào 12 manifest; Section: **thêm** option `none`, `md` (paddingY) và `md`, `full`
       (maxWidth), đổi group sang `Khung`, bỏ `default: 'background'` — Section dùng chính `shellProps()` để không có
       bản sao
-- [ ] `pnpm gen:registry` (gồm `check-additive`) xanh → `pnpm registry:lock`
-- [ ] `pnpm --filter @vsite/builder-components test typecheck` + `pnpm --filter @vsite/portal test` (Inspector có nhóm
+- [x] `pnpm gen:registry` (gồm `check-additive`) xanh → `pnpm registry:lock`
+- [x] `pnpm --filter @vsite/builder-components test typecheck` + `pnpm --filter @vsite/portal test` (Inspector có nhóm
       mới — test portal đếm field có thể đổi) + `dotnet test backend/tests/ComponentSchemaTests` +
       `dotnet test backend/tests/IntegrationTests --filter PageTreeValidatorTests`
-- [ ] Viết `Docs/tasks/WEBSITE-010/registry-diff.md`: diff `registry.lock.json` theo type, bảng 3 prop, câu hỏi còn lại
+- [x] Viết `Docs/tasks/WEBSITE-010/registry-diff.md`: diff `registry.lock.json` theo type, bảng 3 prop, câu hỏi còn lại
       (nếu có), xác nhận "không chạm OpenAPI, BE không đổi code"
-- [ ] Commit `feat(registry): 3 prop khung chung cho 13 khối (WEBSITE-010 T3, #124)`
+- [x] Commit `feat(registry): 3 prop khung chung cho 13 khối (WEBSITE-010 T3, #124)`
 - [ ] **DỪNG — Gate 1.** Gửi người `registry-diff.md`. Không sang T4 khi chưa có "duyệt".
 
 ## 10. Session S1: Áp khung + lab (mở SAU Gate 1)

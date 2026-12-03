@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — hỏi đáp. Faq01 là accordion bằng `<details>`: không JS, isomorphic (#23). Item thiếu `question` ⇒
@@ -23,7 +24,7 @@ export default {
       label: 'Mở từng câu',
       description: 'Dùng cho danh sách câu hỏi mà khách bấm vào từng câu để mở câu trả lời, giúp trang gọn. Không dùng cho nội dung khách cần đọc liền một mạch; khi đó chọn RichText01.',
       preview: 'faq/f01.webp',
-      usesProps: ['heading', 'intro', 'items'],
+      usesProps: ['heading', 'intro', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -83,5 +84,7 @@ export default {
         },
       },
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

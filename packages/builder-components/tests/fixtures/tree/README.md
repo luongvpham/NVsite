@@ -134,7 +134,8 @@ Khoá `dangerous` **không phải profile** (đừng liệt kê nó như profile
 | `invalid-binding-review`, `-nested`, `invalid-binding-source-not-declared`, `-missing`, `-null` | invalid | `BINDING_SOURCE_NOT_ALLOWED` + `PROP_INVALID` (CATALOG-001 R1: JSON Schema của binding phẳng có `source` required + enum theo `sources` của prop, nên lớp shape cũng bắt) |
 | `invalid-link-url-*` (javascript, obfuscated, entity, data, vbscript, protocol-relative, bare-host, nonexternal-kind) | invalid | `LINK_URL_UNSAFE` |
 | `valid-link-urls` | valid | — |
-| `valid-link-urls` | valid | — |
+| `valid-c1-blocks` | valid | — (WEBSITE-009 R3: mỗi variant C1 một node) |
+| `valid-shell-props` | valid | — (WEBSITE-010 #124: mỗi type một node có đủ `background`/`paddingY`/`maxWidth`, dùng giá trị mới `none`/`md`/`full`; kèm khối lồng trong Section01 và Section02 không `maxWidth`) |
 | `invalid-unknown-prop`, `invalid-prop-wrong-type` | invalid | `PROP_UNKNOWN`, `PROP_INVALID` |
 | `invalid-i18n-key` | invalid | `I18N_NOT_ENABLED` |
 | `invalid-unknown-type`, `invalid-unknown-variant`, `invalid-duplicate-id` | invalid | `NODE_TYPE_UNKNOWN`, `NODE_VARIANT_UNKNOWN`, `NODE_ID_DUPLICATE` |

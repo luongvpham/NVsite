@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * CATALOG-001 R2 — khối làm nổi bật MỘT dịch vụ, bind qua `binding.serviceId` (plan §4, bảng nguồn × filter).
@@ -23,7 +24,7 @@ export default {
       label: 'Ảnh bên cạnh nội dung',
       description: 'Dùng khi muốn khách chú ý tới một dịch vụ duy nhất, ảnh nằm cạnh phần chữ. Không dùng khi cần liệt kê nhiều dịch vụ; khi đó chọn Lưới dịch vụ.',
       preview: 'servicehighlight/sh01.webp',
-      usesProps: ['source'],
+      usesProps: ['source', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['source'],
       since: '1.0.0',
     },
@@ -41,5 +42,7 @@ export default {
       editableInSystemPage: true,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;
