@@ -1,12 +1,17 @@
 import { Link } from '@tanstack/react-router';
 import type { PublishBlockedError, PublishBlockedParams } from '@vsite/shared';
 import { getErrorMessage } from '../../lib/error-messages';
+import { locateErrorTarget, type PublishBlockTarget } from './publish-error-target';
 
 export interface PublishErrorsProps {
   shopId: string;
   params: PublishBlockedParams;
   /** Trang đang mở trong editor: lỗi thuộc trang này hiện "trang này" thay vì link vô ích. */
   currentPageId?: string;
+  /** Chỉ editor có: chỉ đúng khối của trang đang mở. Không có ⇒ in `message` như cũ. */
+  blockTarget?: PublishBlockTarget;
+  /** Gọi sau khi bấm "Chọn khối" (đóng dialog). */
+  onBlockSelected?: () => void;
 }
 
 interface Group {
@@ -27,8 +32,9 @@ function groupErrors(errors: PublishBlockedError[]): Group[] {
   return [...all.filter((g) => g.pageId === null), ...all.filter((g) => g.pageId !== null)];
 }
 
-export function PublishErrors({ shopId, params, currentPageId }: PublishErrorsProps) {
+export function PublishErrors({ shopId, params, currentPageId, blockTarget, onBlockSelected }: PublishErrorsProps) {
   const groups = groupErrors(params.errors);
+  const tree = blockTarget?.getTree() ?? null;
   return (
     <div className="space-y-2">
       <ul aria-label="Lỗi chặn xuất bản" className="space-y-3">
@@ -50,11 +56,36 @@ export function PublishErrors({ shopId, params, currentPageId }: PublishErrorsPr
                 ))}
             </div>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-destructive">
-              {group.errors.map((error, index) => (
-                <li key={`${error.path}-${error.code}-${index}`}>
-                  {error.message === '' ? getErrorMessage(error.code) : error.message}
-                </li>
-              ))}
+              {group.errors.map((error, index) => {
+                const text = error.message === '' ? getErrorMessage(error.code) : error.message;
+                const target = locateErrorTarget(tree, error, currentPageId);
+                return (
+                  <li key={`${error.path}-${error.code}-${index}`}>
+                    {target && blockTarget ? (
+                      <span className="inline-flex flex-wrap items-center gap-x-2">
+                        <span>
+                          {`Khối ${String(target.position)} · ${target.blockLabel} — `}
+                          {error.code === 'REQUIRED_PROP_MISSING' && target.propLabel !== null
+                            ? `thiếu “${target.propLabel}”`
+                            : text}
+                        </span>
+                        <button
+                          type="button"
+                          className="text-primary hover:underline"
+                          onClick={() => {
+                            blockTarget.onSelect(target.nodeId);
+                            onBlockSelected?.();
+                          }}
+                        >
+                          Chọn khối
+                        </button>
+                      </span>
+                    ) : (
+                      text
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </li>
         ))}

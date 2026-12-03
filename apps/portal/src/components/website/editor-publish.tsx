@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@vsite/ui';
 import { useGetShop } from '@vsite/api-sdk';
 import type { AutosaveController, AutosaveState, PrepareForPublishResult } from '../../lib/autosave/autosave-controller';
 import { useIsPublishing, useIsRollingBack } from '../../hooks/use-publication-mutations';
 import { shopSiteUrl } from '../../lib/site-url';
+import type { EditorStore } from '@vsite/builder-core';
 import { PublishDialog } from './publish-dialog';
+import type { PublishBlockTarget } from './publish-error-target';
 
 type BlockReason = 'theme' | Extract<PrepareForPublishResult, { ok: false }>['reason'];
 
@@ -34,12 +36,15 @@ export function useEditorPublish({
   shopId,
   pageId,
   controller,
+  store,
   themeDirty,
   autosaveStatus,
 }: {
   shopId: string;
   pageId: string;
   controller: AutosaveController;
+  /** Store của editor: nguồn cây hiện tại và nơi chọn khối khi bấm "Chọn khối" ở lỗi publish. */
+  store: EditorStore;
   themeDirty: boolean;
   /** Trạng thái autosave hiện tại — thông báo chặn (trừ theme) chỉ đúng khi trạng thái chưa đổi kể từ lúc chặn. */
   autosaveStatus: AutosaveState['status'];
@@ -138,6 +143,16 @@ export function useEditorPublish({
     </>
   );
 
+  const blockTarget = useMemo<PublishBlockTarget>(
+    () => ({
+      getTree: () => store.getState().tree,
+      onSelect: (nodeId) => {
+        store.getState().select(nodeId);
+      },
+    }),
+    [store],
+  );
+
   const dialog = (
     <PublishDialog
       shopId={shopId}
@@ -146,6 +161,7 @@ export function useEditorPublish({
       currentPageId={pageId}
       siteUrl={siteUrl}
       notice={EDITOR_NOTICE}
+      blockTarget={blockTarget}
     />
   );
 

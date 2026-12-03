@@ -145,6 +145,7 @@ function EditorSession({
     shopId,
     pageId,
     controller,
+    store,
     themeDirty: theme.dirty,
     autosaveStatus: autosave.status,
   });

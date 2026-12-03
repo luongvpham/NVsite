@@ -3,6 +3,7 @@ import { Button, Dialog } from '@vsite/ui';
 import { usePublishWebsiteFlow } from '../../hooks/use-publish-website';
 import { useMenuDirty } from '../../hooks/use-menu-dirty';
 import { PublishErrors } from './publish-errors';
+import type { PublishBlockTarget } from './publish-error-target';
 
 export const PUBLISH_NOTE_MAX = 200;
 
@@ -22,6 +23,8 @@ export interface PublishDialogProps {
   siteUrl?: string | null;
   /** Một dòng ghi chú riêng của nơi mở dialog (editor: sửa sau khi bấm Xuất bản không nằm trong bản này). */
   notice?: string;
+  /** Editor: lỗi publish của trang đang mở chỉ đúng khối + nút "Chọn khối" (chọn node rồi đóng dialog). */
+  blockTarget?: PublishBlockTarget;
 }
 
 /**
@@ -44,7 +47,7 @@ export function PublishDialog(props: PublishDialogProps) {
   return <PublishDialogBody key={session} {...props} />;
 }
 
-function PublishDialogBody({ shopId, open, onOpenChange, currentPageId, onSettled, siteUrl = null, notice }: PublishDialogProps) {
+function PublishDialogBody({ shopId, open, onOpenChange, currentPageId, onSettled, siteUrl = null, notice, blockTarget }: PublishDialogProps) {
   const [note, setNote] = useState('');
   const { publish, isPending, result, failure } = usePublishWebsiteFlow(shopId, { onSettled });
   const menuDirty = useMenuDirty(shopId);
@@ -108,7 +111,13 @@ function PublishDialogBody({ shopId, open, onOpenChange, currentPageId, onSettle
             <div className="space-y-2 text-sm text-destructive">
               <p role="alert">{failure.message}</p>
               {failure.kind === 'blocked' && (
-                <PublishErrors shopId={shopId} params={failure.params} currentPageId={currentPageId} />
+                <PublishErrors
+                  shopId={shopId}
+                  params={failure.params}
+                  currentPageId={currentPageId}
+                  blockTarget={blockTarget}
+                  onBlockSelected={close}
+                />
               )}
             </div>
           )}
