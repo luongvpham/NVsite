@@ -64,3 +64,44 @@
 - Kết quả: builder-components 1010 passed / 2 skipped; typecheck + lint xanh; portal 466 passed; BE ComponentSchemaTests
   177 passed; IntegrationTests `PageTreeValidatorTests` 117 passed (fixture mới có trong cả hai theory).
 - **Gate 1:** người duyệt `registry-diff.md` ngày 2026-12-03, không đổi gì. Kết thúc S0; S1 (T4–T8) mở ở session riêng.
+
+## S1 — Áp khung + lab (2026-12-03)
+
+### T4 — Mọi khối bọc `BlockShell` (#124)
+
+- 21 variant có gốc là `BlockShell` nhận 3 prop khung. Hero, CtaBand mặc định `full`; còn lại `xl`. Section01 =
+  `BlockShell` (xoá `section/section-style.ts`), Section02 = `BlockShell maxWidth="full"` (bỏ qua `maxWidth`).
+- Khối rỗng (R1): helper `src/shared/block-frame.tsx` — `shellOf(props)` lấy 3 prop khung, `EditorOnlyShell` = site `null`
+  (không vỏ khung), editor đặt khung gợi ý **trong** `BlockShell`. Áp cho mọi nhánh rỗng (`EmptyBlockHint`, `GalleryEmpty`,
+  `HintFrame` của ServiceGrid/ServiceHighlight).
+- Bỏ padding/bề rộng gốc cũ: Section01 `px-6 max-w-4xl/6xl`, Section02 `px-6`, Hero02 `px-6`, Hero01 `px-6` ở khối chữ.
+  CtaBand **giữ** `px-6 py-12` của dải màu: dải giờ là thẻ bên trong khung (nền `primary` của variant không phải prop
+  `background` của khung), bỏ đi thì chữ dính mép màu.
+- Hero01: ảnh nền chuyển từ `background-image` sang lớp media (`Media ratio="fill"`), lớp phủ đen vào lớp overlay,
+  `tone="inverse"`, `minHeight="hero"`. Chữ/nút giữ nguyên (làm đẹp ở T6).
+- Inspector `color-token`: lựa chọn đầu "Theo nền trang" (value `''` ⇒ `onChange(undefined)`).
+- Fixtures (làm sớm từ T5 để test T4 có dữ liệu mặc định, không chép `CASES` lần hai): `src/<comp>/<comp>.fixtures.ts` ×13
+  (ca `default` = `CASES` cũ) + `src/fixtures.ts` (`FIXTURES`, `fixturesFor`, `FIXTURE_BINDING_DATA`; không export từ
+  `index.ts`, A14). `theme-vars.node.test.tsx` đọc từ đây; bỏ ca "đủ 21 variant" vì `Record<ComponentType, …>` buộc đủ type
+  lúc typecheck và `shell-coverage` kiểm mọi key có `default`.
+- Test mới: `src/shell-coverage.node.test.tsx` (mọi key: gốc `data-vs-shell` depth 0; Hero/CtaBand/Section02 không max-w,
+  còn lại `xl`; 3 prop có hiệu lực; không còn `px-6`/`py-12`/`max-w-4xl|6xl` ở gốc; R1 site `''` + editor khung gợi ý trong
+  vỏ cho 17 variant có nhánh rỗng), `builder-renderer/tests/shell-nesting.node.test.tsx` (R2 qua `RenderTree`), 2 ca
+  Inspector. Thấy đỏ trước: 87 ca builder-components + 3 ca renderer.
+- Guard `theme-vars`: "đọc biến `--vs-*`" nhận `var(--vs-…)` **hoặc** utility `bg|text|border|font|rounded|shadow…-vs`; loại
+  `--vs-section-gap` khỏi phép khớp (mọi `BlockShell` đều có nó ⇒ ca sẽ luôn đúng, vô nghĩa). Ca Section đổi theo Q1: trống /
+  `muted` / `foreground` ⇒ không `background-color`; padding là `padding-block`; bề rộng là `max-w-(--vs-content-*)`.
+- Test đổi selector có chủ đích: `cta-band.test.tsx` (dải màu giờ là `[data-vs-container] > div`, gốc khung trong suốt);
+  `builder-renderer/tests/renderTree.test.tsx` ×2 (ảnh Hero01 là `[data-vs-media] img`, không còn `background-image`).
+- **Snapshot SSR** (`ssr-hydrate.node.test.tsx.snap`, 5 snapshot, cập nhật `-u`), từng chỗ đổi:
+  - Section01: `<section style="background-color:var(--vs-color-background…);padding-top/bottom…"><div class="mx-auto px-6
+    max-w-6xl">` → `<section data-vs-shell data-vs-depth="0" class="relative isolate @container/block"
+    style="padding-block:…"><div data-vs-container class="mx-auto w-full max-w-(--vs-content-xl) px-(--vs-gutter)">` — nền
+    trong suốt (Q1), rộng 1280px đúng nhãn (lưu ý 1 của Gate 1).
+  - Hero01 (3 chỗ): `background-image` trên `<section>` → `<img>` trong lớp `data-vs-media`; khối chữ `max-w-xl px-6` →
+    `max-w-xl` trong `Container` tràn viền có gutter. Trong `valid-home` Hero nằm trong Section01 ⇒ `data-vs-depth="1"`,
+    không padding dọc riêng (R2).
+  - 11 khối C1 trong `valid-c1-blocks` + RichText/Gallery/ServiceGrid ở các fixture khác: thêm vỏ `<section data-vs-shell …>`
+    + `Container` quanh `<div>` gốc cũ, nội dung bên trong không đổi.
+- Kết quả: `pnpm test` toàn monorepo xanh (builder-components 1132 + 2 skipped, renderer 49, portal 466 — chạy song song không
+  timeout, web 282, builder-core 140, theme-engine 55, api-sdk 29, shared 10); lint + typecheck builder-components/renderer xanh.

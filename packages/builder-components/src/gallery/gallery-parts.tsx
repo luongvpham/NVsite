@@ -1,6 +1,7 @@
 import { headingFontVar } from '@vsite/theme-engine';
 import type { GalleryProps } from '../../generated/component-types';
-import { useRenderContext } from '../context';
+import type { BlockShellProps } from '../primitives';
+import { EditorOnlyShell } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 export type GalleryItem = NonNullable<GalleryProps['items']>[number];
@@ -21,15 +22,13 @@ export function GalleryHeading({ heading }: { heading: string | undefined }) {
 
 /**
  * Gallery không có item nào để xem (R1, WEBSITE-007 #2): site không render; editor giữ tiêu đề đã gõ và hiện khung gợi ý
- * bên dưới để khối có chiều cao, chọn và xoá được.
+ * bên dưới (trong khung, #124) để khối có chiều cao, chọn và xoá được.
  */
-export function GalleryEmpty({ heading }: { heading: string | undefined }) {
-  const ctx = useRenderContext();
-  if (!ctx.editing) return null;
+export function GalleryEmpty({ heading, shell }: { heading: string | undefined; shell: BlockShellProps }) {
   return (
-    <div>
+    <EditorOnlyShell shell={shell}>
       <GalleryHeading heading={heading} />
       <EmptyBlockHint label={BLOCK_LABEL} />
-    </div>
+    </EditorOnlyShell>
   );
 }

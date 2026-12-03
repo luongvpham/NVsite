@@ -1,6 +1,8 @@
 import { colorVar, headingFontVar, radiusVar, shadowVar } from '@vsite/theme-engine';
 import type { TestimonialsProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
+import { BlockShell } from '../primitives';
+import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 type TestimonialItem = NonNullable<TestimonialsProps['items']>[number];
@@ -19,33 +21,42 @@ const hasQuote = (item: TestimonialItem) => Boolean(item.quote?.trim());
  * `quote` là text thường nhiều dòng (plan G4): in nguyên văn, giữ xuống dòng bằng `whitespace-pre-line`.
  * R2: site bỏ item thiếu `quote`, còn 0 item ⇒ không render; editor vẫn hiện item với chữ gợi ý.
  */
-export function TestimonialsBlock({ heading, items, large }: TestimonialsProps & { large: boolean }) {
+export function TestimonialsBlock({ heading, items, large, ...props }: TestimonialsProps & { large: boolean }) {
   const ctx = useRenderContext();
+  const shell = shellOf(props);
   const visible = (items ?? []).filter((item) => ctx.editing || hasQuote(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
   if (visible.length === 0 && !ctx.editing) return null;
-  if (visible.length === 0 && !heading) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  if (visible.length === 0 && !heading) {
+    return (
+      <EditorOnlyShell shell={shell}>
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      </EditorOnlyShell>
+    );
+  }
 
   return (
-    <div style={{ color: colorVar('text') }}>
-      {heading ? (
-        <h2 className={`mb-6 text-2xl font-semibold ${large ? 'text-center' : ''}`.trim()} style={{ fontFamily: headingFontVar }}>
-          {heading}
-        </h2>
-      ) : null}
-      {visible.length === 0 ? (
-        <EmptyBlockHint label={BLOCK_LABEL} />
-      ) : (
-        <div
-          data-testimonials
-          className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
-        >
-          {visible.map((item, i) => (
-            <TestimonialCard key={i} item={item} large={large} />
-          ))}
-        </div>
-      )}
-    </div>
+    <BlockShell {...shell}>
+      <div style={{ color: colorVar('text') }}>
+        {heading ? (
+          <h2 className={`mb-6 text-2xl font-semibold ${large ? 'text-center' : ''}`.trim()} style={{ fontFamily: headingFontVar }}>
+            {heading}
+          </h2>
+        ) : null}
+        {visible.length === 0 ? (
+          <EmptyBlockHint label={BLOCK_LABEL} />
+        ) : (
+          <div
+            data-testimonials
+            className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
+          >
+            {visible.map((item, i) => (
+              <TestimonialCard key={i} item={item} large={large} />
+            ))}
+          </div>
+        )}
+      </div>
+    </BlockShell>
   );
 }
 

@@ -3,70 +3,22 @@ import type { ComponentType, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { registryMap } from '../generated/registry-map';
-import type { ServiceBindingData } from './binding/types';
 import { RenderContextProvider } from './context';
+import { FIXTURE_BINDING_DATA, fixturesFor } from './fixtures';
 
 /**
  * Component đọc màu/bo góc/font/khoảng cách từ CSS variable của theme per-shop (`--vs-*`, TOOLING-001 #1), KHÔNG từ token
  * tĩnh của chrome (`bg-primary`, `text-muted-foreground`…). Render bằng `renderToStaticMarkup` ở môi trường Node: không có
  * jsdom để parse CSS nên chuỗi `style` được kiểm nguyên văn, và đồng thời chứng minh render được khi SSR (#23).
  */
-/** Khối dịch vụ rỗng thì site không render gì (#121) — cấp một dịch vụ để kiểm style. */
-const SERVICE_ID = '3f2b8c1e-9a4d-4e6f-8b1a-2c3d4e5f6a7b';
-const BINDING_DATA: ServiceBindingData = {
-  groups: [],
-  services: [
-    {
-      id: SERVICE_ID,
-      groupId: null,
-      name: 'Massage',
-      slug: 'massage',
-      shortDescription: null,
-      description: null,
-      priceFrom: 100000,
-      priceTo: null,
-      priceNote: null,
-      durationMinutes: null,
-      image: null,
-      isFeatured: false,
-      sortOrder: 0,
-      createdAt: '2026-01-01T00:00:00Z',
-      detailPage: null,
-      status: 'Active',
-    },
-  ],
-};
+/** Ca `default` của `src/fixtures.ts` (thay bảng `CASES` viết tay — WEBSITE-010 T4). */
+const defaults = (key: string): Record<string, unknown> => fixturesFor(key)?.default ?? {};
 
-const CASES: Record<string, Record<string, unknown>> = {
-  'Hero/Hero01': { title: 'Chào', subtitle: 'Phụ', cta: { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } } },
-  'Hero/Hero02': { title: 'Chào', subtitle: 'Phụ', cta: { label: 'Đặt lịch', target: { kind: 'external', url: 'https://vsite.vn' } } },
-  'Gallery/Gallery01': { heading: 'Ảnh', items: [{ caption: 'Một' }, { caption: 'Hai' }] },
-  'Gallery/Gallery02': { heading: 'Ảnh', items: [{ caption: 'Một' }] },
-  'ServiceGrid/ServiceGrid01': { heading: 'Dịch vụ', showPrice: true, source: { source: 'Service' } },
-  'ServiceHighlight/ServiceHighlight01': { source: { source: 'Service', serviceId: SERVICE_ID } },
-  'Section/Section01': { background: 'primary' },
-  'Section/Section02': { background: 'primary' },
-  'RichText/RichText01': { content: '<p>Xin chào</p>' },
-  // WEBSITE-009 — khối C1
-  'FeatureGrid/FeatureGrid01': { heading: 'Vì sao chọn', items: [{ icon: 'Sparkles', title: 'Sạch sẽ' }] },
-  'FeatureGrid/FeatureGrid02': { heading: 'Vì sao chọn', items: [{ title: 'Sạch sẽ' }] },
-  'ImageText/ImageText01': { heading: 'Về chúng tôi', imagePosition: 'left' },
-  'ImageText/ImageText02': { heading: 'Về chúng tôi', imagePosition: 'right' },
-  'Steps/Steps01': { heading: 'Quy trình', items: [{ title: 'Tư vấn' }, { title: 'Thực hiện' }] },
-  'Steps/Steps02': { heading: 'Quy trình', items: [{ title: 'Tư vấn' }] },
-  'CtaBand/CtaBand01': { heading: 'Đặt lịch ngay', cta: { label: 'Đặt lịch' } },
-  'CtaBand/CtaBand02': { heading: 'Đặt lịch ngay', cta: { label: 'Đặt lịch' } },
-  'Testimonials/Testimonials01': { heading: 'Khách nói gì', items: [{ quote: 'Rất hài lòng', name: 'Lan' }] },
-  'Testimonials/Testimonials02': { heading: 'Khách nói gì', items: [{ quote: 'Rất hài lòng', name: 'Lan' }] },
-  'Stats/Stats01': { heading: 'Con số', items: [{ value: '10+', label: 'Năm kinh nghiệm' }] },
-  'Faq/Faq01': { heading: 'Hỏi đáp', items: [{ question: 'Có cần đặt trước?' }] },
-};
-
-const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}, ctx: { editing?: boolean } = {}): string => {
+const render = (key: string, props: Record<string, unknown> = defaults(key), ctx: { editing?: boolean } = {}): string => {
   const Component = registryMap[key] as ComponentType<Record<string, unknown> & { children?: ReactNode }> | undefined;
   if (!Component) throw new Error(`registryMap thiếu ${key}`);
   return renderToStaticMarkup(
-    <RenderContextProvider value={{ bindingData: BINDING_DATA, ...ctx }}>
+    <RenderContextProvider value={{ bindingData: FIXTURE_BINDING_DATA, ...ctx }}>
       <Component {...props}>{key.startsWith('Section') ? <p>nội dung</p> : null}</Component>
     </RenderContextProvider>,
   );
@@ -76,24 +28,25 @@ const render = (key: string, props: Record<string, unknown> = CASES[key] ?? {}, 
 const STATIC_CHROME_CLASSES = /\b(bg-primary|text-primary-foreground|text-muted-foreground|bg-muted|border-border|bg-white|text-black|bg-background|text-foreground)\b/;
 
 describe('mọi variant: không còn màu của chrome tĩnh', () => {
-  it('đủ 21 variant được phủ (thêm variant mới → phải thêm ca ở đây)', () => {
-    expect(Object.keys(registryMap).sort()).toEqual(Object.keys(CASES).sort());
-  });
+  const KEYS = Object.keys(registryMap);
 
-  it.each(Object.keys(CASES))('%s', (key) => {
+  it.each(KEYS)('%s', (key) => {
     const html = render(key);
     expect(html).not.toMatch(STATIC_CHROME_CLASSES);
     // Không còn mã hex cứng của theme tĩnh (chrome) trong style.
     expect(html).not.toMatch(/#2563eb|#0a0a0a|#f4f4f5|#71717a|#e4e4e7/i);
   });
 
-  it.each(Object.keys(CASES).filter((key) => key !== 'RichText/RichText01'))('%s đọc biến --vs-*', (key) => {
-    expect(render(key)).toContain('var(--vs-');
+  // Đọc theme qua biến `--vs-*` inline (`var(--vs-…)`) HOẶC qua utility của cầu nối Tailwind (`bg-vs-surface`,
+  // `rounded-vs`…, #125). Không tính `--vs-section-gap`: `BlockShell` luôn có nó nên ca này sẽ thành vô nghĩa.
+  const THEME_READ = /var\(--vs-(?!section-gap)|\b(?:bg|text|border|font|rounded|shadow|ring|from|to)-vs\b/;
+  it.each(KEYS.filter((key) => key !== 'RichText/RichText01'))('%s đọc biến --vs-*', (key) => {
+    expect(render(key)).toMatch(THEME_READ);
   });
 });
 
 describe('khối C1 (WEBSITE-009) — khối mới thả không có props', () => {
-  const C1 = Object.keys(CASES).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
+  const C1 = Object.keys(registryMap).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
   it('đủ 12 variant C1', () => {
     expect(C1).toHaveLength(12);
   });
@@ -114,27 +67,29 @@ describe('Section — background là KEY màu của theme', () => {
     expect(render(key, { background: 'textMuted' })).toContain('background-color:var(--vs-color-text-muted, #6b7280)');
   });
 
-  it.each(['Section/Section01', 'Section/Section02'])('%s: thiếu/key lạ/key cũ của theme tĩnh → background', (key) => {
-    const background = 'background-color:var(--vs-color-background, #ffffff)';
-    expect(render(key, {})).toContain(background);
-    expect(render(key, { background: 'muted' })).toContain(background);
-    expect(render(key, { background: 'foreground' })).toContain(background);
-    expect(render(key, { background: '#ff0000' })).toContain(background); // không nhận màu tự do (allowCustom:false)
+  // Q1 (#124): trống/key lạ/key cũ ⇒ trong suốt (trước WEBSITE-010 quy về `background`).
+  it.each(['Section/Section01', 'Section/Section02'])('%s: thiếu/key lạ/key cũ của theme tĩnh → trong suốt', (key) => {
+    expect(render(key, {})).not.toContain('background-color');
+    expect(render(key, { background: 'muted' })).not.toContain('background-color');
+    expect(render(key, { background: 'foreground' })).not.toContain('background-color');
+    expect(render(key, { background: '#ff0000' })).not.toContain('#ff0000'); // không nhận màu tự do (allowCustom:false)
   });
 
   it.each(['Section/Section01', 'Section/Section02'])('%s: khoảng cách trên/dưới theo --vs-section-gap (sm nhỏ hơn lg)', (key) => {
     const lg = render(key, { paddingY: 'lg' });
     const sm = render(key, { paddingY: 'sm' });
-    expect(lg).toContain('padding-top:var(--vs-section-gap, 4rem)');
-    expect(lg).toContain('padding-bottom:var(--vs-section-gap, 4rem)');
-    expect(sm).toContain('padding-top:calc(var(--vs-section-gap, 4rem) * 0.4)');
-    expect(sm).toContain('padding-bottom:calc(var(--vs-section-gap, 4rem) * 0.4)');
+    expect(lg).toContain('padding-block:var(--vs-section-gap, 4rem)');
+    expect(sm).toContain('padding-block:calc(var(--vs-section-gap, 4rem) * 0.4)');
     expect(lg).not.toMatch(/\bpy-(6|16)\b/);
   });
 
-  it('Section01 vẫn giới hạn bề rộng theo maxWidth', () => {
-    expect(render('Section/Section01', { maxWidth: 'lg' })).toContain('max-w-4xl');
-    expect(render('Section/Section01', {})).toContain('max-w-6xl');
+  it('Section01 giới hạn bề rộng theo maxWidth (token khung, #124)', () => {
+    expect(render('Section/Section01', { maxWidth: 'lg' })).toContain('max-w-(--vs-content-lg)');
+    expect(render('Section/Section01', {})).toContain('max-w-(--vs-content-xl)');
+  });
+
+  it('Section02 luôn tràn viền, bỏ qua maxWidth', () => {
+    expect(render('Section/Section02', { maxWidth: 'md' })).not.toContain('max-w-');
   });
 });
 

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { FeatureGridProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
+import { BlockShell } from '../primitives';
+import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 export type FeatureGridItem = NonNullable<FeatureGridProps['items']>[number];
@@ -29,37 +31,47 @@ export function FeatureGridBlock({
   items,
   columns,
   media,
+  ...props
 }: FeatureGridProps & { media: (item: FeatureGridItem) => ReactNode }) {
   const ctx = useRenderContext();
+  const shell = shellOf(props);
   const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ lưới.
   if (visible.length === 0 && !ctx.editing) return null;
-  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  if (visible.length === 0 && !heading && !intro) {
+    return (
+      <EditorOnlyShell shell={shell}>
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      </EditorOnlyShell>
+    );
+  }
 
   const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
   const cols = GRID_COLS_CLASS[Number(columns)] ?? GRID_COLS_CLASS[3];
 
   return (
-    <div style={{ color: colorVar('text') }}>
-      {heading ? (
-        <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-          {heading}
-        </h2>
-      ) : null}
-      {safeIntro ? (
-        // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
-        <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
-      ) : null}
-      {visible.length === 0 ? (
-        <EmptyBlockHint label={BLOCK_LABEL} />
-      ) : (
-        <div data-grid className={`grid gap-4 ${cols}`}>
-          {visible.map((item, i) => (
-            <FeatureCard key={i} item={item} media={media(item)} />
-          ))}
-        </div>
-      )}
-    </div>
+    <BlockShell {...shell}>
+      <div style={{ color: colorVar('text') }}>
+        {heading ? (
+          <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
+            {heading}
+          </h2>
+        ) : null}
+        {safeIntro ? (
+          // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
+          <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
+        ) : null}
+        {visible.length === 0 ? (
+          <EmptyBlockHint label={BLOCK_LABEL} />
+        ) : (
+          <div data-grid className={`grid gap-4 ${cols}`}>
+            {visible.map((item, i) => (
+              <FeatureCard key={i} item={item} media={media(item)} />
+            ))}
+          </div>
+        )}
+      </div>
+    </BlockShell>
   );
 }
 

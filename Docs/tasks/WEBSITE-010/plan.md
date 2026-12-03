@@ -368,19 +368,19 @@ Trước khi bắt đầu: cập nhật `brief.md` mục "Sau Gate 1" nếu ngư
 Section01 = `BlockShell` (`defaultMaxWidth: 'xl'`), Section02 = `BlockShell maxWidth="full"`; xoá `section-style.ts`.
 Hero01 ảnh nền chuyển vào lớp media (giữ nguyên chữ/nút — làm đẹp ở T6).
 
-- [ ] Test trước `src/shell-coverage.node.test.tsx`: mọi key `registryMap` render ca mặc định ⇒ phần tử gốc có
+- [x] Test trước `src/shell-coverage.node.test.tsx`: mọi key `registryMap` render ca mặc định ⇒ phần tử gốc có
       `data-vs-shell`; Hero/CtaBand không có class max-w khi trống; khối khác có `max-w-(--vs-content-xl)`
-- [ ] Test trước (R1): Gallery, FeatureGrid, Steps, Testimonials, Stats, Faq props rỗng trên site ⇒ `''`
-- [ ] Test trước (R2) qua `RenderTree`: `Section01 > RichText01` ⇒ RichText không padding; `Hero01` ở gốc ⇒ có padding
-- [ ] Đổi guard [theme-vars.node.test.tsx:90-92](../../../packages/builder-components/src/theme-vars.node.test.tsx#L90-L92):
+- [x] Test trước (R1): Gallery, FeatureGrid, Steps, Testimonials, Stats, Faq props rỗng trên site ⇒ `''`
+- [x] Test trước (R2) qua `RenderTree`: `Section01 > RichText01` ⇒ RichText không padding; `Hero01` ở gốc ⇒ có padding
+- [x] Đổi guard [theme-vars.node.test.tsx:90-92](../../../packages/builder-components/src/theme-vars.node.test.tsx#L90-L92):
       "đọc biến `--vs-*`" chấp nhận `var(--vs-` **hoặc** class `*-vs-*`; ca Section đổi theo Q1 (trống/`muted` ⇒ không
       `background-color`)
-- [ ] Inspector `color-token`: option đầu "Theo nền trang" (value `''` ⇒ `onChange(undefined)`, như ô số
+- [x] Inspector `color-token`: option đầu "Theo nền trang" (value `''` ⇒ `onChange(undefined)`, như ô số
       [Inspector.tsx:214](../../../packages/builder-components/src/inspector/Inspector.tsx#L214)); test ở `Inspector.test.tsx`
-- [ ] FAIL → hiện thực → PASS. `pnpm test` toàn monorepo; snapshot `builder-renderer` cập nhật bằng `-u`, ghi trong
+- [x] FAIL → hiện thực → PASS. `pnpm test` toàn monorepo; snapshot `builder-renderer` cập nhật bằng `-u`, ghi trong
       changelog từng chỗ đổi và vì sao
-- [ ] Test portal editor xanh (chạy riêng `-editor-*` nếu timeout khi song song — xem brief "Môi trường")
-- [ ] Commit `refactor(builder-components): mọi khối bọc BlockShell (WEBSITE-010 T4, #124)`
+- [x] Test portal editor xanh (chạy riêng `-editor-*` nếu timeout khi song song — xem brief "Môi trường")
+- [x] Commit `refactor(builder-components): mọi khối bọc BlockShell (WEBSITE-010 T4, #124)`
 
 ### T5: `apps/lab` + `shoot.mjs` (bước 5)
 

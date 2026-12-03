@@ -26,12 +26,25 @@ describe('Inspector (§10 — property-panel.ts đủ metadata để sinh form d
 
     const select = screen.getByDisplayValue('primary');
     const options = within(select).getAllByRole('option').map((option) => option.textContent);
-    expect(options).toEqual(['primary', 'secondary', 'background', 'surface', 'text', 'textMuted', 'border']);
+    expect(options).toEqual(['Theo nền trang', 'primary', 'secondary', 'background', 'surface', 'text', 'textMuted', 'border']);
     expect(options).not.toContain('foreground');
     expect(options).not.toContain('muted');
 
     fireEvent.change(select, { target: { value: 'surface' } });
     expect(onChange).toHaveBeenCalledWith(['background'], 'surface');
+  });
+
+  it('color-token: chọn "Theo nền trang" ⇒ xoá prop (undefined) — khung trong suốt (#124, Q1)', () => {
+    const onChange = vi.fn();
+    render(<Inspector fields={sectionPropertyPanel} values={{ background: 'primary' }} onChange={onChange} />);
+
+    fireEvent.change(screen.getByDisplayValue('primary'), { target: { value: '' } });
+    expect(onChange).toHaveBeenCalledWith(['background'], undefined);
+  });
+
+  it('color-token trống ⇒ ô chọn hiện "Theo nền trang"', () => {
+    render(<Inspector fields={heroPropertyPanel} values={{}} onChange={vi.fn()} />);
+    expect(screen.getByDisplayValue('Theo nền trang')).toBeInTheDocument();
   });
 
   it('isFieldDisabled khoá đúng field được chỉ định, field khác vẫn sửa được', async () => {

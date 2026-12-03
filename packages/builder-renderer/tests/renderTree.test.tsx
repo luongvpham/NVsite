@@ -111,7 +111,8 @@ describe('RenderTree — render fixture ra HTML (§9, §14 2.6/2.7)', () => {
     );
 
     const heroSection = screen.getByText('Chào mừng đến Spa ABC').closest('section');
-    expect(heroSection?.style.backgroundImage).toContain('/_dev/placeholder/1600x900,cover.svg');
+    // Hero01 vẽ ảnh nền ở lớp media của BlockShell (`<img>`, WEBSITE-010 T4) thay vì `background-image`.
+    expect(heroSection?.querySelector('[data-vs-media] img')?.getAttribute('src')).toContain('/_dev/placeholder/1600x900,cover.svg');
   });
 
   describe('API site: basePath/locale/pages (WEBSITE-003 T1, #103)', () => {
@@ -153,7 +154,8 @@ describe('RenderTree — render fixture ra HTML (§9, §14 2.6/2.7)', () => {
         </RenderContextProvider>,
       );
       const heroSection = screen.getByText('Chào mừng đến Spa ABC').closest('section');
-      expect(heroSection?.style.backgroundImage).toContain('/outer.svg');
+      // Hero01 vẽ ảnh nền ở lớp media của BlockShell (`<img>`, WEBSITE-010 T4) thay vì `background-image`.
+      expect(heroSection?.querySelector('[data-vs-media] img')?.getAttribute('src')).toContain('/outer.svg');
     });
   });
 });
