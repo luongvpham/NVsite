@@ -1,0 +1,221 @@
+// @vitest-environment node
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { BlockShell, type BlockShellProps } from './block-shell';
+
+/**
+ * `BlockShell` — khung chung của mọi khối (WEBSITE-010 T2, #124). Render ở Node (`renderToStaticMarkup`): chứng minh SSR
+ * được (#23) và cho kiểm chuỗi `style` nguyên văn.
+ */
+const GAP = 'var(--vs-section-gap, 4rem)';
+
+const shell = (
+  props: Partial<BlockShellProps> & Record<string, unknown> = {},
+  children: ReactNode = <p>nội dung</p>,
+) => renderToStaticMarkup(<BlockShell {...props}>{children}</BlockShell>);
+
+/** Thẻ mở đầu tiên có `data-vs-shell` (gốc khung) và thẻ Container ngay bên trong. */
+const rootTag = (html: string): string => /^<[^>]*data-vs-shell[^>]*>/.exec(html)?.[0] ?? '';
+const containerTag = (html: string): string =>
+  /<div[^>]*data-vs-container[^>]*>/.exec(html)?.[0] ?? '';
+
+describe('BlockShell — depth 0 (gốc trang), props trống', () => {
+  const html = shell();
+  const root = rootTag(html);
+
+  it('gốc là <section> có data-vs-shell, data-vs-depth="0", @container', () => {
+    expect(html.startsWith('<section')).toBe(true);
+    expect(root).toContain('data-vs-depth="0"');
+    expect(root).toMatch(/class="[^"]*@container\/block/);
+  });
+
+  it('padding trên dưới = --vs-section-gap (lg)', () => {
+    expect(root).toContain(`padding-block:${GAP}`);
+  });
+
+  it('Container có gutter + max-w-(--vs-content-xl)', () => {
+    const c = containerTag(html);
+    expect(c).toContain('px-(--vs-gutter)');
+    expect(c).toContain('max-w-(--vs-content-xl)');
+  });
+
+  it('KHÔNG tô nền (trống = trong suốt)', () => {
+    expect(root).not.toContain('background-color');
+  });
+
+  it('children nằm nguyên vẹn trong Container', () => {
+    expect(html).toContain('<p>nội dung</p>');
+  });
+});
+
+describe('BlockShell — giá trị hợp lệ', () => {
+  it("background: 'surface' ⇒ background-color:var(--vs-color-surface, #f9fafb)", () => {
+    expect(rootTag(shell({ background: 'surface' }))).toContain(
+      'background-color:var(--vs-color-surface, #f9fafb)',
+    );
+  });
+
+  it("background: 'textMuted' ⇒ biến kebab", () => {
+    expect(rootTag(shell({ background: 'textMuted' }))).toContain('var(--vs-color-text-muted');
+  });
+
+  it.each([
+    ['none', 'padding-block:0'],
+    ['sm', `padding-block:calc(${GAP} * 0.4)`],
+    ['md', `padding-block:calc(${GAP} * 0.7)`],
+    ['lg', `padding-block:${GAP}`],
+  ])('paddingY %s ⇒ %s', (paddingY, expected) => {
+    expect(rootTag(shell({ paddingY }))).toContain(expected);
+  });
+
+  it.each([
+    ['md', 'max-w-(--vs-content-md)'],
+    ['lg', 'max-w-(--vs-content-lg)'],
+    ['xl', 'max-w-(--vs-content-xl)'],
+  ])('maxWidth %s ⇒ %s', (maxWidth, cls) => {
+    expect(containerTag(shell({ maxWidth }))).toContain(cls);
+  });
+
+  it('maxWidth full ⇒ không class max-w, vẫn gutter', () => {
+    const c = containerTag(shell({ maxWidth: 'full' }));
+    expect(c).not.toContain('max-w-');
+    expect(c).toContain('px-(--vs-gutter)');
+  });
+
+  it('defaultMaxWidth="full" ⇒ không class max-w khi maxWidth trống', () => {
+    expect(containerTag(shell({ defaultMaxWidth: 'full' }))).not.toContain('max-w-');
+  });
+
+  it('maxWidth tường minh thắng defaultMaxWidth', () => {
+    expect(containerTag(shell({ defaultMaxWidth: 'full', maxWidth: 'lg' }))).toContain(
+      'max-w-(--vs-content-lg)',
+    );
+  });
+
+  it('bleed ⇒ không gutter, không max-w (ảnh tràn viền)', () => {
+    const c = containerTag(shell({ defaultMaxWidth: 'full', bleed: true }));
+    expect(c).not.toContain('px-(--vs-gutter)');
+    expect(c).not.toContain('max-w-');
+  });
+
+  it('as="div" đổi thẻ gốc', () => {
+    expect(shell({ as: 'div' }).startsWith('<div')).toBe(true);
+  });
+});
+
+describe('BlockShell — R3: giá trị lạ/cũ = trống, chuỗi lạ không vào HTML', () => {
+  it.each(['muted', '#ff0000', 'url(x)', 'foreground', 'red;position:fixed'])(
+    'background %j ⇒ không nền',
+    (background) => {
+      const html = shell({ background });
+      expect(rootTag(html)).not.toContain('background-color');
+      expect(html).not.toContain(background);
+    },
+  );
+
+  it.each([['huge'], [''], [42], [null]])('paddingY %j ⇒ như lg', (paddingY) => {
+    const html = shell({ paddingY });
+    expect(rootTag(html)).toContain(`padding-block:${GAP}`);
+    if (typeof paddingY === 'string' && paddingY) expect(html).not.toContain(paddingY);
+  });
+
+  it.each([['xxl'], ['100%'], [7]])('maxWidth %j ⇒ như trống (xl)', (maxWidth) => {
+    const html = shell({ maxWidth });
+    expect(containerTag(html)).toContain('max-w-(--vs-content-xl)');
+    if (typeof maxWidth === 'string') expect(html).not.toContain(maxWidth);
+  });
+
+  it('prop __proto__/constructor không lọt', () => {
+    expect(rootTag(shell({ background: 'constructor', paddingY: '__proto__' }))).toContain(
+      `padding-block:${GAP}`,
+    );
+  });
+});
+
+describe('BlockShell — R2: lồng trong BlockShell khác', () => {
+  const nested = (inner: Partial<BlockShellProps> & Record<string, unknown> = {}) =>
+    shell(
+      {},
+      <BlockShell {...inner}>
+        <p>con</p>
+      </BlockShell>,
+    );
+  /** Thẻ khung thứ hai (con). */
+  const innerRoot = (html: string): string =>
+    [...html.matchAll(/<[^>]*data-vs-shell[^>]*>/g)][1]?.[0] ?? '';
+  const innerContainer = (html: string): string =>
+    [...html.matchAll(/<div[^>]*data-vs-container[^>]*>/g)][1]?.[0] ?? '';
+
+  it('con có data-vs-depth="1"', () => {
+    expect(innerRoot(nested())).toContain('data-vs-depth="1"');
+  });
+
+  it('con trống ⇒ không padding, không gutter, không max-w', () => {
+    const html = nested();
+    expect(innerRoot(html)).not.toContain('padding-block');
+    expect(innerContainer(html)).not.toContain('px-(--vs-gutter)');
+    expect(innerContainer(html)).not.toContain('max-w-');
+  });
+
+  it('con có background ⇒ thêm gutter + padding trong nhỏ (sm)', () => {
+    const html = nested({ background: 'surface' });
+    expect(innerRoot(html)).toContain(`padding-block:calc(${GAP} * 0.4)`);
+    expect(innerContainer(html)).toContain('px-(--vs-gutter)');
+  });
+
+  it('con đặt paddingY tường minh ⇒ theo giá trị đó', () => {
+    expect(innerRoot(nested({ paddingY: 'md' }))).toContain(`padding-block:calc(${GAP} * 0.7)`);
+  });
+
+  it('con đặt maxWidth tường minh ⇒ có max-w', () => {
+    expect(innerContainer(nested({ maxWidth: 'md' }))).toContain('max-w-(--vs-content-md)');
+  });
+
+  it('cháu có data-vs-depth="2"', () => {
+    const html = shell(
+      {},
+      <BlockShell>
+        <BlockShell>
+          <p>cháu</p>
+        </BlockShell>
+      </BlockShell>,
+    );
+    expect(html).toContain('data-vs-depth="2"');
+  });
+});
+
+describe('BlockShell — lớp media + overlay, tone, minHeight', () => {
+  it('media ⇒ lớp absolute inset-0 -z-10 nằm TRƯỚC Container', () => {
+    const html = shell({ media: <img alt="" src="/x.jpg" /> });
+    const layer = html.indexOf('data-vs-media');
+    expect(layer).toBeGreaterThan(-1);
+    expect(layer).toBeLessThan(html.indexOf('data-vs-container'));
+    expect(html).toMatch(/data-vs-media[^>]*class="[^"]*absolute inset-0 -z-10/);
+  });
+
+  it('không media/overlay ⇒ không có lớp media', () => {
+    expect(shell()).not.toContain('data-vs-media');
+  });
+
+  it('media ở depth ≥ 1 ⇒ có gutter như có background', () => {
+    const html = shell(
+      {},
+      <BlockShell media={<img alt="" src="/x.jpg" />}>
+        <p>con</p>
+      </BlockShell>,
+    );
+    const inner = [...html.matchAll(/<div[^>]*data-vs-container[^>]*>/g)][1]?.[0] ?? '';
+    expect(inner).toContain('px-(--vs-gutter)');
+  });
+
+  it('tone="inverse" ⇒ chữ trắng', () => {
+    expect(rootTag(shell({ tone: 'inverse' }))).toContain('text-white');
+  });
+
+  it('minHeight="hero" ⇒ khối có chiều cao tối thiểu, nội dung căn giữa dọc', () => {
+    const root = rootTag(shell({ minHeight: 'hero' }));
+    expect(root).toMatch(/min-h-/);
+    expect(root).toContain('justify-center');
+  });
+});

@@ -309,7 +309,7 @@ Các primitive khác (props tối thiểu, chỉ thêm khi T6 cần):
 | `Badge` | `tone` |
 | `ChromeShell` | `as: 'header'\|'footer'`, dùng `Container` mặc định (`xl` + gutter) |
 
-- [ ] Test trước `src/primitives/block-shell.node.test.tsx` (`renderToStaticMarkup`, môi trường node):
+- [x] Test trước `src/primitives/block-shell.node.test.tsx` (`renderToStaticMarkup`, môi trường node):
   - depth 0, props trống ⇒ có `@container`, padding = `--vs-section-gap`, gutter, `max-w-(--vs-content-xl)`, **không**
     `background-color`
   - `background: 'surface'` ⇒ `background-color:var(--vs-color-surface, #f9fafb)`
@@ -319,15 +319,15 @@ Các primitive khác (props tối thiểu, chỉ thêm khi T6 cần):
   - R2: `BlockShell` trong `BlockShell` ⇒ con có `data-vs-depth="1"`, không padding, không gutter; con có `background` ⇒ có
     gutter + padding trong
   - `defaultMaxWidth="full"` ⇒ không class max-w
-- [ ] Test trước `src/primitives/primitives.node.test.tsx`: `Grid cols` ⇒ đúng class `@`-prefix, không có `md:`/`lg:`;
+- [x] Test trước `src/primitives/primitives.node.test.tsx`: `Grid cols` ⇒ đúng class `@`-prefix, không có `md:`/`lg:`;
       `Button` không label ⇒ `''`, có `target` ⇒ `href` từ ctx mock, có `min-h-11`; `Media` thiếu ảnh ⇒ `''` trên site,
       placeholder khi `editing`; `BlockHeader` trống ⇒ `''`, intro chứa `<script>` bị sanitize; `Heading` có
       `overflow-wrap`; không primitive nào ra class chrome (`STATIC_CHROME_CLASSES`)
-- [ ] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`)
-- [ ] `pnpm --filter @vsite/builder-components lint typecheck` xanh (lint bắt `window`/`document`, enum)
-- [ ] Export primitives qua `src/index.ts` (`builder-renderer` cần `ChromeShell`, `Container`); cập nhật
+- [x] FAIL → hiện thực → PASS (`pnpm --filter @vsite/builder-components test`)
+- [x] `pnpm --filter @vsite/builder-components lint typecheck` xanh (lint bắt `window`/`document`, enum)
+- [x] Export primitives qua `src/index.ts` (`builder-renderer` cần `ChromeShell`, `Container`); cập nhật
       `tests/public-exports.test.ts` nếu nó liệt kê export
-- [ ] Commit `feat(builder-components): primitives BlockShell + bộ khung giao diện (WEBSITE-010 T2, #124, #125)`
+- [x] Commit `feat(builder-components): primitives BlockShell + bộ khung giao diện (WEBSITE-010 T2, #124, #125)`
 
 ### T3: Prop khung trong Registry (bước 3) → **Gate 1**
 

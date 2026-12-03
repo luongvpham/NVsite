@@ -275,6 +275,12 @@ importers:
       '@vsite/theme-engine':
         specifier: workspace:*
         version: link:../theme-engine
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       lexical:
         specifier: 0.53.0
         version: 0.53.0(typescript@5.9.3)

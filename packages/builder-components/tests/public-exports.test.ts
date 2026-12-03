@@ -184,3 +184,12 @@ describe('resolveNavigation (export công khai)', () => {
     expect(resolveNavigation([], [], () => '#')).toEqual([]);
   });
 });
+
+describe('primitives khung (WEBSITE-010 T2)', () => {
+  it('export qua src/index.ts — builder-renderer cần ChromeShell + Container, khối mới cần BlockShell', async () => {
+    const mod: Record<string, unknown> = await import('../src/index');
+    for (const name of ['BlockShell', 'ChromeShell', 'Container', 'Stack', 'Grid', 'Heading', 'Button', 'Card', 'Media']) {
+      expect(typeof mod[name], name).toBe('function');
+    }
+  });
+});

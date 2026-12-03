@@ -32,3 +32,5 @@ export * from './binding/images';
 export * from './binding/resolve-binding';
 export * from './service-price';
 export * from './inspector/BindingBuilder';
+// Primitives khung giao diện (WEBSITE-010, #124, #125): BlockShell + bộ khung cho khối; ChromeShell/Container cho SiteLayout.
+export * from './primitives';
