@@ -226,7 +226,7 @@ S1 không chạm backend và không thêm test Testcontainers. Đã đọc `Docs
 | B4 | Avatar Testimonials lấy ký tự đầu của `name` ("Chị Hoa" ⇒ "C") | Thêm luật bỏ danh xưng |
 | B5 | CtaBand không dùng điểm lấy nét dù manifest bật `allowFocalPoint`: kiểu ảnh sinh ra không có dữ liệu focal | Thêm focal vào kiểu ảnh của tree (đổi Registry) |
 | B6 | "Khối {n}" là thứ tự pre-order trên cả cây, tính cả khối lồng, bắt đầu từ 1. Canvas không hiện số này; người dùng định vị qua "Chọn khối" | Hiện số trên canvas, hoặc đổi cách đếm |
-| B7 | Bốn điểm hỏi người ở điểm dừng trước F9 không được trả lời riêng ⇒ giữ như hiện tại: ô icon/ảnh không dùng vẫn hiện ở Inspector (cần `usesProps` lồng), "Khối n" không hiện trên canvas, chữ cái đầu avatar, comment "Stub ở src/…" trong 7 manifest | Theo dõi ở `00-INDEX` §4 dòng WEBSITE-009 |
+| B7 | Bốn điểm hỏi người ở điểm dừng trước F9 không được trả lời riêng ⇒ giữ như hiện tại: ô icon/ảnh không dùng vẫn hiện ở Inspector (cần `usesProps` lồng), "Khối n" không hiện trên canvas, chữ cái đầu avatar | Theo dõi ở `00-INDEX` §4 dòng WEBSITE-009 |
 
 ### Chưa làm xong / theo dõi
 
@@ -237,5 +237,7 @@ Ghi ở `DesignIdeal/00-INDEX.md` §4 dòng WEBSITE-009, chi tiết trong `revie
 | Commit | Nội dung |
 |---|---|
 | `be55ca4` | fix(WEBSITE-009): sửa theo review toàn nhánh — test schema bắt đúng path, lint chỉ cho `shared/icon.tsx` import `lucide-react` (#123), giữ heading khi 0 item (Steps/Faq/Stats/Testimonials), hiện field bị ẩn khi có lỗi 422, xoá lịch sử undo Lexical sau khi nạp giá trị từ ngoài (lỗi undo ghi nhầm item sau khi đổi thứ tự), Hero eyebrow trim, chữ cái avatar NFC |
+
+Sau đó, người cho phép (2026-12-03) sửa comment "Stub ở src/…, render thật ở S1" trong 7 manifest C1 thành "Render ở src/…" (review W8). Chỉ đổi comment; `registry:lock` không đổi nội dung, `check-additive` OK.
 
 `pnpm test` sau đợt sửa: 10/10 xanh (builder-components 876 + 2 skip có sẵn · portal 466 · renderer 46).

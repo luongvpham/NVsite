@@ -2,7 +2,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — các bước theo thứ tự; số thứ tự do component tự đánh, không phải prop. Item thiếu `title` ⇒ site bỏ
- * item (plan §7 R2). Stub ở src/steps/, render thật ở S1.
+ * item (plan §7 R2). Render ở src/steps/ (WEBSITE-009 S1).
  */
 export default {
   type: 'Steps',

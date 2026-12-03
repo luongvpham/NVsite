@@ -2,8 +2,8 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — lời chứng thực do shop TỰ NHẬP trong builder. KHÔNG phải `Review`: không đọc dữ liệu đánh giá, không
- * có số sao (CLAUDE.md gốc, bảng từ vựng). `quote` là text thường nhiều dòng, không richText (plan G4). Stub ở
- * src/testimonials/, render thật ở S1.
+ * có số sao (CLAUDE.md gốc, bảng từ vựng). `quote` là text thường nhiều dòng, không richText (plan G4). Render ở
+ * src/testimonials/ (WEBSITE-009 S1).
  */
 export default {
   type: 'Testimonials',

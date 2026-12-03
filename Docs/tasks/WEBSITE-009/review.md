@@ -32,7 +32,7 @@ thiếu `variantDescriptions`. → **Đã sửa:** banner `07` thêm WEBSITE-009
 | W5 | Việc theo dõi trỏ "00-INDEX §4 dòng WEBSITE-009" nhưng dòng chưa có | **Đã thêm** dòng §4 |
 | W6 | Dòng WEBSITE-007 ở 00-INDEX §4 còn mục #3 (ServiceGrid `source`) đã đóng ở CATALOG-001 | **Đã sửa** 00-INDEX §4 và `WEBSITE-007/changelog.md` #3 |
 | W7 | F9 tick "chỉ bằng kéo-thả" nhưng trang được ghi thẳng vào `page_draft` | **Ghi lệch** ở changelog S1 (ai chốt = người, vì người yêu cầu seed qua DB). Phần "khối vừa thả thấy/chọn/xoá được" có test portal F6 phủ |
-| W8 | Comment "Stub ở src/…, render thật ở S1" còn trong 7 manifest | **Chưa sửa, chờ người.** Registry đóng băng sau cổng; người dặn không đổi manifest. Chỉ là comment, lock không chụp |
+| W8 | Comment "Stub ở src/…, render thật ở S1" còn trong 7 manifest | **Đã sửa sau khi người cho phép (2026-12-03):** chỉ đổi comment thành "Render ở src/…"; `registry:lock` không đổi nội dung, `check-additive` OK |
 
 ## Suggestion
 
@@ -57,7 +57,7 @@ thiếu `variantDescriptions`. → **Đã sửa:** banner `07` thêm WEBSITE-009
 | FeatureGrid02 không có gợi ý khi item thiếu ảnh | Theo dõi | Gộp với `usesProps` lồng |
 | CtaBand chỉ `cta2` ⇒ nút viền | Đóng | Sửa ở F4 |
 | Steps số bước `aria-hidden` | Đóng | Sửa ở F3 |
-| Comment "Stub" trong 7 manifest | Chờ người | W8 |
+| Comment "Stub" trong 7 manifest | Đóng | W8, người cho phép sửa |
 | Avatar lấy ký tự đầu ("Chị Hoa" ⇒ "C") | Theo dõi | B4; phần NFC đã sửa |
 | figcaption Testimonials02 căn trái | Bỏ | Thẩm mỹ, người đã xem ở F9 |
 | `<b>` ⇒ `<strong>` ở F4 | Bỏ | Profile là contract |
@@ -117,4 +117,4 @@ thiếu `variantDescriptions`. → **Đã sửa:** banner `07` thêm WEBSITE-009
   - Re-review có giới hạn: 8/8 ADDRESSED, không lỗi Critical/Important mới.
   - `pnpm test` toàn repo 10/10 xanh: builder-components 876 (2 skip có sẵn), portal 466, renderer 46.
 - **Tài liệu:** C1 (banner `07`), W3 (DECISIONS), W5 (00-INDEX §4), W6 (WEBSITE-007 #3), W7 (lệch F9 ở changelog), banner #123 thêm lint.
-- **Chờ người:** W8 (comment manifest).
+- **W8:** người cho phép sửa comment manifest; đã sửa, lock không đổi.

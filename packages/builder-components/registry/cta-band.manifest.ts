@@ -2,7 +2,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — dải kêu gọi hành động, một hoặc hai nút. `image` chỉ CtaBand02 dùng; 02 thiếu ảnh thì lùi về nền màu
- * theme. Stub ở src/cta-band/, render thật ở S1.
+ * theme. Render ở src/cta-band/ (WEBSITE-009 S1).
  */
 export default {
   type: 'CtaBand',

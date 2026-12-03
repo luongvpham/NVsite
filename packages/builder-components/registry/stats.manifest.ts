@@ -2,7 +2,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — chỉ số ngắn. `value` là text (vd. "10+", "98%"), không phải number (plan G4). Item thiếu `value` ⇒
- * site bỏ item (plan §7 R2). Stub ở src/stats/, render thật ở S1.
+ * site bỏ item (plan §7 R2). Render ở src/stats/ (WEBSITE-009 S1).
  */
 export default {
   type: 'Stats',

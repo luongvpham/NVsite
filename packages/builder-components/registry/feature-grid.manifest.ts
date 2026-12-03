@@ -3,7 +3,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 /**
  * WEBSITE-009 R3 — lưới thẻ điểm nổi bật. FeatureGrid01 hiện `icon` của item (bộ đóng #123), FeatureGrid02 hiện
  * `image`; dữ liệu item giữ nguyên khi đổi variant (plan §7 R5). Item thiếu `title` ⇒ site bỏ item, còn 0 item ⇒ không
- * render khối (plan §7 R1–R2). Stub ở src/feature-grid/, render thật ở S1.
+ * render khối (plan §7 R1–R2). Render ở src/feature-grid/ (WEBSITE-009 S1).
  */
 export default {
   type: 'FeatureGrid',

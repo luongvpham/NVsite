@@ -2,7 +2,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — hỏi đáp. Faq01 là accordion bằng `<details>`: không JS, isomorphic (#23). Item thiếu `question` ⇒
- * site bỏ item (plan §7 R2). Stub ở src/faq/, render thật ở S1.
+ * site bỏ item (plan §7 R2). Render ở src/faq/ (WEBSITE-009 S1).
  */
 export default {
   type: 'Faq',

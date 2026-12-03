@@ -2,7 +2,7 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 
 /**
  * WEBSITE-009 R3 — chia đôi ảnh–chữ. Một preset `1200x1200,inside` cho cả hai variant: ImageText02 phủ kín nửa khối
- * bằng CSS `object-fit: cover`, không thêm preset (plan G3). Stub ở src/image-text/, render thật ở S1.
+ * bằng CSS `object-fit: cover`, không thêm preset (plan G3). Render ở src/image-text/ (WEBSITE-009 S1).
  */
 export default {
   type: 'ImageText',
