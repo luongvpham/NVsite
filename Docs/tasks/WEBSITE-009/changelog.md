@@ -1,6 +1,6 @@
 # WEBSITE-009 — changelog (Bước C1: thư viện component đợt 2, phần 1)
 
-> Trạng thái: **S0 (Registry) xong 2026-12-03, đang chờ người duyệt cổng Registry.** S1 (FE) chưa mở.
+> Trạng thái: **S0 (Registry) xong, người duyệt cổng Registry 2026-12-03** (giữ nguyên như đề xuất, gồm 4 câu hỏi bên dưới). S1 (FE) chưa mở.
 > Plan: `plan.md` (duyệt 2026-12-02) · quyết định #122, #123.
 
 ## S0 — Registry (R1–R4)
@@ -113,6 +113,9 @@ Ghi chú môi trường khi chạy test:
 | A7 | `CtaBand.requiresProps` có `cta` là group. BE coi group khác null là đủ, nên `cta: {}` vẫn publish được. Không sửa BE (R3 ở §7 giữ nguyên hành vi BE); F2 sẽ ẩn nút không có `label` | Thêm kiểm field trong group (đổi `RequiredPropsChecker`) |
 
 ### Câu hỏi cho cổng Registry
+
+> **Người duyệt 2026-12-03 ("ok. duyệt"), không yêu cầu sửa** ⇒ cả 4 câu giữ nguyên như hiện tại: `columns` là `select` chuỗi; FAQ `maxItems` 30 và câu mô tả giữ nguyên; cách gọi khối thay thế giữ dạng trộn; giữ 39 icon.
+
 
 1. **`FeatureGrid.columns`** nên giữ `select` chuỗi (theo bảng) hay đổi sang `number` 2–4 như Gallery và ServiceGrid? Sau khi duyệt, đổi sẽ là breaking.
 2. **FAQ:** mô tả nói "nhiều hơn 10 câu thì tách trang riêng", nhưng `maxItems` là 30. Nên hạ `maxItems` hay đổi ngưỡng trong câu?
