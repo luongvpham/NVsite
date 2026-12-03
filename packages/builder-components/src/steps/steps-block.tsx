@@ -48,9 +48,9 @@ function StepCard({ item, number, row }: { item: StepItem; number: number; row: 
 
   return (
     <li className={row ? 'flex flex-1 flex-col gap-3' : 'flex gap-4'}>
+      {/* Không aria-hidden: danh sách đã bỏ marker, công nghệ hỗ trợ đọc thứ tự bước từ số này. */}
       <span
         data-step-number
-        aria-hidden
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold"
         style={{ backgroundColor: colorVar('primary'), color: colorVar('background'), fontFamily: headingFontVar }}
       >

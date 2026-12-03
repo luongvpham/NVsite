@@ -49,6 +49,11 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(none.container.innerHTML).toBe('');
   });
 
+  it('số thứ tự bước không bị ẩn khỏi công nghệ hỗ trợ (danh sách đã bỏ marker)', () => {
+    const { container } = renderWith(Component, { items: [{ title: 'Tư vấn' }] });
+    expect(container.querySelector('[data-step-number]')?.hasAttribute('aria-hidden')).toBe(false);
+  });
+
   it('item thiếu title: editor vẫn hiện item với chữ gợi ý (R2)', () => {
     const { container } = renderWith(
       Component,

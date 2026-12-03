@@ -1,0 +1,114 @@
+import { colorVar, headingFontVar, radiusVar, shadowVar } from '@vsite/theme-engine';
+import type { TestimonialsProps } from '../../generated/component-types';
+import { useRenderContext } from '../context';
+import { EmptyBlockHint } from '../shared/empty-block-hint';
+
+type TestimonialItem = NonNullable<TestimonialsProps['items']>[number];
+
+/** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
+const BLOCK_LABEL = 'Lời chứng thực';
+
+/** Khớp manifest `items[].avatar.preset` (CLAUDE.md package, invariant 7) — test so với manifest. */
+const AVATAR_PRESET = '96x96,cover';
+
+const hasQuote = (item: TestimonialItem) => Boolean(item.quote?.trim());
+
+/**
+ * Khung chung của Testimonials01/02; `large`: trích dẫn lớn xếp dọc (02), không thì lưới thẻ (01).
+ * Lời chứng thực do shop TỰ NHẬP — KHÔNG phải `Review`: không đọc dữ liệu đánh giá, không có số sao (CLAUDE.md gốc).
+ * `quote` là text thường nhiều dòng (plan G4): in nguyên văn, giữ xuống dòng bằng `whitespace-pre-line`.
+ * R2: site bỏ item thiếu `quote`, còn 0 item ⇒ không render; editor vẫn hiện item với chữ gợi ý.
+ */
+export function TestimonialsBlock({ heading, items, large }: TestimonialsProps & { large: boolean }) {
+  const ctx = useRenderContext();
+  const visible = (items ?? []).filter((item) => ctx.editing || hasQuote(item));
+  if (visible.length === 0) return <EmptyBlockHint label={BLOCK_LABEL} />;
+
+  return (
+    <div style={{ color: colorVar('text') }}>
+      {heading ? (
+        <h2 className={`mb-6 text-2xl font-semibold ${large ? 'text-center' : ''}`.trim()} style={{ fontFamily: headingFontVar }}>
+          {heading}
+        </h2>
+      ) : null}
+      <div
+        data-testimonials
+        className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
+      >
+        {visible.map((item, i) => (
+          <TestimonialCard key={i} item={item} large={large} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TestimonialCard({ item, large }: { item: TestimonialItem; large: boolean }) {
+  const name = item.name?.trim();
+  const cardStyle = large
+    ? undefined
+    : {
+        borderColor: colorVar('border'),
+        backgroundColor: colorVar('surface'),
+        borderRadius: radiusVar,
+        boxShadow: shadowVar,
+      };
+
+  return (
+    <figure className={large ? 'text-center' : 'flex flex-col gap-4 border p-5'} style={cardStyle}>
+      <blockquote className={`whitespace-pre-line ${large ? 'text-xl italic md:text-2xl' : ''}`.trim()}>
+        {hasQuote(item) ? (
+          item.quote
+        ) : (
+          <span className="italic" style={{ color: colorVar('textMuted') }}>
+            Chưa có lời trích
+          </span>
+        )}
+      </blockquote>
+      {name || item.avatar ? (
+        <figcaption className={`flex items-center gap-3 ${large ? 'mt-6 justify-center' : ''}`.trim()}>
+          <Avatar avatar={item.avatar} name={name} />
+          {name ? (
+            <span className="text-left">
+              <span className="block font-semibold" style={{ fontFamily: headingFontVar }}>
+                {name}
+              </span>
+              {item.role ? (
+                <span className="block text-sm" style={{ color: colorVar('textMuted') }}>
+                  {item.role}
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+/** Ảnh đại diện qua `ctx.resolveImage` đúng preset; không có ảnh ⇒ chữ cái đầu của `name`; không có cả hai ⇒ không vẽ. */
+function Avatar({ avatar, name }: { avatar: TestimonialItem['avatar']; name: string | undefined }) {
+  const ctx = useRenderContext();
+  if (avatar) {
+    return (
+      <img
+        src={ctx.resolveImage(avatar.imageId, AVATAR_PRESET)}
+        alt={avatar.alt ?? ''}
+        className="h-12 w-12 shrink-0 rounded-full object-cover"
+        loading="lazy"
+      />
+    );
+  }
+  const initial = name ? Array.from(name)[0]?.toLocaleUpperCase('vi') : undefined;
+  if (!initial) return null;
+  return (
+    <span
+      data-avatar-initial
+      aria-hidden
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-semibold"
+      style={{ backgroundColor: colorVar('primary'), color: colorVar('background'), fontFamily: headingFontVar }}
+    >
+      {initial}
+    </span>
+  );
+}
