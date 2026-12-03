@@ -87,6 +87,18 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
   });
 });
 
+describe.each(VARIANTS)('%s — kiểu nút', (_key, Component) => {
+  it('nút hiện đầu tiên là nút chính (kể cả khi chỉ có cta2); nút sau chỉ có viền', () => {
+    const only = renderWith(Component, { heading: 'x', cta2: { label: 'Nhắn Zalo' } }).container.querySelectorAll('a');
+    expect(only).toHaveLength(1);
+    expect(only[0]?.getAttribute('style')).toContain('background-color');
+    const both = renderWith(Component, { heading: 'x', cta: { label: 'A' }, cta2: { label: 'B' } }).container.querySelectorAll('a');
+    expect(both[0]?.getAttribute('style')).toContain('background-color');
+    expect(both[1]?.getAttribute('style')).not.toContain('background-color');
+    expect(both[1]?.getAttribute('style')).toContain('border');
+  });
+});
+
 describe('CtaBand01 — nền màu theme', () => {
   it('nền primary; bỏ qua image (không thuộc usesProps của 01)', () => {
     const calls: string[] = [];

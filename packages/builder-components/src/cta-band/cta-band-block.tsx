@@ -16,7 +16,7 @@ const IMAGE_PRESET = '1600x600,cover';
 /**
  * Khung chung của CtaBand01/02. Có `image` (chỉ CtaBand02 truyền) ⇒ ảnh nền phủ lớp tối, chữ trắng; không có ⇒ nền màu
  * primary của theme (CtaBand01, và CtaBand02 thiếu ảnh lùi về đúng giao diện này).
- * Nút không có `label` bị ẩn (cả `cta` và `cta2`); không có tiêu đề, mô tả (sau sanitize) lẫn nút nào ⇒ khối rỗng (R1).
+ * Nút không có `label` bị ẩn (cả `cta` và `cta2`), nút hiện đầu tiên là nút chính; không có tiêu đề, mô tả (sau sanitize) lẫn nút nào ⇒ khối rỗng (R1).
  */
 export function CtaBandBlock({ heading, text, cta, cta2, image }: CtaBandProps) {
   const ctx = useRenderContext();
@@ -54,7 +54,7 @@ export function CtaBandBlock({ heading, text, cta, cta2, image }: CtaBandProps) 
                 key={i}
                 href={button.target ? ctx.resolveUrl(button.target) : '#'}
                 className="inline-block px-5 py-2 font-medium"
-                style={buttonStyle(button === cta, Boolean(imageUrl))}
+                style={buttonStyle(i === 0, Boolean(imageUrl))}
               >
                 {button.label}
               </a>
@@ -66,7 +66,7 @@ export function CtaBandBlock({ heading, text, cta, cta2, image }: CtaBandProps) 
   );
 }
 
-/** Nút chính nổi trên nền (nền màu ⇒ nút màu nền chữ primary; ảnh ⇒ nút primary); nút phụ chỉ có viền theo màu chữ. */
+/** Nút hiện đầu tiên là nút chính (kể cả khi chỉ có `cta2`). Nút chính nổi trên nền (nền màu ⇒ nút màu nền chữ primary; ảnh ⇒ nút primary); nút phụ chỉ có viền theo màu chữ. */
 function buttonStyle(primary: boolean, onImage: boolean): CSSProperties {
   if (!primary) return { border: '1px solid currentColor', borderRadius: radiusVar };
   return onImage
