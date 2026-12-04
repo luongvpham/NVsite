@@ -1,6 +1,6 @@
 # WEBSITE-010 — Bộ khung component thống nhất + `apps/lab`
 
-> **Đã chốt 2026-12-03 — chưa code** (người duyệt plan + giả định A1–A14 theo đề xuất)
+> **Đã chốt 2026-12-03 · đã code T1–T8, chờ Gate 2 (2026-12-04)** (người duyệt plan + giả định A1–A14 theo đề xuất)
 >
 > **Lane C.** Chạm Component Registry (13 manifest + `registry.lock.json`), thêm app mới `apps/lab`, đổi gốc DOM của mọi
 > component builder và `SiteLayout`. Không chạm OpenAPI.
@@ -453,12 +453,12 @@ bản sao tạm (invariant 2 package).
 
 ## 11. Đóng task (trước Gate 2)
 
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` toàn monorepo; `dotnet test backend/tests/ComponentSchemaTests`
-- [ ] Smoke app thật: `apps/web` render trang mẫu, Playwright bắt console — không cảnh báo hydration; Portal editor kéo
+- [x] `pnpm typecheck && pnpm lint && pnpm test` toàn monorepo; `dotnet test backend/tests/ComponentSchemaTests`
+- [ ] Smoke app thật (**chưa chạy được** — không Redis/Docker daemon, portal cần đăng nhập; xem changelog §11): `apps/web` render trang mẫu, Playwright bắt console — không cảnh báo hydration; Portal editor kéo
       cửa sổ hẹp/rộng ⇒ lưới FeatureGrid đổi cột theo canvas
-- [ ] `Docs/DOCKER-TEST-DEBT.md`: đọc; task không có test Testcontainers mới (dự kiến không ghi gì, nói rõ trong changelog)
-- [ ] `change-reviewer` toàn nhánh → `review.md` (kèm "Ma sát quy trình")
-- [ ] #124–#127 → trạng thái thật ở `DECISIONS.md` theo kết quả Gate 2
+- [x] `Docs/DOCKER-TEST-DEBT.md`: đọc; task không có test Testcontainers mới (dự kiến không ghi gì, nói rõ trong changelog)
+- [x] `change-reviewer` toàn nhánh → `review.md` (kèm "Ma sát quy trình")
+- [x] #124–#127 → trạng thái thật ("đã code, chờ Gate 2"; chốt lại sau Gate 2) ở `DECISIONS.md` theo kết quả Gate 2
 
 ## 12. Giả định tôi đã tự đặt (chưa hỏi, cần duyệt)
 

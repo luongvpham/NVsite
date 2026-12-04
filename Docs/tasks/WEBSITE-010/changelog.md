@@ -228,3 +228,64 @@
   ở mọi variant × fixture × site/editor; nợ đã biết `VIEWPORT_DEBT` = ImageText01/02, ServiceHighlight01, Steps02,
   Testimonials01/02 (chưa dựng lại bằng primitives) — danh sách chỉ co (khối hết nợ mà còn tên ⇒ đỏ). Fixture mới
   `ImageText.withImage` (ảnh + `imagePosition: right`) để lộ lưới 2 cột của ImageText.
+
+## §11 — Đóng task (2026-12-04)
+
+- **Toàn monorepo** (sau T8, `db7f207`): `pnpm typecheck` 12/12, `pnpm lint` 12/12, `pnpm test` 11/11 — builder-components 1185
+  + 2 skipped, renderer 51, portal 466, web 282, lab 23, builder-core 140, theme-engine 55, api-sdk 29, shared 10.
+  `dotnet test backend/tests/ComponentSchemaTests --artifacts-path .superpowers/be-artifacts` 177/177.
+- **`Docs/DOCKER-TEST-DEBT.md`:** đã đọc — mục Pending rỗng; task không thêm test Testcontainers nào ⇒ không ghi gì.
+- **Smoke app thật — CHƯA CHẠY ĐƯỢC.** `Vsite.Api` build từ nhánh lên `:5270`, `apps/web` dev lên `:3000`
+  (`API_ORIGIN`/`ROOT_DOMAIN` như WEBSITE-007), nhưng máy không có Redis (`:6379`) và Docker daemon không chạy ⇒ mọi request
+  site 500 (`RedisConnectionException` ở tenant resolution) ⇒ web 502. Portal editor còn cần đăng nhập người. Đã tắt các server
+  đã bật, không đụng tiến trình khác. Thay thế một phần: lab `narrow` (khối trong cột 360px giữa trang 1440 — container query
+  đổi theo khối), `ssr-hydrate.test.tsx` (hydrate không lệch). **Còn phải làm cùng người** (máy có Docker): `docker compose up`
+  Redis → API + web → mở `smokef21793979477503.vsite.local:3000` bắt console (không cảnh báo hydration); Portal editor kéo
+  cửa sổ hẹp/rộng ⇒ lưới FeatureGrid đổi cột theo canvas, khối không co về 0 (`container-type: inline-size`, review W4).
+- **Review toàn nhánh** (`change-reviewer`) ⇒ `review.md`: 0 lỗi bảo mật/ranh giới; C1 + W1–W5 + S1–S10. Xử lý bên dưới.
+
+### Sau review
+
+- **W1 + S2** — `shell-coverage.node.test.tsx`: test "bỏ lề riêng" giờ kiểm **phần tử đầu tiên trong `[data-vs-container]`**
+  (cả site lẫn editor) không có `px-*`/`py-1x`/`max-w-4xl|6xl` (trước chỉ kiểm thẻ gốc — luôn là BlockShell, rỗng nghĩa).
+  Ngoại lệ có lý do `OWN_FRAME_OK` = CtaBand01/02 (dải màu cần lề trong, ruling T4) — ca ngoại lệ khẳng định regex có bắt
+  `px-6`, nên test không rỗng nghĩa. Ca "3 prop hiệu lực" kiểm `max-w` trên thẻ container, không trên toàn HTML.
+- **S1** — `tests/public-exports.test.ts`: `src/index.ts` không export `FIXTURES`/`fixturesFor`/`FIXTURE_BINDING_DATA` (A14).
+- **S4** — `Media` thêm `priority` (`loading=eager` + `fetchPriority=high`); Hero01/02 dùng (test trước: 3 ca đỏ). Trước T6
+  Hero01 là `background-image` tải ngay; T6 vô tình làm lười ⇒ chậm LCP. React 19 sinh thêm `<link rel="preload" as="image"
+  fetchPriority="high">` (SSR cả tài liệu thì nằm ở `<head>`). **Snapshot SSR** (`ssr-hydrate.node`, 2 snapshot có Hero, `-u`):
+  2 ảnh Hero `loading="lazy"` → `loading="eager" fetchPriority="high"` + 2 thẻ preload — không đổi gì khác.
+  `shell-coverage` `rootTag` bỏ qua preload đứng đầu.
+- **S3** — `shoot.mjs --only` kiểm tên với type đọc từ manifest (tên lạ ⇒ lỗi, không chụp); `--only SiteLayout` = chỉ `#/site`
+  (thay mẹo `--only None --site` dùng ở T7).
+- **S9** — `new-block.ts` ghi tất cả hoặc không: lỗi giữa chừng ⇒ gỡ file đã ghi + thư mục mới.
+- **S7** — `packages/builder-renderer/CLAUDE.md`: luật header/footer qua `ChromeShell`, không `px-*` riêng.
+- **S5** — Hero02 bỏ `min-h-[400px]` cũ (chiều cao theo nội dung + ảnh 4/3); ghi thêm ở đây, cạnh ý "thiếu ảnh không còn ô
+  `surface`" của T6.
+- **S6** — `--vs-gutter: clamp(1rem, 4vw, 2rem)` theo viewport là **có chủ đích**: header/footer (ngoài khối) dùng cùng gutter
+  nên mép luôn thẳng; trong canvas hẹp gutter vẫn theo cửa sổ — chấp nhận, ghi ở đây.
+- **S10** — `BlockHeader` sanitize `intro` hai lần: không sửa (đúng, chỉ tốn công; sanitize là thuần, kết quả như nhau).
+- **C1** — `DesignIdeal/07` §8.2 viết đè: props Section = `...shellProps({ maxWidthDefault: 'xl' })` + bảng 3 prop khung; banner
+  thêm WEBSITE-010, Changelog trỏ file này, Stale ghi §8.1/§8.3–8.5 chưa vẽ 3 prop khung; `pnpm gen:doc-index`.
+- **W5** — DECISIONS #124–#127: "✅ Đã code (WEBSITE-010, chờ Gate 2)" + test giữ.
+- **W3** — `00-INDEX.md` §4: "Cần bạn chốt" (overlay Hero, màu chữ theo nền, sanitize-html→postcss) + "Nợ" (smoke, `VIEWPORT_DEBT`,
+  10 khối, font theme).
+- **W4** — mục §11 này.
+- **W2 — chờ người:** `overlayOpacity` của Hero đổi nghĩa (scrim cố định cộng thêm) — không tự quyết; ghi ở "Chưa làm xong".
+- Sau sửa: builder-components 1189 + 2 skipped, renderer 51, lab 23, web 282, portal 466; typecheck + lint các package chạm xanh.
+
+## Chưa làm xong / theo dõi
+
+1. **Smoke app thật** (§11) — xem trên; cần máy có Redis/Docker + người đăng nhập portal.
+2. **W2 — người chốt:** Hero `overlayOpacity` giờ là "độ tối thêm" trên scrim cố định (0 vẫn tối 45–70% để chữ đọc được trên ảnh
+   sáng — R8; mặc định 35 tối hơn trước). Lựa chọn: (a) chấp nhận như hiện tại; (b) scrim giảm khi `overlayOpacity` tăng
+   (tổng độ tối gần như cũ ở 35, vẫn giữ sàn cho R8); (c) đổi Registry (prop mới) — không làm trong task này. Eyebrow ở
+   overlay 0 chỉ 3.65:1 (chữ nhỏ < 4.5) — cũng cần chấp nhận hoặc nâng sàn scrim.
+3. **`BlockShell` không đổi màu chữ theo `background`** (có từ trước, thấy ở lab `#/site`): Section nền `primary` + chữ `text` ≈
+   2.7:1. Cần quyết định ánh xạ nền → tone chữ (vd. `primary`/`secondary` ⇒ chữ `background`) — chạm #124.
+4. **`sanitize-html` kéo `postcss`** (`path`/`fs`/`url`/`source-map-js`) vào bundle trình duyệt portal/web/lab — có sẵn, chạm #67
+   (sanitize hai lớp), nhạy bảo mật ⇒ cần người quyết hướng (vd. sanitizer phía client khác, chỉ sanitize HTML không CSS).
+5. **`VIEWPORT_DEBT`** 6 variant + 10 khối chưa dựng lại bằng primitives (cỡ chữ/khoảng cách cứng — invariant 12 một phần).
+6. **Font theme chưa nạp** (plan §2 phát hiện 8 / A13): theme serif vẽ dấu tiếng Việt rời ở font dự phòng.
+7. **Hero mặc định `maxWidth: full`** (Registry #124): chữ Hero bám gutter, không thẳng mép logo ở màn rộng (lab `#/site` @1440:
+   x=32 vs x=112) — đúng thiết kế đã chốt; shop chọn `xl` thì thẳng mép. Nếu muốn mặc định thẳng mép thì đổi Registry (Gate 1).

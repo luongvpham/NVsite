@@ -29,8 +29,21 @@ function render(
   );
 }
 
-/** Thẻ mở đầu tiên của HTML = phần tử gốc của variant. */
-const rootTag = (html: string) => /^<[^>]+>/.exec(html)?.[0] ?? '';
+/**
+ * Thẻ mở đầu tiên của HTML = phần tử gốc của variant. Bỏ qua `<link rel="preload">` React 19 tự sinh cho ảnh
+ * `fetchPriority="high"` (Hero) — khi SSR cả tài liệu nó được nhấc lên `<head>`, không phải con của khối.
+ */
+const rootTag = (html: string) =>
+  /^(?:<link rel="preload"[^>]*\/>)*(<[^>]+>)/.exec(html)?.[1] ?? '';
+/** Thẻ mở `[data-vs-container]` đầu tiên = lớp nội dung của khung (không lẫn `max-w` của BlockHeader/Hero căn giữa). */
+const containerTag = (html: string) => /<div data-vs-container=""[^>]*>/.exec(html)?.[0] ?? '';
+/** Thẻ mở ngay sau lớp nội dung = phần tử đầu tiên của khối nằm trong khung. */
+const firstChildTag = (html: string) =>
+  /<div data-vs-container=""[^>]*>(<[a-z][^>]*>)/.exec(html)?.[1] ?? '';
+/** Lề/bề rộng riêng kiểu khối cũ — trong khung thì chồng lên gutter/maxWidth (lệch mép với header/footer). */
+const OWN_FRAME = /class="[^"]*\b(px-\d+|py-1\d|max-w-(4xl|6xl))\b/;
+/** Ngoại lệ có lý do: dải CtaBand là thẻ màu bên trong khung, cần lề trong để chữ không dính mép màu (ruling T4). */
+const OWN_FRAME_OK = new Set(['CtaBand/CtaBand01', 'CtaBand/CtaBand02']);
 
 /** Khối mặc định tràn viền (data-needs §1). Section02 luôn tràn viền. */
 const FULL_BY_DEFAULT = /^(Hero|CtaBand)\/|^Section\/Section02$/;
@@ -67,12 +80,23 @@ describe('mọi variant: gốc là BlockShell', () => {
     const root = rootTag(html);
     expect(root).toContain('background-color:var(--vs-color-surface');
     expect(root).toContain('padding-block:calc(var(--vs-section-gap, 4rem) * 0.4)');
-    if (key !== 'Section/Section02') expect(html).toContain('max-w-(--vs-content-md)');
+    if (key !== 'Section/Section02') expect(containerTag(html)).toContain('max-w-(--vs-content-md)');
   });
 
-  it.each(KEYS)('%s: bỏ padding/bề rộng gốc cũ (px-6, max-w-4xl/6xl)', (key) => {
-    const root = rootTag(render(key));
-    expect(root).not.toMatch(/\b(px-6|py-12|max-w-(4xl|6xl))\b/);
+  it.each(KEYS.filter((key) => !OWN_FRAME_OK.has(key)))(
+    '%s: phần tử đầu trong khung không tự đặt lề/bề rộng (px-*, py-1x, max-w-4xl/6xl)',
+    (key) => {
+      for (const editing of [false, true]) {
+        const html = render(key, undefined, { editing });
+        expect(containerTag(html), key).not.toBe('');
+        expect(firstChildTag(html)).not.toMatch(OWN_FRAME);
+        expect(html).not.toMatch(/\bmax-w-(4xl|6xl)\b/);
+      }
+    },
+  );
+
+  it.each([...OWN_FRAME_OK])('%s (ngoại lệ): vẫn có lề trong — hết lý do thì gỡ khỏi OWN_FRAME_OK', (key) => {
+    expect(firstChildTag(render(key))).toMatch(OWN_FRAME);
   });
 });
 

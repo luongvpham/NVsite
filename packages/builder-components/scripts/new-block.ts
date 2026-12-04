@@ -10,7 +10,7 @@
  * thay đổi contract, người duyệt (Gate 1). Script in các bước tiếp theo.
  * Tên sai hoặc type đã có ⇒ thoát mã 1, không ghi file nào. Đường dẫn qua `scripts/lib/paths.ts` (test chạy trên bản sao).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { REGISTRY_DIR, SRC_DIR } from './lib/paths';
 
@@ -196,14 +196,25 @@ function main(argv: string[]): number {
   }
   const kebab = toKebabCase(type);
   const files = blockFiles(type);
-  for (const [rel, content] of Object.entries(files)) {
-    const target = rel.startsWith('registry/')
-      ? path.join(REGISTRY_DIR, rel.slice('registry/'.length))
-      : path.join(SRC_DIR, rel.slice('src/'.length));
-    mkdirSync(path.dirname(target), { recursive: true });
-    writeFileSync(target, content, { flag: 'wx' });
-    console.log(`  + ${rel}`);
+  const componentDir = path.join(SRC_DIR, kebab);
+  const written: string[] = [];
+  try {
+    for (const [rel, content] of Object.entries(files)) {
+      const target = rel.startsWith('registry/')
+        ? path.join(REGISTRY_DIR, rel.slice('registry/'.length))
+        : path.join(SRC_DIR, rel.slice('src/'.length));
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, content, { flag: 'wx' });
+      written.push(target);
+    }
+  } catch (err) {
+    // Tất cả hoặc không: một file lỗi (trùng do chạy đồng thời, quyền ghi) ⇒ gỡ những file đã ghi + thư mục mới tạo.
+    for (const f of written) rmSync(f, { force: true });
+    rmSync(componentDir, { recursive: true, force: true });
+    console.error(`[new:block] Ghi file lỗi: ${(err as Error).message}. Đã gỡ các file vừa ghi.`);
+    return 1;
   }
+  for (const rel of Object.keys(files)) console.log(`  + ${rel}`);
   console.log(`
 [new:block] Đã tạo khung khối ${type}. Tiếp theo:
   1. Sửa registry/${kebab}.manifest.ts: label, description (câu "Dùng khi … Không dùng khi …"), category, icon, prop thật.

@@ -18,7 +18,7 @@ export default function Hero02({ image, align, ...props }: HeroProps) {
         className={`grid grid-cols-1 items-center gap-(--vs-stack-lg) ${split ? '@3xl:grid-cols-2' : ''}`}
       >
         <HeroContent {...props} align={align} />
-        <Media image={image} preset={HERO_IMAGE_PRESET} ratio="4/3" />
+        <Media image={image} preset={HERO_IMAGE_PRESET} ratio="4/3" priority />
       </div>
     </BlockShell>
   );

@@ -193,3 +193,12 @@ describe('primitives khung (WEBSITE-010 T2)', () => {
     }
   });
 });
+
+describe('fixtures không vào bề mặt công khai (A14, WEBSITE-010)', () => {
+  it('src/index.ts không export dữ liệu mẫu — apps/web import package này, fixture không được lọt vào bundle khách', async () => {
+    const mod = (await import('../src/index')) as Record<string, unknown>;
+    for (const name of ['FIXTURES', 'fixturesFor', 'FIXTURE_BINDING_DATA']) expect(mod, name).not.toHaveProperty(name);
+    const source = readFileSync(path.join(import.meta.dirname, '..', 'src', 'index.ts'), 'utf8');
+    expect(source).not.toMatch(/from '\.\/fixtures'|from '\.\/[\w-]+\/[\w-]+\.fixtures'/);
+  });
+});

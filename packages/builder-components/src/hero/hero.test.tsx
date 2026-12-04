@@ -117,6 +117,13 @@ describe.each(VARIANTS)('%s — khung giao diện (WEBSITE-010 T6)', (_key, Comp
     cta2: { label: 'Bảng giá' },
   };
 
+  it('ảnh Hero tải ngay, ưu tiên cao — thường là khối đầu trang (LCP; trước T6 là background-image tải ngay)', () => {
+    const { container } = renderWith(Component, { title: 'Chào', image: { imageId: 'a' } });
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('loading')).toBe('eager');
+    expect(img?.getAttribute('fetchpriority')).toBe('high');
+  });
+
   it('tiêu đề là h1 cỡ display, font heading, xuống dòng được với chuỗi dài (R4)', () => {
     const h1 = renderWith(Component, full).container.querySelector('h1');
     expect(h1?.className).toContain('text-vs-display');

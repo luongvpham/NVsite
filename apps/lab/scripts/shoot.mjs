@@ -2,11 +2,12 @@
 //
 //   node apps/lab/scripts/shoot.mjs [--only Hero,FeatureGrid] [--frames 375,768,1440,narrow] [--themes a,b]
 //                                   [--editing] [--nested] [--site]
+//   --only nhận tên type của Registry, hoặc `SiteLayout` (= chỉ chụp #/site). Tên lạ ⇒ lỗi, không chụp.
 //
 // Mỗi ảnh: đo tràn ngang (`scrollWidth > clientWidth` ở <html> và mọi [data-vs-shell]), gom console error/warning +
 // lỗi trang. Ghi report.json + contact-sheet.html. Thoát mã 1 khi có tràn ngang hoặc console error/warning.
 // Dựng Vite dev server bằng API (cùng vite.config.ts của lab) — không cần chạy `pnpm dev` trước.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
@@ -42,7 +43,14 @@ const list = (value, all) => {
 };
 const frames = list(args.frames, ALL_FRAMES);
 const themes = list(args.themes, ALL_THEMES);
-const only = args.only ? new Set(args.only.split(',').map((s) => s.trim())) : null;
+/** Tên type đọc thẳng từ manifest — `--only` gõ sai phải lỗi ngay, không ra 0 ảnh rồi thoát 0 (xanh giả). */
+const REGISTRY_DIR = path.resolve(LAB_DIR, '../../packages/builder-components/registry');
+const ALL_TYPES = readdirSync(REGISTRY_DIR)
+  .filter((f) => f.endsWith('.manifest.ts'))
+  .map((f) => /^\s*type: '(\w+)'/m.exec(readFileSync(path.join(REGISTRY_DIR, f), 'utf8'))?.[1])
+  .filter(Boolean);
+const only = args.only ? new Set(list(args.only, [...ALL_TYPES, 'SiteLayout'])) : null;
+const shootSite = args.site || Boolean(only?.has('SiteLayout'));
 
 /** Cùng quy tắc với `toHash` của `src/route.ts` (bỏ tham số bằng mặc định) — App ghi chuỗi này vào `data-lab-route`. */
 function routeHash(view, { type, variant, fixture } = {}, { theme, frame }) {
@@ -110,7 +118,7 @@ try {
       target: t,
       row: `${t.type}/${t.variant} · ${t.fixture}`,
     }));
-    if (args.site) jobs.push({ view: 'site', target: {}, row: 'SiteLayout · site' });
+    if (shootSite) jobs.push({ view: 'site', target: {}, row: 'SiteLayout · site' });
 
     for (const job of jobs) {
       for (const theme of themes) {

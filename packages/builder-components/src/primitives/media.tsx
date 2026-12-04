@@ -18,10 +18,12 @@ export interface MediaProps {
   /** `fill` = phủ toàn khung cha (lớp nền của `BlockShell`). */
   ratio?: Ratio;
   fit?: 'cover' | 'contain';
+  /** Ảnh đầu trang (Hero): tải ngay + `fetchpriority=high` để không chậm LCP; còn lại tải lười. */
+  priority?: boolean;
 }
 
 /** Ảnh qua `ctx.resolveImage` (#53). Thiếu ảnh: editor hiện ô giữ chỗ, site không render. */
-export function Media({ image, preset, ratio = '16/9', fit = 'cover' }: MediaProps) {
+export function Media({ image, preset, ratio = '16/9', fit = 'cover', priority = false }: MediaProps) {
   const ctx = useRenderContext();
   const frame = cx('overflow-hidden', Object.hasOwn(RATIO, ratio) ? RATIO[ratio] : RATIO['16/9']);
   if (!image?.imageId) {
@@ -37,7 +39,8 @@ export function Media({ image, preset, ratio = '16/9', fit = 'cover' }: MediaPro
       <img
         src={ctx.resolveImage(image.imageId, preset)}
         alt={image.alt ?? ''}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         className={cx('h-full w-full', fit === 'contain' ? 'object-contain' : 'object-cover')}
       />
     </div>

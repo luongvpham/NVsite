@@ -1,6 +1,6 @@
 # vsite — Component Manifest Schema & Codegen
 
-> **STATUS:** `IMPLEMENTED` · **Tasks:** `WEBSITE-009,WEBSITE-003,WEBSITE-002,BOOTSTRAP-002,MEDIA-001,TOOLING-001` · **Changelog:** `Docs/tasks/WEBSITE-009/changelog.md` · **Stale:** `Changelog trước WEBSITE-009: Docs/tasks/WEBSITE-003/changelog.md · §4.2 VariantDef thiếu description — thực tế BẮT BUỘC (#122, Zod variantDefSchema) · bảng kind: icon không còn là string tự do mà là enum sinh từ config/icon-set.json ở cả Zod lẫn JSON Schema (#123) · §12 ai-tool-schema.json có thêm map variantDescriptions[variantKey] · generated/property-panel.ts có thêm itemLabel/minItems/maxItems cho list (WEBSITE-009 F5) · Changelog trước WEBSITE-003: Docs/tasks/WEBSITE-002/changelog.md · §3/§7.3 `resolveUrl` không còn là stub (WEBSITE-003, #103): page/systemPage dựng URL qua createResolveUrl ở builder-components/src/site-url.ts · Changelog trước WEBSITE-002: Docs/tasks/TOOLING-001/changelog.md · Changelog trước TOOLING-001: Docs/tasks/MEDIA-001/changelog.md · Changelog trước MEDIA-001: Docs/tasks/BOOTSTRAP-002/changelog.md (banner chỉ nhận một đường dẫn) · §7.2 nhãn "#67 cần xác nhận" (đã chốt) · §3 vị trí context · §9 route dev harness — /dev-registry đã XOÁ ở WEBSITE-002 F6, Inspector giờ chạy trong editor Portal (/shops/{shopId}/website/pages/{pageId}) · Inspector (WEBSITE-002): control lexical là editor Lexical thật tải lười (toolbar suy ra từ sanitize-profiles.json), thêm isFieldDisabled/invalidPaths, field color-token chọn theo themeColorKeys · §3 và §7.1 config/image-presets.json nay là {presets, surfaces} và resolveImage đã là bản thật, không còn stub · §7.4 binding.imagePresets đã code (xem Docs/tasks/MEDIA-001/changelog.md mục 4, 15)`
+> **STATUS:** `IMPLEMENTED` · **Tasks:** `WEBSITE-010,WEBSITE-009,WEBSITE-003,WEBSITE-002,BOOTSTRAP-002,MEDIA-001,TOOLING-001` · **Changelog:** `Docs/tasks/WEBSITE-010/changelog.md` · **Stale:** `Changelog trước WEBSITE-010: Docs/tasks/WEBSITE-009/changelog.md · Changelog trước WEBSITE-009: Docs/tasks/WEBSITE-003/changelog.md · §8.1/§8.3–8.5 chưa vẽ 3 prop khung (background/paddingY/maxWidth) — thực tế MỌI manifest spread shellProps() (#124, §8.2) · §4.2 VariantDef thiếu description — thực tế BẮT BUỘC (#122, Zod variantDefSchema) · bảng kind: icon không còn là string tự do mà là enum sinh từ config/icon-set.json ở cả Zod lẫn JSON Schema (#123) · §12 ai-tool-schema.json có thêm map variantDescriptions[variantKey] · generated/property-panel.ts có thêm itemLabel/minItems/maxItems cho list (WEBSITE-009 F5) · Changelog trước WEBSITE-003: Docs/tasks/WEBSITE-002/changelog.md · §3/§7.3 `resolveUrl` không còn là stub (WEBSITE-003, #103): page/systemPage dựng URL qua createResolveUrl ở builder-components/src/site-url.ts · Changelog trước WEBSITE-002: Docs/tasks/TOOLING-001/changelog.md · Changelog trước TOOLING-001: Docs/tasks/MEDIA-001/changelog.md · Changelog trước MEDIA-001: Docs/tasks/BOOTSTRAP-002/changelog.md (banner chỉ nhận một đường dẫn) · §7.2 nhãn "#67 cần xác nhận" (đã chốt) · §3 vị trí context · §9 route dev harness — /dev-registry đã XOÁ ở WEBSITE-002 F6, Inspector giờ chạy trong editor Portal (/shops/{shopId}/website/pages/{pageId}) · Inspector (WEBSITE-002): control lexical là editor Lexical thật tải lười (toolbar suy ra từ sanitize-profiles.json), thêm isFieldDisabled/invalidPaths, field color-token chọn theo themeColorKeys · §3 và §7.1 config/image-presets.json nay là {presets, surfaces} và resolveImage đã là bản thật, không còn stub · §7.4 binding.imagePresets đã code (xem Docs/tasks/MEDIA-001/changelog.md mục 4, 15)`
 > **Cửa vào:** [`00-INDEX.md`](00-INDEX.md)
 >
 > 📌 **§0 là nơi định nghĩa Quyết định `#59–#67`.** Câu "chép sang `02`" trong §0 đã lỗi thời — cố
@@ -513,23 +513,23 @@ export default {
   ],
 
   props: {
-    background: {
-      kind: 'color', label: 'Màu nền', allowCustom: false, default: 'background',
-      group: 'Hiển thị', order: 1, editableInSystemPage: false, since: '1.0.0',
-    },
-    paddingY: {
-      kind: 'select', label: 'Khoảng cách trên dưới', default: 'lg',
-      options: [{ value: 'sm', label: 'Hẹp' }, { value: 'lg', label: 'Rộng' }],
-      group: 'Hiển thị', order: 2, editableInSystemPage: false, since: '1.0.0',
-    },
-    maxWidth: {
-      kind: 'select', label: 'Bề rộng tối đa', default: 'xl',
-      options: [{ value: 'lg', label: '1024px' }, { value: 'xl', label: '1280px' }],
-      group: 'Hiển thị', order: 3, editableInSystemPage: false, since: '1.0.0',
-    },
+    // 3 prop khung chung của MỌI khối (#124, WEBSITE-010) — không viết tay ở manifest nào.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;
 ```
+
+**3 prop khung (#124) sống ở `meta/shell-props.ts`, không chép bảng prop vào từng manifest.** Mọi khối (kể cả Section)
+spread `...shellProps({ maxWidthDefault })`, nhóm Inspector `Khung`:
+
+| Prop | Kind | Giá trị | Trống nghĩa là |
+|---|---|---|---|
+| `background` | `color`, `allowCustom: false`, **không** `default` | key màu theme | trong suốt (Q1) |
+| `paddingY` | `select` | `none` · `sm` · `md` · `lg` (0/40/70/100% `--vs-section-gap`) | `lg` ở gốc trang, `none` khi lồng |
+| `maxWidth` | `select` | `md` · `lg` · `xl` · `full` (768/1024/1280/tràn) | mặc định của khối: Hero/CtaBand `full`, còn lại `xl` |
+
+Component đọc qua `BlockShell` (`src/primitives/block-shell.tsx`), giá trị lạ = trống (R3); `meta/shell-props.test.ts`
+buộc tập giá trị manifest khớp `src/primitives/shell-values.ts`. Khối mới: `pnpm new:block <Type>`.
 
 `allowCustom: false` trên `background` là có chủ đích: buộc chọn từ token theme (`05` §3). Cho nhập hex tự do thì `changeTheme` (#14 operation thứ 5) mất tác dụng — đổi theme mà nền các khối vẫn giữ màu cũ.
 

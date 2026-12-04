@@ -12,6 +12,7 @@ mock — cùng đường render với `apps/web`, nên khối đúng ở lab là
 pnpm --filter @vsite/lab dev                                  # http://localhost:5180
 node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid       # chụp ⇒ apps/lab/.shots/
 node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --nested --site
+node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # chỉ #/site; --only tên lạ ⇒ lỗi
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 

@@ -131,6 +131,15 @@ describe('Media', () => {
     expect(out).toContain('alt="Phòng spa"');
   });
 
+  it('mặc định tải lười; priority ⇒ tải ngay, ưu tiên cao (ảnh đầu trang, LCP)', () => {
+    const lazy = html(<Media image={{ imageId: 'abc' }} preset="800x600,cover" />);
+    expect(lazy).toContain('loading="lazy"');
+    expect(lazy).not.toContain('fetchpriority');
+    const eager = html(<Media image={{ imageId: 'abc' }} preset="800x600,cover" priority />);
+    expect(eager).toContain('loading="eager"');
+    expect(eager).toContain('fetchPriority="high"');
+  });
+
   it("ratio='fill' ⇒ phủ toàn khung cha (lớp nền của BlockShell)", () => {
     expect(
       html(<Media image={{ imageId: 'abc' }} preset="1600x900,cover" ratio="fill" />),
