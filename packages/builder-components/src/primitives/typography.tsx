@@ -83,17 +83,35 @@ export interface RichTextPrimitiveProps {
   tone?: Tone;
 }
 
+/**
+ * Kiểu cho HTML profile `basic` (`config/sanitize-profiles.json`: p, h2–h4, ul/ol/li, blockquote, a…). Preflight của
+ * Tailwind xoá kiểu mặc định của các thẻ này ⇒ chèn thẳng HTML thì danh sách mất dấu, tiêu đề phụ như đoạn thường.
+ * Mọi chỗ chèn HTML `basic` PHẢI bọc bằng phần tử có `{...PROSE}` (`src/rich-prose.test.tsx` giữ). Chỉ token `vs-*`.
+ */
+export const PROSE = {
+  'data-vs-prose': '',
+  className: cx(
+    '[&>*+*]:mt-(--vs-stack-sm)',
+    '[&_h2]:font-vs-heading [&_h2]:text-vs-h2 [&_h2]:font-semibold [&_h2]:text-balance',
+    '[&_h3]:font-vs-heading [&_h3]:text-vs-h3 [&_h3]:font-semibold [&_h3]:text-balance',
+    '[&_h4]:font-vs-heading [&_h4]:font-semibold',
+    '[&>h2:not(:first-child)]:mt-(--vs-stack-md) [&>h3:not(:first-child)]:mt-(--vs-stack-md)',
+    '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-(--vs-stack-md) [&_ol]:ps-(--vs-stack-md) [&_li+li]:mt-1',
+    '[&_blockquote]:border-s-4 [&_blockquote]:border-vs-primary [&_blockquote]:ps-(--vs-stack-sm) [&_blockquote]:italic',
+    '[&_a]:text-vs-primary [&_a]:underline [&_a]:underline-offset-2',
+  ),
+} as const;
+
 /** HTML do chủ shop nhập: sanitize theo profile rồi mới chèn. Không còn chữ sau sanitize ⇒ không render. */
 export function RichText({ html, profile, size = 'body', tone }: RichTextPrimitiveProps) {
   const safe = html ? sanitizeRichText(html, profile).trim() : '';
   if (!hasVisibleText(safe)) return null;
-  const Tag = profile === 'inline' ? 'p' : 'div';
-  return (
-    // HTML đã sanitize theo `profile`.
-    <Tag
-      className={cx('wrap-break-word', textSizeClass(size), toneClass(tone))}
-      dangerouslySetInnerHTML={{ __html: safe }}
-    />
+  const base = cx('wrap-break-word', textSizeClass(size), toneClass(tone));
+  // HTML đã sanitize theo `profile`.
+  return profile === 'inline' ? (
+    <p className={base} dangerouslySetInnerHTML={{ __html: safe }} />
+  ) : (
+    <div data-vs-prose="" className={cx(base, PROSE.className)} dangerouslySetInnerHTML={{ __html: safe }} />
   );
 }
 

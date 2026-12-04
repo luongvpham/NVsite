@@ -10,10 +10,12 @@ const CTA2 = { label: 'Xem bảng giá', target: { kind: 'external', url: 'https
  */
 export const heroFixtures = {
   default: {
-    eyebrow: 'Spa thảo mộc',
-    title: 'Chào',
-    subtitle: 'Phụ',
-    image: { imageId: 'sample-hero', alt: '' },
+    eyebrow: 'Spa thảo mộc · Quận 1',
+    title: 'Thư giãn trọn vẹn với liệu trình thảo mộc',
+    subtitle: 'Massage, chăm sóc da và gội đầu dưỡng sinh — <strong>giảm 20%</strong> cho khách đặt lịch lần đầu.',
+    image: { imageId: 'sample-hero', alt: 'Phòng trị liệu ánh sáng ấm' },
+    overlayOpacity: 35,
+    align: 'left',
     cta: CTA,
     cta2: CTA2,
   },

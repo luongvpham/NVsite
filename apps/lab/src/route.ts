@@ -1,6 +1,8 @@
 /**
  * Hash route của lab (#126) — trạng thái nằm hết trên URL để `shoot.mjs` và người dùng chung một đường dẫn:
  *
+ *   #/        — mục lục component (mặc định)
+ *   #/t/{Type}/{fixture}?…  — MỌI variant của một component, cùng một fixture (người review so variant)
  *   #/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1&shot=0|1
  *   #/all?…   — mọi variant × ca `default`
  *   #/site?…  — SiteLayout + vài khối (xem mép header/footer thẳng với khối, T7)
@@ -15,7 +17,7 @@ export type ThemeId = (typeof THEMES)[number];
 export const FRAMES = ['375', '768', '1440', 'narrow'] as const;
 export type Frame = (typeof FRAMES)[number];
 
-export type LabView = 'all' | 'site' | 'component';
+export type LabView = 'index' | 'type' | 'all' | 'site' | 'component';
 
 export interface LabRoute {
   view: LabView;
@@ -33,7 +35,7 @@ export interface LabRoute {
 }
 
 export const DEFAULT_ROUTE: LabRoute = {
-  view: 'all',
+  view: 'index',
   theme: 'a',
   frame: '1440',
   editing: false,
@@ -69,13 +71,17 @@ export function parseHash(hash: string): LabRoute {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'site' && parts.length === 1) return { view: 'site', ...common };
   if (parts[0] === 'all' && parts.length === 1) return { view: 'all', ...common };
+  if (parts[0] === 't' && (parts.length === 2 || parts.length === 3)) {
+    const [type, fixture] = parts.slice(1).map(decode);
+    if (type && fixture !== null) return { view: 'type', type, fixture: fixture ?? 'default', ...common };
+  }
   if (parts[0] === 'c' && (parts.length === 3 || parts.length === 4)) {
     const [type, variant, fixture] = parts.slice(1).map(decode);
     if (type && variant && fixture !== null) {
       return { view: 'component', type, variant, fixture: fixture ?? 'default', ...common };
     }
   }
-  if (parts.length === 0) return { view: 'all', ...common };
+  if (parts.length === 0) return { view: 'index', ...common };
   return DEFAULT_ROUTE;
 }
 
@@ -94,5 +100,9 @@ export function toHash(route: LabRoute): string {
     );
     return `#/c/${segments.join('/')}${query}`;
   }
-  return `#/${route.view}${query}`;
+  if (route.view === 'type') {
+    const segments = [route.type ?? '', route.fixture ?? 'default'].map(encodeURIComponent);
+    return `#/t/${segments.join('/')}${query}`;
+  }
+  return route.view === 'index' ? `#/${query}` : `#/${route.view}${query}`;
 }

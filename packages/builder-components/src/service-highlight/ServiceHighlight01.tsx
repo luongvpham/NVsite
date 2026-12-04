@@ -5,7 +5,7 @@ import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
 import { formatServicePrice } from '../service-price';
 import { DraftBadge, useBindingImageUrl, useServiceHref } from '../service-grid/service-card';
-import { BlockShell } from '../primitives';
+import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { HintFrame } from '../shared/empty-block-hint';
 
@@ -69,7 +69,7 @@ export default function ServiceHighlight01({ source, ...props }: ServiceHighligh
           {service.shortDescription ? <p className="mt-3">{service.shortDescription}</p> : null}
           {safeDescription ? (
             // HTML đã sanitize theo profile 'basic' (BE khi ghi + sanitizeRichText ở render, #67).
-            <div className="mt-3" dangerouslySetInnerHTML={{ __html: safeDescription }} />
+            <div {...PROSE} className={`mt-3 ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeDescription }} />
           ) : null}
           {href ? (
             <a

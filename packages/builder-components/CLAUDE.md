@@ -49,7 +49,8 @@
     **Máy giữ:** `src/shell-coverage.node.test.tsx` quét mọi key `registryMap` × fixture (gốc `data-vs-shell`, 3 prop có hiệu
     lực, R1); `meta/shell-props.test.ts` buộc tập giá trị manifest khớp `shell-values.ts`.
 12. Style chỉ qua primitives / class `vs-*` (`bg-vs-primary`, `text-vs-h2`, `rounded-vs`…) — không hardcode màu, cỡ chữ,
-    khoảng cách; giá trị động theo prop (màu nền) mới dùng `colorVar()` inline. **Máy giữ một phần:**
+    khoảng cách; giá trị động theo prop (màu nền) mới dùng `colorVar()` inline. HTML profile `basic` (h2–h4, ul/ol, blockquote) chèn
+    qua primitive `RichText` hoặc bọc `{...PROSE}` — preflight xoá kiểu các thẻ đó (**máy giữ:** `src/rich-prose.test.tsx`). **Máy giữ một phần:**
     `src/theme-vars.node.test.tsx` cấm class màu chrome tĩnh và đòi đọc biến `--vs-*` ở mọi variant. Cỡ chữ/khoảng cách
     cứng (`text-2xl`, `p-6`) **chưa** có test chặn — khối cũ (Faq, Stats, Gallery…) còn dùng; dựng lại khối thì bỏ.
 13. Layout trong khối dùng container query (`@xl:`/`@3xl:`/`@5xl:` — `Grid` của primitives), **không** `sm:`/`md:`/`lg:`:

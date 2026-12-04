@@ -12,6 +12,7 @@ export {
   hasVisibleText,
   Heading,
   RichText,
+  PROSE,
   Text,
   type EyebrowProps,
   type HeadingProps,

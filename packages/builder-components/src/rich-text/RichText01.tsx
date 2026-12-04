@@ -1,6 +1,6 @@
 import type { RichTextProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
-import { BlockShell } from '../primitives';
+import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
@@ -39,7 +39,7 @@ export default function RichText01({ content, align, ...props }: RichTextProps) 
   return (
     <BlockShell {...shell}>
       {/* HTML đã sanitize theo whitelist profile 'basic' (sanitizeRichText) trước khi tới đây. */}
-      <div className={align === 'justify' ? 'text-justify' : 'text-left'} dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      <div {...PROSE} className={`${align === 'justify' ? 'text-justify' : 'text-left'} ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeHtml }} />
     </BlockShell>
   );
 }

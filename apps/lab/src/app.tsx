@@ -1,4 +1,4 @@
-import { registryMap, type ComponentNode } from '@vsite/builder-components';
+import { componentManifests, registryMap, type ComponentNode } from '@vsite/builder-components';
 import { fixturesFor } from '@vsite/builder-components/src/fixtures';
 import { RenderTree, SiteLayout, type PageRoot, type SiteMenuItem } from '@vsite/builder-renderer';
 import { themeStyle } from '@vsite/theme-engine';
@@ -101,6 +101,99 @@ function AllView({ route }: { route: LabRoute }) {
   );
 }
 
+const SHELL_PROPS = new Set(['background', 'paddingY', 'maxWidth']);
+const hasValue = (v: unknown) =>
+  v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0);
+
+const PANEL: CSSProperties = {
+  font: '14px/1.5 system-ui, sans-serif',
+  color: '#0f172a',
+  background: '#f8fafc',
+  borderTop: '1px solid #cbd5e1',
+  borderBottom: '1px solid #e2e8f0',
+  padding: '12px 16px',
+};
+const CHIP: CSSProperties = {
+  display: 'inline-block',
+  margin: '4px 6px 0 0',
+  padding: '1px 8px',
+  borderRadius: 999,
+  fontSize: 12,
+  border: '1px solid #94a3b8',
+};
+
+/** `#/` — mục lục: mỗi component một thẻ (nhãn, mô tả, số variant), bấm sang trang so variant. */
+function IndexView({ route }: { route: LabRoute }) {
+  return (
+    <div style={{ ...PANEL, borderTop: 'none', display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
+      {componentManifests.map((m) => (
+        <a
+          key={m.type}
+          href={toHash({ ...route, view: 'type', type: m.type, fixture: 'default', shot: false })}
+          style={{ display: 'block', padding: 12, background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, color: 'inherit', textDecoration: 'none' }}
+        >
+          <strong>{m.label}</strong> <code style={{ color: '#64748b' }}>{m.type}</code>
+          <div style={{ fontSize: 12, color: '#475569' }}>
+            {`${String(m.variants.length)} variant · ${String(Object.keys(fixturesFor(`${m.type}/`) ?? {}).length)} bộ dữ liệu`}
+          </div>
+          <p style={{ margin: '6px 0 0', fontSize: 13, color: '#334155' }}>{m.description}</p>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * `#/t/{Type}/{fixture}` — MỌI variant của một component, cùng một bộ dữ liệu, để người review so: tên + mô tả "Dùng khi…"
+ * của variant, danh sách thành phần (nhãn prop trong `usesProps`; mờ = bộ dữ liệu này để trống), rồi khối render thật.
+ */
+function TypeView({ route }: { route: LabRoute }) {
+  const manifest = componentManifests.find((m) => m.type === route.type);
+  const props = fixturesFor(`${route.type ?? ''}/`)?.[route.fixture ?? 'default'];
+  if (!manifest || props === undefined) {
+    return (
+      <p style={LABEL_STYLE}>
+        Không có component/bộ dữ liệu: {route.type} · {route.fixture}
+      </p>
+    );
+  }
+  return (
+    <>
+      <div style={{ ...PANEL, borderTop: 'none' }}>
+        <strong style={{ fontSize: 18 }}>{manifest.label}</strong> <code>{manifest.type}</code>
+        <p style={{ margin: '4px 0 0' }}>{manifest.description}</p>
+      </div>
+      {manifest.variants.map((v) => {
+        const parts = v.usesProps.filter((p) => !SHELL_PROPS.has(p));
+        return (
+          <section key={v.key} data-lab-variant={`${manifest.type}/${v.key}`} style={{ marginBottom: 32 }}>
+            <div style={PANEL}>
+              <strong>{v.key}</strong> — {v.label}
+              <p style={{ margin: '4px 0', fontSize: 13, color: '#334155' }}>{v.description}</p>
+              <div style={{ fontSize: 12, color: '#475569' }}>
+                Thành phần:{' '}
+                {parts.map((p) => {
+                  const filled = hasValue(props[p]);
+                  return (
+                    <span
+                      key={p}
+                      title={filled ? p : `${p} — bộ dữ liệu này để trống`}
+                      style={{ ...CHIP, opacity: filled ? 1 : 0.45, background: filled ? '#e0f2fe' : 'transparent' }}
+                    >
+                      {(manifest.props[p] as { label?: string } | undefined)?.label ?? p}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+            <RenderTree tree={treeFor(nodeFor(manifest.type, v.key, props), route.nested)} />
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
 /** Menu mẫu 3 cấp (desktop hover + `<details>` mobile) — giống đầu ra `resolveNavigation`. */
 const SITE_MENU: SiteMenuItem[] = [
   { label: 'Trang chủ', href: '#' },
@@ -151,7 +244,9 @@ function SiteView() {
 export function App({ route }: { route: LabRoute }) {
   const width = FRAME_WIDTH[route.frame];
   let body: ReactNode;
-  if (route.view === 'component') body = <ComponentView route={route} />;
+  if (route.view === 'index') body = <IndexView route={route} />;
+  else if (route.view === 'type') body = <TypeView route={route} />;
+  else if (route.view === 'component') body = <ComponentView route={route} />;
   else if (route.view === 'site') body = <SiteView />;
   else body = <AllView route={route} />;
 

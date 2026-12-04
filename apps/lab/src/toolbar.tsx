@@ -1,4 +1,4 @@
-import { registryMap } from '@vsite/builder-components';
+import { componentManifests, registryMap } from '@vsite/builder-components';
 import { fixturesFor } from '@vsite/builder-components/src/fixtures';
 import type { CSSProperties } from 'react';
 import { FRAMES, THEMES, toHash, type LabRoute } from './route';
@@ -24,11 +24,31 @@ const go = (route: LabRoute) => {
 /** Thanh công cụ của lab (ẩn khi `shot=1`). Mọi thay đổi chỉ đổi hash — trạng thái nằm trên URL. */
 export function Toolbar({ route }: { route: LabRoute }) {
   const key = route.view === 'component' ? `${route.type ?? ''}/${route.variant ?? ''}` : '';
-  const fixtures = Object.keys(fixturesFor(key) ?? {});
+  const hasFixture = route.view === 'component' || route.view === 'type';
+  const fixtures = Object.keys(fixturesFor(route.view === 'type' ? `${route.type ?? ''}/` : key) ?? {});
 
   return (
     <div style={BAR}>
       <strong>vsite lab</strong>
+      <a style={{ color: '#93c5fd' }} href={toHash({ ...route, view: 'index' })}>
+        Mục lục
+      </a>
+      <label>
+        Component{' '}
+        <select
+          value={route.view === 'type' ? (route.type ?? '') : ''}
+          onChange={(e) => {
+            go({ ...route, view: 'type', type: e.target.value, fixture: 'default' });
+          }}
+        >
+          <option value="">—</option>
+          {componentManifests.map((m) => (
+            <option key={m.type} value={m.type}>
+              {m.label} ({m.type})
+            </option>
+          ))}
+        </select>
+      </label>
       <a style={{ color: '#93c5fd' }} href={toHash({ ...route, view: 'all' })}>
         Tất cả
       </a>
@@ -36,7 +56,7 @@ export function Toolbar({ route }: { route: LabRoute }) {
         Site
       </a>
       <label>
-        Khối{' '}
+        Variant{' '}
         <select
           value={key}
           onChange={(e) => {
@@ -52,9 +72,9 @@ export function Toolbar({ route }: { route: LabRoute }) {
           ))}
         </select>
       </label>
-      {route.view === 'component' ? (
+      {hasFixture ? (
         <label>
-          Fixture{' '}
+          Bộ dữ liệu{' '}
           <select
             value={route.fixture}
             onChange={(e) => {

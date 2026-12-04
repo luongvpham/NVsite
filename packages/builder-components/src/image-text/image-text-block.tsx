@@ -2,7 +2,7 @@ import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
 import type { ImageTextProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
-import { BlockShell } from '../primitives';
+import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
@@ -54,7 +54,7 @@ export function ImageTextBlock({ heading, body, image, cta, imagePosition, fill,
           ) : null}
           {safeBody ? (
             // HTML đã sanitize theo profile 'basic' (khớp manifest `body.profile`).
-            <div className="space-y-3" dangerouslySetInnerHTML={{ __html: safeBody }} />
+            <div {...PROSE} dangerouslySetInnerHTML={{ __html: safeBody }} />
           ) : null}
           {cta?.label ? (
             <a

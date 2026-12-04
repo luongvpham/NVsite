@@ -16,7 +16,11 @@ node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # ch�
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 
-Hash route (`src/route.ts`): `#/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1`,
+**Người review component:** mở `http://localhost:5180` ⇒ mục lục `#/` (mọi component) ⇒ `#/t/{Type}/{fixture}`: mọi variant
+xếp dọc, mỗi variant có mô tả manifest + chip "Thành phần" (mờ = bộ dữ liệu đang chọn để trống) + khối thật. Đổi
+"Bộ dữ liệu"/"Theme"/"Khung"/"editing" ở toolbar. Ca `default` phải lấp đủ thành phần mọi variant (`fixtures.test.ts` giữ).
+
+Hash route (`src/route.ts`): `#/` (mục lục), `#/t/{Type}/{fixture}` (mọi variant của một component), `#/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1`,
 `#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối). `narrow` = cột 360px giữa trang 1440px — mô phỏng
 khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query đổi theo khối, không theo cửa sổ).
 

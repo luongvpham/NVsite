@@ -274,6 +274,35 @@
 - **W2 — chờ người:** `overlayOpacity` của Hero đổi nghĩa (scrim cố định cộng thêm) — không tự quyết; ghi ở "Chưa làm xong".
 - Sau sửa: builder-components 1189 + 2 skipped, renderer 51, lab 23, web 282, portal 466; typecheck + lint các package chạm xanh.
 
+## Sau báo cáo Gate 2 — lab mẫu component cho người review (2026-12-04)
+
+Người yêu cầu: "trong apps/lab không thấy các component sample — mỗi component cần đủ biến thể để human review đánh giá
+(đủ thành phần chưa, đủ đẹp chưa) rồi chỉnh". Làm trong WEBSITE-010, **không đổi Registry**.
+
+- **Lab: mục lục + trang theo component.** `#/` (mặc định) = lưới thẻ mọi component (nhãn manifest, số variant, số bộ dữ
+  liệu, mô tả). `#/t/{Type}/{fixture}` = mọi variant của component xếp dọc, mỗi variant có key — nhãn, mô tả manifest, chip
+  "Thành phần" (nhãn prop variant dùng, mờ khi bộ dữ liệu đang chọn để trống) và khối render thật. Toolbar: "Mục lục",
+  chọn "Component", "Bộ dữ liệu" dùng cho cả trang component. Test: `app.test.tsx`, `route.test.ts`.
+- **Fixtures `default` đầy đủ, nội dung spa thật.** Trước: 10/13 type chỉ có `default` sơ sài, nên hai variant trông như nhau
+  (vd. CtaBand02 không có ảnh). Test mới `fixtures.test.ts` "ca default lấp đủ thành phần của mọi variant": mọi `usesProps`
+  (trừ 3 prop khung) có giá trị, mọi `itemProps` của list có ở ít nhất một item, dữ liệu binding có ≥4 dịch vụ Active,
+  ≥3 có ảnh và ≥2 nhóm. Đỏ trước (17 variant), xanh sau. Thêm bộ dữ liệu biên cho CtaBand, Faq, Gallery, ImageText,
+  RichText, Section, ServiceGrid, Stats, Steps, Testimonials. `FIXTURE_BINDING_DATA`: 3 nhóm, 6 dịch vụ Active + 1 Draft.
+- **Lab hiện dịch vụ Draft chỉ khi `editing`** (`labBindingData`, cùng luật endpoint public/editor #121). Test
+  `lab-context.test.ts` viết **cùng lúc** với sửa, không thấy đỏ trước — ghi thật.
+- **Lỗi có sẵn, sửa gốc: HTML `basic` mất kiểu.** Preflight Tailwind xoá kiểu `h2–h4/ul/ol/blockquote/a`, nên RichText01,
+  câu trả lời Faq01, thân ImageText và mô tả ServiceHighlight01 hiện danh sách không dấu và tiêu đề phụ như đoạn thường
+  (thấy ở lab `#/t/RichText`). Giờ `PROSE` (`primitives/typography.tsx`) = `data-vs-prose` + class `[&_…]` chỉ dùng token
+  `vs-*`. Primitive `RichText` profile `basic` tự dùng, bốn chỗ chèn tay cũng dùng. Test `src/rich-prose.test.tsx` quét mọi
+  variant × mọi fixture: thẻ `h2–h4/ul/ol/blockquote` không có `class` (tức là từ HTML người nhập) phải nằm trong
+  `[data-vs-prose]`. Đỏ trước (9 ca + primitive). Snapshot SSR renderer cập nhật: đã so, bỏ markup prose thì trùng khít bản cũ.
+- Kiểm: builder-components 1308 + 2 skipped, renderer 51, lab 28, web 282, portal 466; typecheck, lint, `check:docs` xanh.
+  Đã mở ảnh lab `#/`, `#/t/{CtaBand,Testimonials,ServiceGrid,Steps,ImageText,RichText,Faq,Gallery,Stats,Hero}`.
+
+**Giả định tự đặt:** route `#/t/…` (route `#/c/…` cũ giữ nguyên cho `shoot.mjs`); chip thành phần lấy nhãn prop từ manifest,
+không viết tay; nội dung mẫu là spa (đúng khách mục tiêu); khoảng cách prose dùng `--vs-stack-*`, `li+li` dùng `mt-1`
+(chưa có token nhỏ hơn).
+
 ## Chưa làm xong / theo dõi
 
 1. **Smoke app thật** (§11) — xem trên; cần máy có Redis/Docker + người đăng nhập portal.
@@ -289,3 +318,5 @@
 6. **Font theme chưa nạp** (plan §2 phát hiện 8 / A13): theme serif vẽ dấu tiếng Việt rời ở font dự phòng.
 7. **Hero mặc định `maxWidth: full`** (Registry #124): chữ Hero bám gutter, không thẳng mép logo ở màn rộng (lab `#/site` @1440:
    x=32 vs x=112) — đúng thiết kế đã chốt; shop chọn `xl` thì thẳng mép. Nếu muốn mặc định thẳng mép thì đổi Registry (Gate 1).
+8. **Góp ý của người review lab** (thêm sub-title, ảnh, hiệu ứng…): thêm prop/variant = đổi Registry ⇒ Gate 1 trước khi code.
+   Ghi nhận khi xem: ImageText01/02 ở 1440 trông gần giống nhau; ảnh mẫu là SVG trừu tượng giống nhau; Faq mặc định đóng hết.

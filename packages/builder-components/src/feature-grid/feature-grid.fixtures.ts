@@ -24,9 +24,10 @@ const MANY: Item[] = [
 /** Dữ liệu mẫu (#126) — test + `apps/lab` cùng đọc qua `src/fixtures.ts`. Ca biên theo data-needs §3 (A10). */
 export const featureGridFixtures = {
   default: {
-    heading: 'Vì sao chọn',
-    intro: 'Ba điều khách quay lại <strong>nhiều nhất</strong>.',
-    items: MANY.slice(0, 3),
+    heading: 'Vì sao khách chọn Spa Thảo Mộc',
+    intro: 'Ba điều khách quay lại <strong>nhiều nhất</strong> sau mỗi liệu trình.',
+    columns: '3',
+    items: MANY.slice(0, 3).map((it) => ({ ...it, link: { kind: 'external', url: 'https://vsite.vn' } })),
   },
   longText: {
     heading:

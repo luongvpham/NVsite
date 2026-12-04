@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUTE, parseHash, toHash, type LabRoute } from './route';
 
 describe('route — hash của lab (#126)', () => {
-  it('hash trống ⇒ mặc định (#/all, theme a, khung 1440)', () => {
+  it('hash trống ⇒ mặc định (mục lục component, theme a, khung 1440)', () => {
+    expect(DEFAULT_ROUTE.view).toBe('index');
     expect(parseHash('')).toEqual(DEFAULT_ROUTE);
     expect(parseHash('#')).toEqual(DEFAULT_ROUTE);
     expect(parseHash('#/')).toEqual(DEFAULT_ROUTE);
@@ -47,6 +48,17 @@ describe('route — hash của lab (#126)', () => {
     expect(parseHash('#/site?frame=375')).toMatchObject({ view: 'site', frame: '375' });
   });
 
+  it('#/t/{Type}/{fixture}: mọi variant của một component; thiếu fixture ⇒ default', () => {
+    expect(parseHash('#/t/CtaBand/longText?frame=375')).toMatchObject({
+      view: 'type',
+      type: 'CtaBand',
+      fixture: 'longText',
+      frame: '375',
+    });
+    expect(parseHash('#/t/Faq')).toMatchObject({ view: 'type', type: 'Faq', fixture: 'default' });
+    expect(parseHash('#/t/')).toEqual(DEFAULT_ROUTE);
+  });
+
   it('giá trị lạ ⇒ mặc định, không ném lỗi', () => {
     expect(
       parseHash('#/c/Hero/Hero01/default?theme=z&frame=999&editing=yes&nested=2'),
@@ -72,6 +84,8 @@ describe('route — hash của lab (#126)', () => {
     const routes: LabRoute[] = [
       DEFAULT_ROUTE,
       { ...DEFAULT_ROUTE, view: 'site', frame: '375' },
+      { ...DEFAULT_ROUTE, view: 'all' },
+      { ...DEFAULT_ROUTE, view: 'type', type: 'Gallery', fixture: 'many', theme: 'b' },
       {
         view: 'component',
         type: 'Hero',
@@ -97,6 +111,7 @@ describe('route — hash của lab (#126)', () => {
         fixture: 'default',
       }),
     ).toBe('#/c/Hero/Hero01/default');
-    expect(toHash({ ...DEFAULT_ROUTE, frame: '375' })).toBe('#/all?frame=375');
+    expect(toHash({ ...DEFAULT_ROUTE, frame: '375' })).toBe('#/?frame=375');
+    expect(toHash({ ...DEFAULT_ROUTE, view: 'type', type: 'Faq', fixture: 'default' })).toBe('#/t/Faq/default');
   });
 });

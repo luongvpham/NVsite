@@ -2,7 +2,7 @@ import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
 import type { FaqProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
-import { BlockShell } from '../primitives';
+import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
@@ -76,7 +76,7 @@ function FaqEntry({ item }: { item: FaqItem }) {
       </summary>
       {safeAnswer ? (
         // HTML đã sanitize theo profile 'basic' (khớp manifest `items[].answer.profile`).
-        <div data-answer className="mt-3 space-y-3" dangerouslySetInnerHTML={{ __html: safeAnswer }} />
+        <div data-answer {...PROSE} className={`mt-3 ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeAnswer }} />
       ) : null}
     </details>
   );

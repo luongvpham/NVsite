@@ -1,4 +1,8 @@
-import { RenderContextProvider, type RenderContextValue } from '@vsite/builder-components';
+import {
+  RenderContextProvider,
+  type RenderContextValue,
+  type ServiceBindingData,
+} from '@vsite/builder-components';
 import { FIXTURE_BINDING_DATA } from '@vsite/builder-components/src/fixtures';
 import type { ReactNode } from 'react';
 
@@ -30,6 +34,15 @@ export function labResolveImage(imageId: string, preset: string): string {
   return `/samples/${best}${imageId.includes('light') ? '-light' : ''}.svg`;
 }
 
+/**
+ * Dữ liệu bind như thật (#121): endpoint công khai của site chỉ trả dịch vụ `Active`; canvas/preview của Owner nhận thêm
+ * `Draft`. Component không tự lọc trạng thái — lọc ở nguồn, nên lab phải lọc ở đây.
+ */
+export function labBindingData(editing: boolean): ServiceBindingData {
+  const visible = (status: string) => status === 'Active' || (editing && status === 'Draft');
+  return { ...FIXTURE_BINDING_DATA, services: FIXTURE_BINDING_DATA.services.filter((s) => visible(s.status)) };
+}
+
 export const labResolveUrl: RenderContextValue['resolveUrl'] = () => '#';
 
 export function LabRenderContext({ editing, children }: { editing: boolean; children: ReactNode }) {
@@ -39,7 +52,7 @@ export function LabRenderContext({ editing, children }: { editing: boolean; chil
         editing,
         resolveImage: labResolveImage,
         resolveUrl: labResolveUrl,
-        bindingData: FIXTURE_BINDING_DATA,
+        bindingData: labBindingData(editing),
       }}
     >
       {children}
