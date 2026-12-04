@@ -1,8 +1,5 @@
 # WEBSITE-010 — Changelog
 
-> **ĐANG LÀM — task CHƯA xong.** File mở từ lúc lập plan vì `brief.md` có mặt thì `check:docs` đòi `changelog.md`
-> (`tools/docs/check-docs.mjs`, luật `task-changelog`). Task chỉ xong khi T8 viết mục tổng kết và gỡ banner này.
-
 ## Lập plan — 2026-12-03
 
 - Nhánh `feature/WEBSITE-010` tách từ `master` @ `991d73c` (WEBSITE-009 đã merge).
@@ -206,3 +203,28 @@
   Faq cùng mép trái x=112 (mép phải menu ≈ mép thẻ cuối); @375 mọi mép x=16. Hero01 (chữ ở x=32 @1440) và CtaBand (dải ở
   x=32) bám gutter vì `maxWidth` mặc định `full` (Registry #124 — đúng thiết kế; shop chọn `xl` thì thẳng mép).
 - Kết quả: renderer 51, lab 23, web 282, portal `site-preview` 16 — xanh; typecheck + lint renderer/lab/portal xanh.
+
+### T8 — `pnpm new:block`, invariant khung, changelog
+
+- `packages/builder-components/scripts/new-block.ts <Type>`: tên phải PascalCase **chỉ chữ cái** (variant `<Type>01` phải khớp
+  regex `variant.key` của manifest-schema), không phải `Page`, chưa có `registry/<kebab>.manifest.ts` / `src/<kebab>/` /
+  `type: '<Type>'` ở manifest nào ⇒ sinh 4 file (manifest stub `...shellProps({ maxWidthDefault: 'xl' })` + `heading`/`intro`,
+  mô tả giữ chỗ "Dùng khi … Không dùng khi …"; `<Type>01.tsx` gốc `BlockShell` + `BlockHeader`, rỗng ⇒ `EditorOnlyShell` +
+  `EmptyBlockHint`; fixtures `default`/`longText`/`empty`; test 4 ca). Ghi bằng cờ `wx`. Sai ⇒ thoát 1, không ghi file.
+  **Không** chạy gen/lock, **không** sửa file có sẵn — in các bước tiếp (gen:registry, thêm vào `FIXTURES`, cập nhật 3 test giữ
+  danh sách type viết tay, registry:lock + Gate 1, xem trong lab). Script `new:block` ở package + root.
+- `scripts/lib/paths.ts`: thêm `SRC_DIR` (`VSITE_SRC_DIR`) cho test chạy trên bản sao.
+- Test trước `scripts/new-block.test.ts` (2 ca đỏ; 5 ca tên sai xanh "nhờ" script chưa có — đã chạy lại xác nhận thông báo lỗi
+  thật sau khi có script): bản sao tạm `registry/` + `meta/` + `src/faq` (+ `package.json` `type: module` để tsx nạp manifest
+  như gen-registry); manifest nạp bằng tsx rồi qua `componentManifestSchema`; tên trùng / không PascalCase / có số / rỗng /
+  `Page` ⇒ thoát ≠ 0, cây file không đổi. Tên thăm dò `NewBlockProbe` (không phải khối thật).
+- **Chạy thử trọn vòng** trong git worktree tạm (scratchpad, đã xoá — không chạm `registry/`/`generated/` thật):
+  `new:block PriceTable` → thêm vào `FIXTURES` → `gen:registry` (14 manifest) → typecheck + lint sạch → `shell-coverage`,
+  `theme-vars`, `fixtures`, test sinh ra: 215/215 xanh. Phát hiện: 3 test giữ danh sách type viết tay (`manifests`, `op-rules`
+  ×2, `public-exports`) đỏ khi thêm type — đúng thiết kế, nên script in thêm bước đó.
+- Invariant 11–14 ở `packages/builder-components/CLAUDE.md`, mỗi điều ghi cơ chế máy giữ (12 chỉ một phần — cỡ chữ/khoảng
+  cách cứng chưa có test chặn).
+- **Invariant 13 có máy giữ cho mọi variant** (thêm ngoài plan): `shell-coverage.node.test.tsx` quét class `sm:/md:/lg:/xl:`
+  ở mọi variant × fixture × site/editor; nợ đã biết `VIEWPORT_DEBT` = ImageText01/02, ServiceHighlight01, Steps02,
+  Testimonials01/02 (chưa dựng lại bằng primitives) — danh sách chỉ co (khối hết nợ mà còn tên ⇒ đỏ). Fixture mới
+  `ImageText.withImage` (ảnh + `imagePosition: right`) để lộ lưới 2 cột của ImageText.

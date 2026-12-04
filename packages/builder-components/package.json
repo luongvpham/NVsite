@@ -9,6 +9,7 @@
     "gen:registry": "tsx scripts/gen-registry.ts",
     "check-additive": "tsx scripts/check-additive.ts",
     "registry:lock": "tsx scripts/registry-lock.ts",
+    "new:block": "tsx scripts/new-block.ts",
     "test": "vitest run",
     "lint": "eslint . --ignore-pattern generated",
     "typecheck": "tsc --noEmit -p ."

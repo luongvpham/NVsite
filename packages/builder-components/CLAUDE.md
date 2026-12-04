@@ -42,6 +42,27 @@
     `tests/lexical-isolation.test.ts` giữ ranh giới; toolbar của editor suy ra từ `config/sanitize-profiles.json`
     (`toolbarCapabilities`), không viết tay danh sách thẻ. `<fieldset disabled>` không khoá `contenteditable` — control tự tắt qua prop `disabled`.
 
+**Khung giao diện (WEBSITE-010, #124–#126).** Primitives ở `src/primitives/` — dùng lại, đừng viết bản thứ hai.
+
+11. Mọi variant có gốc là `BlockShell` (3 prop khung `background`/`paddingY`/`maxWidth` qua `shellOf(props)`, manifest
+    spread `...shellProps(...)`). Rỗng: site trả `null` (không vỏ), editor bọc gợi ý bằng `EditorOnlyShell`.
+    **Máy giữ:** `src/shell-coverage.node.test.tsx` quét mọi key `registryMap` × fixture (gốc `data-vs-shell`, 3 prop có hiệu
+    lực, R1); `meta/shell-props.test.ts` buộc tập giá trị manifest khớp `shell-values.ts`.
+12. Style chỉ qua primitives / class `vs-*` (`bg-vs-primary`, `text-vs-h2`, `rounded-vs`…) — không hardcode màu, cỡ chữ,
+    khoảng cách; giá trị động theo prop (màu nền) mới dùng `colorVar()` inline. **Máy giữ một phần:**
+    `src/theme-vars.node.test.tsx` cấm class màu chrome tĩnh và đòi đọc biến `--vs-*` ở mọi variant. Cỡ chữ/khoảng cách
+    cứng (`text-2xl`, `p-6`) **chưa** có test chặn — khối cũ (Faq, Stats, Gallery…) còn dùng; dựng lại khối thì bỏ.
+13. Layout trong khối dùng container query (`@xl:`/`@3xl:`/`@5xl:` — `Grid` của primitives), **không** `sm:`/`md:`/`lg:`:
+    canvas editor hẹp hơn cửa sổ (R5). Media query chỉ cho thứ thuộc viewport thật (menu `SiteLayout`).
+    **Máy giữ:** `shell-coverage.node.test.tsx` "invariant 13" quét class mọi variant × fixture × site/editor; khối cũ nằm
+    trong `VIEWPORT_DEBT` — danh sách chỉ được co (sửa xong mà không gỡ tên ⇒ đỏ), **không thêm tên mới vào đó**.
+14. Khối mới bắt đầu bằng `pnpm new:block <Type>` (`scripts/new-block.ts`: manifest có `shellProps`, `<Type>01.tsx` gốc
+    `BlockShell` + `BlockHeader` + `EmptyBlockHint`, fixtures, test) rồi làm theo các bước nó in ra; xem/chụp trong `apps/lab`
+    (`#/c/<Type>/<Type>01/<fixture>`, `node apps/lab/scripts/shoot.mjs --only <Type>`) — **mở ảnh ra xem**, report không
+    bắt được chữ xấu. Fixture nằm cạnh component, gom ở `src/fixtures.ts` (không export từ `index.ts`).
+    **Máy giữ:** `FIXTURES: Record<ComponentType, …>` (thiếu fixture ⇒ lỗi typecheck); test 11–13 tự phủ khối mới;
+    `scripts/new-block.test.ts`. Thêm type vào Registry vẫn là đổi contract — người duyệt (Gate 1).
+
 ## Ranh giới kiến trúc
 
 - `packages/` không import từ `apps/`.

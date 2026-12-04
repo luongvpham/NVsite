@@ -99,3 +99,39 @@ describe('R1 — khối rỗng: site không có vỏ khung, editor có khung g�
     expect(html).toContain('role="note"');
   });
 });
+
+/**
+ * Invariant 13 (#125, R5): layout trong khối theo bề rộng KHỐI (container query `@xl:`…), không theo cửa sổ (`md:`/`lg:`) —
+ * canvas editor hẹp hơn cửa sổ thì mốc viewport cho bố cục sai. Quét mọi variant × mọi fixture × site/editor.
+ * `VIEWPORT_DEBT`: khối chưa dựng lại bằng primitives (WEBSITE-010 chỉ làm Hero/FeatureGrid) — nợ đã biết, chỉ được co lại:
+ * sửa xong một khối mà còn để tên ở đây ⇒ đỏ, buộc gỡ.
+ */
+const VIEWPORT_DEBT = new Set([
+  'ImageText/ImageText01',
+  'ImageText/ImageText02',
+  'ServiceHighlight/ServiceHighlight01',
+  'Steps/Steps02',
+  'Testimonials/Testimonials01',
+  'Testimonials/Testimonials02',
+]);
+/** Class có tiền tố mốc viewport của Tailwind, trong thuộc tính `class`. */
+const viewportClasses = (html: string) =>
+  [...html.matchAll(/class="([^"]*)"/g)].flatMap((m) =>
+    (m[1] ?? '').split(/\s+/).filter((c) => /^(?:sm|md|lg|xl|2xl):/.test(c)),
+  );
+const allViewportClasses = (key: string) =>
+  Object.values(fixturesFor(key) ?? {}).flatMap((props) => [
+    ...viewportClasses(render(key, props)),
+    ...viewportClasses(render(key, props, { editing: true })),
+  ]);
+
+describe('invariant 13 — không mốc viewport trong layout khối', () => {
+  it.each(KEYS.filter((key) => !VIEWPORT_DEBT.has(key)))('%s: không class sm:/md:/lg:/xl:', (key) => {
+    expect(allViewportClasses(key)).toEqual([]);
+  });
+
+  it.each([...VIEWPORT_DEBT])('%s (nợ đã biết): vẫn còn mốc viewport — sửa rồi thì gỡ khỏi VIEWPORT_DEBT', (key) => {
+    expect(KEYS).toContain(key);
+    expect(allViewportClasses(key).length).toBeGreaterThan(0);
+  });
+});

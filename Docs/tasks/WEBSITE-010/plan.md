@@ -442,14 +442,14 @@ thẳng với mép nội dung khối. Giữ nguyên `NAV_CSS` và `@media (max-w
 `EmptyBlockHint`), `<kebab>.fixtures.ts`, `<kebab>.test.tsx`. Đường dẫn qua `scripts/lib/paths.ts` để test chạy trên
 bản sao tạm (invariant 2 package).
 
-- [ ] Test trước `scripts/new-block.test.ts` (thư mục tạm): sinh đủ 4 file; manifest qua `manifestSchema`; tên trùng hoặc
+- [x] Test trước `scripts/new-block.test.ts` (thư mục tạm): sinh đủ 4 file; manifest qua `manifestSchema`; tên trùng hoặc
       không PascalCase ⇒ thoát lỗi, không ghi file
-- [ ] FAIL → hiện thực → PASS; script `new:block` ở package + root
-- [ ] `packages/builder-components/CLAUDE.md` thêm invariant: (11) mọi variant gốc là `BlockShell`; (12) style chỉ qua
+- [x] FAIL → hiện thực → PASS; script `new:block` ở package + root
+- [x] `packages/builder-components/CLAUDE.md` thêm invariant: (11) mọi variant gốc là `BlockShell`; (12) style chỉ qua
       primitives/`vs-*`, không hardcode màu/cỡ chữ/khoảng cách; (13) layout trong khối dùng container query, không
       `md:`/`lg:`; (14) khối mới bắt đầu bằng `pnpm new:block`, xem trong `apps/lab` — có ghi cơ chế máy giữ từng điều
-- [ ] `changelog.md` (DoD) — gồm vòng T6, snapshot đổi, số đo tương phản
-- [ ] Commit `docs(WEBSITE-010): new:block, invariant khung, changelog (WEBSITE-010 T8)`
+- [x] `changelog.md` (DoD) — gồm vòng T6, snapshot đổi, số đo tương phản
+- [x] Commit `docs(WEBSITE-010): new:block, invariant khung, changelog (WEBSITE-010 T8)`
 
 ## 11. Đóng task (trước Gate 2)
 
