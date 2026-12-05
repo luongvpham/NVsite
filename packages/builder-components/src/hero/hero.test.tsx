@@ -85,10 +85,12 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     const anchors = container.querySelectorAll('a');
     expect(anchors).toHaveLength(2);
     expect(anchors[0]?.getAttribute('href')).toBe('/p/p1');
-    expect(anchors[0]?.getAttribute('style')).toContain('background-color');
+    // Nút chính tô màu qua class `bg-vs-primary` (primitive Button, T6), nút phụ chỉ viền.
+    expect(anchors[0]?.className).toContain('bg-vs-primary');
     expect(anchors[1]?.getAttribute('href')).toBe('#x');
     expect(anchors[1]?.textContent).toBe('Nhắn Zalo');
-    expect(anchors[1]?.getAttribute('style')).not.toContain('background-color');
+    expect(anchors[1]?.className).not.toContain('bg-vs-primary');
+    expect(anchors[1]?.className).toContain('border');
   });
 
   it('nút không label ⇒ ẩn; chỉ cta2 có label ⇒ nút duy nhất là primary; không target ⇒ "#"', () => {
@@ -97,10 +99,95 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(anchors).toHaveLength(1);
     expect(anchors[0]?.textContent).toBe('Gọi ngay');
     expect(anchors[0]?.getAttribute('href')).toBe('#');
-    expect(anchors[0]?.getAttribute('style')).toContain('background-color');
+    expect(anchors[0]?.className).toContain('bg-vs-primary');
   });
 
   it('thiếu cta và cta2 ⇒ không có nút', () => {
     expect(renderWith(Component, { title: 'Chào', cta: {}, cta2: {} }).container.querySelector('a')).toBeNull();
+  });
+});
+
+describe.each(VARIANTS)('%s — khung giao diện (WEBSITE-010 T6)', (_key, Component) => {
+  const full: HeroProps = {
+    eyebrow: 'Spa',
+    title: 'Chào',
+    subtitle: 'Phụ',
+    image: { imageId: 'img-1' },
+    cta: { label: 'Đặt lịch' },
+    cta2: { label: 'Bảng giá' },
+  };
+
+  it('ảnh Hero tải ngay, ưu tiên cao — thường là khối đầu trang (LCP; trước T6 là background-image tải ngay)', () => {
+    const { container } = renderWith(Component, { title: 'Chào', image: { imageId: 'a' } });
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('loading')).toBe('eager');
+    expect(img?.getAttribute('fetchpriority')).toBe('high');
+  });
+
+  it('tiêu đề là h1 cỡ display, font heading, xuống dòng được với chuỗi dài (R4)', () => {
+    const h1 = renderWith(Component, full).container.querySelector('h1');
+    expect(h1?.className).toContain('text-vs-display');
+    expect(h1?.className).toContain('font-vs-heading');
+    expect(h1?.className).toContain('wrap-anywhere');
+    expect(h1?.className).not.toContain('overflow-hidden');
+  });
+
+  it('nút cao ≥ 44px (min-h-11)', () => {
+    for (const a of renderWith(Component, full).container.querySelectorAll('a')) {
+      expect(a.className).toMatch(/\bmin-h-1[12]\b/);
+    }
+  });
+
+  it('layout theo bề rộng khối: không còn class md:/lg:/sm: theo cửa sổ (R5)', () => {
+    const html = renderWith(Component, full).container.innerHTML;
+    expect(html).not.toMatch(/class="[^"]*(?<![@\w])(sm|md|lg|xl):/);
+  });
+});
+
+describe('Hero01 — ảnh nền + lớp phủ', () => {
+  it('ảnh ở lớp media của khung, qua ctx.resolveImage đúng preset manifest', () => {
+    const calls: string[] = [];
+    const { container } = renderWith(
+      Hero01,
+      { title: 'Chào', image: { imageId: 'img-1' } },
+      { resolveImage: (id, preset) => (calls.push(`${id}|${preset}`), `/m/${id}`) },
+    );
+    expect(calls).toEqual([`img-1|${manifest.props.image.preset}`]);
+    expect(container.querySelector('[data-vs-media] img')?.getAttribute('src')).toBe('/m/img-1');
+  });
+
+  it('overlayOpacity 0 ⇒ vẫn có gradient tối dưới chữ (R8)', () => {
+    const { container } = renderWith(Hero01, { title: 'Chào', image: { imageId: 'img-1' }, overlayOpacity: 0 });
+    expect(container.querySelector('[data-vs-media] [class*="bg-linear-to-t"]')).not.toBeNull();
+  });
+
+  it('chữ trên ảnh có bóng chữ để tách khỏi nền sáng (R8)', () => {
+    const { container } = renderWith(Hero01, { title: 'Chào', subtitle: 'Phụ', image: { imageId: 'img-1' } });
+    expect(container.querySelector('h1')?.closest('[class*="text-shadow"]')).not.toBeNull();
+  });
+
+  it('Hero02 (chữ trên nền theme) không có bóng chữ', () => {
+    const { container } = renderWith(Hero02, { title: 'Chào' });
+    expect(container.querySelector('[class*="text-shadow"]')).toBeNull();
+  });
+
+  it('chữ sáng (tone inverse), cao tối thiểu kiểu hero', () => {
+    const root = renderWith(Hero01, { title: 'Chào' }).container.firstElementChild;
+    expect(root?.className).toContain('text-white');
+    expect(root?.className).toContain('min-h-100');
+  });
+});
+
+describe('Hero02 — chia đôi theo bề rộng khối', () => {
+  it('lưới 1 cột, 2 cột từ @3xl; ảnh qua Media 4/3', () => {
+    const { container } = renderWith(Hero02, { title: 'Chào', image: { imageId: 'img-1' } });
+    expect(container.querySelector('[data-grid]')?.className).toContain('@3xl:grid-cols-2');
+    expect(container.querySelector('img')?.closest('[class*="aspect-4/3"]')).not.toBeNull();
+  });
+
+  it('thiếu ảnh trên site ⇒ không có ô ảnh trống', () => {
+    const { container } = renderWith(Hero02, { title: 'Chào' });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-vs-media-placeholder]')).toBeNull();
   });
 });

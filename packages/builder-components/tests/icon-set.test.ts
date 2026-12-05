@@ -33,6 +33,8 @@ function run(opts: RunOptions): { code: number; stderr: string; generated: strin
   const generated = opts.generatedUnderPkg ? mkdtempSync(path.join(PKG_ROOT, '.tmp-icon-gen-')) : path.join(tmp, 'generated');
   const registryCopy = path.join(tmp, 'registry');
   cpSync(REGISTRY_DIR, registryCopy, { recursive: true });
+  // Manifest import thật `../meta/shell-props` (WEBSITE-010) ⇒ bản sao cần `meta/` cạnh `registry/` như trong repo.
+  cpSync(path.join(PKG_ROOT, 'meta'), path.join(tmp, 'meta'), { recursive: true });
   cpSync(path.join(PKG_ROOT, 'registry.lock.json'), path.join(tmp, 'registry.lock.json'));
   if (opts.addIconProp) {
     const target = path.join(registryCopy, 'hero.manifest.ts');

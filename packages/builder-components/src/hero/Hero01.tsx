@@ -1,27 +1,28 @@
-import { headingFontVar } from '@vsite/theme-engine';
 import type { HeroProps } from '../../generated/component-types';
-import { useRenderContext } from '../context';
-import { HeroButtons, HeroEyebrow, HeroSubtitle } from './hero-parts';
+import { BlockShell, Media, Overlay } from '../primitives';
+import { shellOf } from '../shared/block-frame';
+import { HeroContent, HERO_IMAGE_PRESET } from './hero-content';
 
-/** Hero01 — ảnh nền toàn khối. */
-export default function Hero01({ title, subtitle, image, overlayOpacity, align, cta, cta2, eyebrow }: HeroProps) {
-  const ctx = useRenderContext();
-  const imageUrl = image ? ctx.resolveImage(image.imageId, '1600x900,cover') : undefined;
-
+/**
+ * Hero01 — ảnh nền phủ toàn khối (lớp media của `BlockShell`), lớp phủ tối + gradient dưới chữ (R8), chữ sáng. Mặc định
+ * tràn viền (#124); thiếu ảnh vẫn đọc được trên lớp phủ.
+ */
+export default function Hero01({ image, overlayOpacity, align, ...props }: HeroProps) {
   return (
-    <section
-      className={`relative flex min-h-[400px] items-center bg-cover bg-center ${align === 'center' ? 'justify-center text-center' : 'justify-start text-left'}`}
-      style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined}
+    <BlockShell
+      {...shellOf(props)}
+      defaultMaxWidth="full"
+      tone="inverse"
+      minHeight="hero"
+      media={<Media image={image} preset={HERO_IMAGE_PRESET} ratio="fill" priority />}
+      overlay={<Overlay opacity={overlayOpacity} />}
     >
-      <div className="absolute inset-0 bg-black" style={{ opacity: (overlayOpacity ?? 35) / 100 }} />
-      <div className="relative z-10 max-w-xl px-6 text-white">
-        <HeroEyebrow eyebrow={eyebrow} />
-        <h1 className="text-3xl font-bold" style={{ fontFamily: headingFontVar }}>
-          {title}
-        </h1>
-        <HeroSubtitle subtitle={subtitle} />
-        <HeroButtons cta={cta} cta2={cta2} />
+      {/* Bóng chữ: tách chữ trắng khỏi vùng ảnh sáng mà lớp phủ chưa đủ tối (R8). */}
+      <div
+        className={`[text-shadow:0_1px_3px_rgb(0_0_0/0.6)] ${align === 'center' ? 'mx-auto max-w-(--vs-content-md)' : 'max-w-2xl'}`}
+      >
+        <HeroContent {...props} align={align} tone="inverse" />
       </div>
-    </section>
+    </BlockShell>
   );
 }

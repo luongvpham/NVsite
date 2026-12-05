@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — lưới thẻ điểm nổi bật. FeatureGrid01 hiện `icon` của item (bộ đóng #123), FeatureGrid02 hiện
@@ -24,7 +25,7 @@ export default {
       label: 'Thẻ có biểu tượng',
       description: 'Dùng khi mỗi điểm chỉ cần một biểu tượng minh hoạ, ví dụ “Thảo dược tự nhiên” hay “Dụng cụ vô trùng”. Không dùng khi có ảnh thật cho từng thẻ; khi đó chọn FeatureGrid02.',
       preview: 'featuregrid/fg01.webp',
-      usesProps: ['heading', 'intro', 'columns', 'items'],
+      usesProps: ['heading', 'intro', 'columns', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -33,7 +34,7 @@ export default {
       label: 'Thẻ có ảnh',
       description: 'Dùng khi có ảnh thật cho từng thẻ, ví dụ ảnh từng khu vực, không gian hay thiết bị của shop. Không dùng khi chưa đủ ảnh cho mọi thẻ; khi đó chọn FeatureGrid01.',
       preview: 'featuregrid/fg02.webp',
-      usesProps: ['heading', 'intro', 'columns', 'items'],
+      usesProps: ['heading', 'intro', 'columns', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -135,5 +136,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

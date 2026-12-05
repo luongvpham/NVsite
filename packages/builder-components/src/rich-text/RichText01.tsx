@@ -1,5 +1,7 @@
 import type { RichTextProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
+import { BlockShell, PROSE } from '../primitives';
+import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 /** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
@@ -23,10 +25,21 @@ function hasVisibleText(safeHtml: string): boolean {
  * Test invariant #6 (§6.1): allowedInPageKinds có 'System', content editableInSystemPage:true.
  * Rỗng (R1): site không render, editor hiện khung gợi ý để khối chọn/xoá được (WEBSITE-007 #2).
  */
-export default function RichText01({ content, align }: RichTextProps) {
+export default function RichText01({ content, align, ...props }: RichTextProps) {
+  const shell = shellOf(props);
   const safeHtml = content ? sanitizeRichText(content, 'basic') : '';
-  if (!hasVisibleText(safeHtml)) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  if (!hasVisibleText(safeHtml)) {
+    return (
+      <EditorOnlyShell shell={shell}>
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      </EditorOnlyShell>
+    );
+  }
 
-  // HTML đã sanitize theo whitelist profile 'basic' (sanitizeRichText) trước khi tới đây.
-  return <div className={align === 'justify' ? 'text-justify' : 'text-left'} dangerouslySetInnerHTML={{ __html: safeHtml }} />;
+  return (
+    <BlockShell {...shell}>
+      {/* HTML đã sanitize theo whitelist profile 'basic' (sanitizeRichText) trước khi tới đây. */}
+      <div {...PROSE} className={`${align === 'justify' ? 'text-justify' : 'text-left'} ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeHtml }} />
+    </BlockShell>
+  );
 }

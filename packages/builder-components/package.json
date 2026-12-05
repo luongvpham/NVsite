@@ -9,6 +9,7 @@
     "gen:registry": "tsx scripts/gen-registry.ts",
     "check-additive": "tsx scripts/check-additive.ts",
     "registry:lock": "tsx scripts/registry-lock.ts",
+    "new:block": "tsx scripts/new-block.ts",
     "test": "vitest run",
     "lint": "eslint . --ignore-pattern generated",
     "typecheck": "tsc --noEmit -p ."
@@ -22,6 +23,8 @@
     "@lexical/selection": "0.53.0",
     "@lexical/utils": "0.53.0",
     "@vsite/theme-engine": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lexical": "0.53.0",
     "lucide-react": "1.86.0",
     "sanitize-html": "^2.14.0",

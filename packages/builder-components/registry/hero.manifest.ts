@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 export default {
   type: 'Hero',
@@ -19,7 +20,7 @@ export default {
       label: 'Ảnh nền toàn khối',
       description: 'Dùng khi shop có ảnh đẹp, khổ ngang, để ảnh phủ kín nền với tiêu đề nằm đè lên và tạo ấn tượng ngay đầu trang. Không dùng khi chưa có ảnh nền chất lượng; khi đó chọn Hero02.',
       preview: 'hero/hero01.webp',
-      usesProps: ['title', 'subtitle', 'image', 'overlayOpacity', 'align', 'cta', 'eyebrow', 'cta2'],
+      usesProps: ['title', 'subtitle', 'image', 'overlayOpacity', 'align', 'cta', 'eyebrow', 'cta2', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['title', 'image'],
       since: '1.0.0',
     },
@@ -28,7 +29,7 @@ export default {
       label: 'Chia đôi: chữ trái, ảnh phải',
       description: 'Dùng khi muốn chữ dễ đọc và ảnh chỉ là phần minh hoạ: chữ ở bên trái, ảnh ở bên phải, ảnh không bắt buộc. Không dùng khi muốn ảnh tràn toàn khối; khi đó chọn Hero01.',
       preview: 'hero/hero02.webp',
-      usesProps: ['title', 'subtitle', 'image', 'align', 'cta', 'eyebrow', 'cta2'],
+      usesProps: ['title', 'subtitle', 'image', 'align', 'cta', 'eyebrow', 'cta2', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['title'],
       since: '1.0.0',
     },
@@ -159,5 +160,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'full' }),
   },
 } satisfies ComponentManifest;

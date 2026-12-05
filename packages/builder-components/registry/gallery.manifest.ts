@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 export default {
   type: 'Gallery',
@@ -19,7 +20,7 @@ export default {
       label: 'Lưới 3 cột',
       description: 'Dùng khi có từ 3 ảnh trở lên và muốn khách xem được toàn bộ cùng lúc dạng lưới 2–4 cột. Không dùng khi có quá nhiều ảnh; khi đó chọn Gallery02.',
       preview: 'gallery/g01.webp',
-      usesProps: ['heading', 'items', 'columns'],
+      usesProps: ['heading', 'items', 'columns', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -28,7 +29,7 @@ export default {
       label: 'Băng cuộn ngang',
       description: 'Dùng khi có nhiều ảnh và muốn tiết kiệm chiều cao trang, khách cuộn ngang để xem tiếp. Không dùng khi cần khách thấy hết ảnh ngay; khi đó chọn Gallery01.',
       preview: 'gallery/g02.webp',
-      usesProps: ['heading', 'items'],
+      usesProps: ['heading', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -90,5 +91,7 @@ export default {
       editableInSystemPage: false,
       since: '1.0.0',
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

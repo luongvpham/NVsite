@@ -17,7 +17,7 @@ import {
 } from './lib/doc-checks.mjs';
 
 const SCAN_ROOTS = ['DesignIdeal', 'Docs', 'backend/docs', 'CLAUDE.md', 'backend/CLAUDE.md',
-  'apps/web/CLAUDE.md', 'apps/portal/CLAUDE.md',
+  'apps/web/CLAUDE.md', 'apps/portal/CLAUDE.md', 'apps/lab/CLAUDE.md',
   'packages/builder-components/CLAUDE.md', 'packages/builder-renderer/CLAUDE.md'];
 
 const DECISIONS = 'DesignIdeal/DECISIONS.md';

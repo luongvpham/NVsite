@@ -262,9 +262,11 @@ function FieldControl({
             className="mt-1 w-full rounded border border-border px-2 py-1"
             value={stringValue}
             onChange={(e) => {
-              onChange(e.target.value);
+              // "Theo nền trang" (value '') ⇒ xoá prop: khung trong suốt (#124, Q1), như ô số để trống.
+              onChange(e.target.value === '' ? undefined : e.target.value);
             }}
           >
+            <option value="">Theo nền trang</option>
             {themeColorKeys.map((token) => (
               <option key={token} value={token}>
                 {token}

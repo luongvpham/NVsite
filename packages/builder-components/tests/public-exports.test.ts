@@ -184,3 +184,21 @@ describe('resolveNavigation (export công khai)', () => {
     expect(resolveNavigation([], [], () => '#')).toEqual([]);
   });
 });
+
+describe('primitives khung (WEBSITE-010 T2)', () => {
+  it('export qua src/index.ts — builder-renderer cần ChromeShell + Container, khối mới cần BlockShell', async () => {
+    const mod: Record<string, unknown> = await import('../src/index');
+    for (const name of ['BlockShell', 'ChromeShell', 'Container', 'Stack', 'Grid', 'Heading', 'Button', 'Card', 'Media']) {
+      expect(typeof mod[name], name).toBe('function');
+    }
+  });
+});
+
+describe('fixtures không vào bề mặt công khai (A14, WEBSITE-010)', () => {
+  it('src/index.ts không export dữ liệu mẫu — apps/web import package này, fixture không được lọt vào bundle khách', async () => {
+    const mod = (await import('../src/index')) as Record<string, unknown>;
+    for (const name of ['FIXTURES', 'fixturesFor', 'FIXTURE_BINDING_DATA']) expect(mod, name).not.toHaveProperty(name);
+    const source = readFileSync(path.join(import.meta.dirname, '..', 'src', 'index.ts'), 'utf8');
+    expect(source).not.toMatch(/from '\.\/fixtures'|from '\.\/[\w-]+\/[\w-]+\.fixtures'/);
+  });
+});

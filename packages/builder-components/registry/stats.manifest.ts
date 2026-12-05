@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — chỉ số ngắn. `value` là text (vd. "10+", "98%"), không phải number (plan G4). Item thiếu `value` ⇒
@@ -23,7 +24,7 @@ export default {
       label: 'Hàng chỉ số',
       description: 'Dùng để hiện 2–6 con số ngắn kèm nhãn trên một hàng, ví dụ “10+ năm kinh nghiệm”. Không dùng cho nội dung không phải con số; khi đó chọn FeatureGrid01.',
       preview: 'stats/s01.webp',
-      usesProps: ['heading', 'items'],
+      usesProps: ['heading', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -73,5 +74,7 @@ export default {
         },
       },
     },
+    // WEBSITE-010 (#124) — 3 prop khung chung (background/paddingY/maxWidth), nhóm "Khung". Additive, không vào requiresProps.
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;

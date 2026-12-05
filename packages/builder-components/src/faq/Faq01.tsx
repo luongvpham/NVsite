@@ -2,6 +2,8 @@ import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
 import type { FaqProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
+import { BlockShell, PROSE } from '../primitives';
+import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 type FaqItem = NonNullable<FaqProps['items']>[number];
@@ -16,36 +18,45 @@ const hasQuestion = (item: FaqItem) => Boolean(item.question?.trim());
  * dùng được ngay cả khi chưa hydrate. R2: site bỏ item thiếu `question`, còn 0 item ⇒ không render; editor vẫn hiện item
  * với chữ gợi ý.
  */
-export default function Faq01({ heading, intro, items }: FaqProps) {
+export default function Faq01({ heading, intro, items, ...props }: FaqProps) {
   const ctx = useRenderContext();
+  const shell = shellOf(props);
   const visible = (items ?? []).filter((item) => ctx.editing || hasQuestion(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
   if (visible.length === 0 && !ctx.editing) return null;
-  if (visible.length === 0 && !heading && !intro) return <EmptyBlockHint label={BLOCK_LABEL} />;
+  if (visible.length === 0 && !heading && !intro) {
+    return (
+      <EditorOnlyShell shell={shell}>
+        <EmptyBlockHint label={BLOCK_LABEL} />
+      </EditorOnlyShell>
+    );
+  }
 
   const safeIntro = intro ? sanitizeRichText(intro, 'inline') : '';
 
   return (
-    <div style={{ color: colorVar('text') }}>
-      {heading ? (
-        <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-          {heading}
-        </h2>
-      ) : null}
-      {safeIntro ? (
-        // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
-        <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
-      ) : null}
-      {visible.length === 0 ? (
-        <EmptyBlockHint label={BLOCK_LABEL} />
-      ) : (
-        <div className="flex flex-col gap-3">
-          {visible.map((item, i) => (
-            <FaqEntry key={i} item={item} />
-          ))}
-        </div>
-      )}
-    </div>
+    <BlockShell {...shell}>
+      <div style={{ color: colorVar('text') }}>
+        {heading ? (
+          <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
+            {heading}
+          </h2>
+        ) : null}
+        {safeIntro ? (
+          // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
+          <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
+        ) : null}
+        {visible.length === 0 ? (
+          <EmptyBlockHint label={BLOCK_LABEL} />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {visible.map((item, i) => (
+              <FaqEntry key={i} item={item} />
+            ))}
+          </div>
+        )}
+      </div>
+    </BlockShell>
   );
 }
 
@@ -65,7 +76,7 @@ function FaqEntry({ item }: { item: FaqItem }) {
       </summary>
       {safeAnswer ? (
         // HTML đã sanitize theo profile 'basic' (khớp manifest `items[].answer.profile`).
-        <div data-answer className="mt-3 space-y-3" dangerouslySetInnerHTML={{ __html: safeAnswer }} />
+        <div data-answer {...PROSE} className={`mt-3 ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeAnswer }} />
       ) : null}
     </details>
   );

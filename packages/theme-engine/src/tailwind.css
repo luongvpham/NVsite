@@ -1,0 +1,52 @@
+/*
+ * Cầu nối theme ↔ Tailwind (WEBSITE-010, #125). Import SAU `@import 'tailwindcss'` trong app.css của app dùng
+ * component builder (apps/web, apps/portal, apps/lab).
+ *
+ * - Utility namespace `vs-*` (bg-vs-primary, text-vs-h2, rounded-vs, shadow-vs, font-vs-heading…) đọc biến theme
+ *   `--vs-*` do `themeStyle()` đặt ở khung gốc trang. Fallback = giá trị mặc định của `config/theme-tokens.json`, nên
+ *   component vẫn đúng khi chưa ai đặt biến. `tailwind-css.test.ts` buộc danh sách màu + fallback khớp config.
+ * - KHÔNG định nghĩa `--color-primary`… — đó là chrome của portal (`packages/ui/tailwind-preset.js`).
+ * - `inline`: utility dùng thẳng `var(--vs-…)` thay vì biến trung gian, để biến đặt ở phần tử con (khung trang) có hiệu lực.
+ * - Màu nền theo prop của khối KHÔNG đi qua class (`bg-vs-${key}` không quét được) — dùng `colorVar()` inline.
+ */
+@theme inline {
+  --color-vs-primary: var(--vs-color-primary, #7c3aed);
+  --color-vs-secondary: var(--vs-color-secondary, #a78bfa);
+  --color-vs-background: var(--vs-color-background, #ffffff);
+  --color-vs-surface: var(--vs-color-surface, #f9fafb);
+  --color-vs-text: var(--vs-color-text, #111827);
+  --color-vs-text-muted: var(--vs-color-text-muted, #6b7280);
+  --color-vs-border: var(--vs-color-border, #e5e7eb);
+
+  --font-vs-heading: var(--vs-font-heading, 'Be Vietnam Pro', system-ui, sans-serif);
+  --font-vs-body: var(--vs-font-body, 'Inter', system-ui, sans-serif);
+
+  --radius-vs: var(--vs-radius, 0.5rem);
+  --shadow-vs: var(--vs-shadow, 0 1px 3px rgb(0 0 0 / 0.08));
+
+  /* Thang chữ: co theo bề rộng khối (cqi — khung gần nhất có `@container`) và nhân `--vs-font-scale` của theme.
+     `rem` không co theo scale (scale đặt ở khung gốc, không ở <html>) nên phải nhân tường minh. */
+  --text-vs-display: calc(clamp(2.25rem, 1.6rem + 3cqi, 3.75rem) * var(--vs-font-scale, 1));
+  --text-vs-display--line-height: 1.15;
+  --text-vs-h1: calc(clamp(1.875rem, 1.45rem + 2cqi, 3rem) * var(--vs-font-scale, 1));
+  --text-vs-h1--line-height: 1.2;
+  --text-vs-h2: calc(clamp(1.5rem, 1.25rem + 1.2cqi, 2.25rem) * var(--vs-font-scale, 1));
+  --text-vs-h2--line-height: 1.25;
+  --text-vs-h3: calc(clamp(1.125rem, 1.05rem + 0.5cqi, 1.375rem) * var(--vs-font-scale, 1));
+  --text-vs-h3--line-height: 1.3;
+  --text-vs-body: calc(1rem * var(--vs-font-scale, 1));
+  --text-vs-body--line-height: 1.6;
+  --text-vs-small: calc(0.875rem * var(--vs-font-scale, 1));
+  --text-vs-small--line-height: 1.5;
+}
+
+/* Token khung: hằng CSS, KHÔNG phải token shop chỉnh được (không vào config/theme-tokens.json, #125). */
+:root {
+  --vs-gutter: clamp(1rem, 4vw, 2rem);
+  --vs-content-md: 48rem;
+  --vs-content-lg: 64rem;
+  --vs-content-xl: 80rem;
+  --vs-stack-sm: 0.75rem;
+  --vs-stack-md: 1.5rem;
+  --vs-stack-lg: 2.5rem;
+}

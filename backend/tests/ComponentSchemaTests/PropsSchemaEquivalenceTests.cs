@@ -159,6 +159,50 @@ public sealed class PropsSchemaEquivalenceTests
         yield return new object[] { "Faq", "items 31 vượt maxItems", "{\"items\":[" + string.Join(",", Enumerable.Repeat("{}", 31)) + "]}", false };
     }
 
+    [Theory]
+    [MemberData(nameof(ShellPropCases))]
+    public void ShellProps_ValidateLikeZod(string componentType, string caseName, string json, bool expectedValid)
+    {
+        var schema = GetSchema(componentType);
+        var element = JsonDocument.Parse(json).RootElement;
+
+        var result = schema.Evaluate(element);
+
+        Assert.True(result.IsValid == expectedValid, $"{componentType} case '{caseName}': mong đợi {expectedValid}, JsonSchema.Net trả {result.IsValid}");
+    }
+
+    /// <summary>
+    /// WEBSITE-010 T3 (#124) — 3 prop khung background/paddingY/maxWidth ở MỌI type, cùng bộ case với
+    /// schema-equivalence.test.ts. Giá trị mới (paddingY none/md, maxWidth md/full) hợp lệ; giá trị lạ bị từ chối.
+    /// </summary>
+    public static IEnumerable<object[]> ShellPropCases()
+    {
+        string[] types =
+        [
+            "Hero", "Section", "RichText", "Gallery", "ServiceGrid", "ServiceHighlight", "FeatureGrid",
+            "ImageText", "Steps", "CtaBand", "Testimonials", "Stats", "Faq",
+        ];
+        (string Name, string Json, bool Valid)[] cases =
+        [
+            ("paddingY none", """{"paddingY":"none"}""", true),
+            ("paddingY md", """{"paddingY":"md"}""", true),
+            ("maxWidth md", """{"maxWidth":"md"}""", true),
+            ("maxWidth full", """{"maxWidth":"full"}""", true),
+            ("đủ 3 prop", """{"background":"surface","paddingY":"lg","maxWidth":"xl"}""", true),
+            ("paddingY huge", """{"paddingY":"huge"}""", false),
+            ("maxWidth xxl", """{"maxWidth":"xxl"}""", false),
+            ("paddingY số", """{"paddingY":1}""", false),
+            ("background số", """{"background":7}""", false),
+        ];
+        foreach (var type in types)
+        {
+            foreach (var (name, json, valid) in cases)
+            {
+                yield return new object[] { type, name, json, valid };
+            }
+        }
+    }
+
     private static JsonSchema GetSchema(string componentType)
     {
         var schemaNode = PropsSchemas.Value[componentType]

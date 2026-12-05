@@ -88,6 +88,7 @@ export default tseslint.config(
       '**/tailwind-preset.js',
       // Script Node thuần (.mjs) của tooling package — không thuộc tsconfig nào (TOOLING-001).
       'packages/*/scripts/**/*.mjs',
+      'apps/lab/scripts/**/*.mjs',
     ],
   },
   js.configs.recommended,
@@ -160,6 +161,21 @@ export default tseslint.config(
             BUILDER_CORE_IMPORT_PATTERN,
             ...APPS_IMPORT_PATTERNS,
             { group: ['**/api-sdk/src/**'], message: 'Chỉ import @vsite/api-sdk qua barrel (index/mocks), không đi tắt vào src/generated.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // apps/lab (WEBSITE-010, #126): chỉ dựng/xem component qua RenderTree + fixtures — không Operations Engine, không gọi API.
+    files: ['apps/lab/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            BUILDER_CORE_IMPORT_PATTERN,
+            { group: ['@vsite/api-sdk', '@vsite/api-sdk/*'], message: 'Lab không gọi API (#126) — dữ liệu mẫu ở src/<comp>/<comp>.fixtures.ts.' },
           ],
         },
       ],

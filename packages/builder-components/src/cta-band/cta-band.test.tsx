@@ -109,7 +109,10 @@ describe('CtaBand01 — nền màu theme', () => {
     );
     expect(calls).toEqual([]);
     expect(container.querySelector('img')).toBeNull();
-    expect((container.firstElementChild as HTMLElement).getAttribute('style')).toContain('--vs-color-primary');
+    // Dải màu là thẻ bên trong khung BlockShell (WEBSITE-010 #124): gốc là khung, nền khung trống = trong suốt.
+    const band = container.querySelector('[data-vs-container] > div') as HTMLElement;
+    expect(band.getAttribute('style')).toContain('--vs-color-primary');
+    expect((container.firstElementChild as HTMLElement).getAttribute('style') ?? '').not.toContain('background-color');
   });
 });
 

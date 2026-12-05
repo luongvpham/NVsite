@@ -1,0 +1,163 @@
+{
+  "description": "WEBSITE-010 T3 (#124) — mỗi type (13) một node có đủ 3 prop khung background/paddingY/maxWidth, dùng mọi giá trị mới (paddingY none/md, maxWidth md/full); kèm khối lồng trong Section01 và Section02 (không maxWidth). Prop khung không vào requiresProps nên node chỉ có prop khung vẫn lưu được.",
+  "pageKind": "Composable",
+  "expect": "valid",
+  "tree": {
+    "schemaVersion": 1,
+    "id": "root",
+    "type": "Page",
+    "children": [
+      {
+        "id": "c_shell_hero",
+        "type": "Hero",
+        "variant": "Hero01",
+        "props": {
+          "background": "surface",
+          "paddingY": "lg",
+          "maxWidth": "md"
+        }
+      },
+      {
+        "id": "c_shell_section",
+        "type": "Section",
+        "variant": "Section01",
+        "props": {
+          "background": "primary",
+          "paddingY": "sm",
+          "maxWidth": "full"
+        },
+        "children": [
+          {
+            "id": "c_shell_section_child",
+            "type": "RichText",
+            "variant": "RichText01",
+            "props": {
+              "paddingY": "none",
+              "background": "border"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_shell_richtext",
+        "type": "RichText",
+        "variant": "RichText01",
+        "props": {
+          "background": "background",
+          "paddingY": "none",
+          "maxWidth": "lg"
+        }
+      },
+      {
+        "id": "c_shell_gallery",
+        "type": "Gallery",
+        "variant": "Gallery01",
+        "props": {
+          "background": "textMuted",
+          "paddingY": "md",
+          "maxWidth": "xl"
+        }
+      },
+      {
+        "id": "c_shell_servicegrid",
+        "type": "ServiceGrid",
+        "variant": "ServiceGrid01",
+        "props": {
+          "background": "surface",
+          "paddingY": "lg",
+          "maxWidth": "md"
+        }
+      },
+      {
+        "id": "c_shell_servicehighlight",
+        "type": "ServiceHighlight",
+        "variant": "ServiceHighlight01",
+        "props": {
+          "background": "primary",
+          "paddingY": "sm",
+          "maxWidth": "full"
+        }
+      },
+      {
+        "id": "c_shell_featuregrid",
+        "type": "FeatureGrid",
+        "variant": "FeatureGrid01",
+        "props": {
+          "background": "background",
+          "paddingY": "none",
+          "maxWidth": "lg"
+        }
+      },
+      {
+        "id": "c_shell_imagetext",
+        "type": "ImageText",
+        "variant": "ImageText01",
+        "props": {
+          "background": "textMuted",
+          "paddingY": "md",
+          "maxWidth": "xl"
+        }
+      },
+      {
+        "id": "c_shell_steps",
+        "type": "Steps",
+        "variant": "Steps01",
+        "props": {
+          "background": "surface",
+          "paddingY": "lg",
+          "maxWidth": "md"
+        }
+      },
+      {
+        "id": "c_shell_ctaband",
+        "type": "CtaBand",
+        "variant": "CtaBand01",
+        "props": {
+          "background": "primary",
+          "paddingY": "sm",
+          "maxWidth": "full"
+        }
+      },
+      {
+        "id": "c_shell_testimonials",
+        "type": "Testimonials",
+        "variant": "Testimonials01",
+        "props": {
+          "background": "background",
+          "paddingY": "none",
+          "maxWidth": "lg"
+        }
+      },
+      {
+        "id": "c_shell_stats",
+        "type": "Stats",
+        "variant": "Stats01",
+        "props": {
+          "background": "textMuted",
+          "paddingY": "md",
+          "maxWidth": "xl"
+        }
+      },
+      {
+        "id": "c_shell_faq",
+        "type": "Faq",
+        "variant": "Faq01",
+        "props": {
+          "background": "surface",
+          "paddingY": "lg",
+          "maxWidth": "md"
+        }
+      },
+      {
+        "id": "c_shell_section02",
+        "type": "Section",
+        "variant": "Section02",
+        "props": {
+          "background": "secondary",
+          "paddingY": "md"
+        },
+        "children": []
+      }
+    ]
+  }
+}

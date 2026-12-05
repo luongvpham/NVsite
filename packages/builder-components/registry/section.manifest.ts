@@ -1,4 +1,5 @@
 import type { ComponentManifest } from '../meta/manifest-schema';
+import { shellProps } from '../meta/shell-props';
 
 export default {
   type: 'Section',
@@ -34,42 +35,9 @@ export default {
     },
   ],
 
+  // WEBSITE-010 (#124) — 3 prop khung dùng chung shellProps() với mọi khối: thêm option paddingY none/md, maxWidth md/full,
+  // đổi group sang "Khung", bỏ default 'background' (trống = trong suốt). Section02 vẫn không có maxWidth trong usesProps.
   props: {
-    background: {
-      kind: 'color',
-      label: 'Màu nền',
-      allowCustom: false,
-      default: 'background',
-      group: 'Hiển thị',
-      order: 1,
-      editableInSystemPage: false,
-      since: '1.0.0',
-    },
-    paddingY: {
-      kind: 'select',
-      label: 'Khoảng cách trên dưới',
-      default: 'lg',
-      options: [
-        { value: 'sm', label: 'Hẹp' },
-        { value: 'lg', label: 'Rộng' },
-      ],
-      group: 'Hiển thị',
-      order: 2,
-      editableInSystemPage: false,
-      since: '1.0.0',
-    },
-    maxWidth: {
-      kind: 'select',
-      label: 'Bề rộng tối đa',
-      default: 'xl',
-      options: [
-        { value: 'lg', label: '1024px' },
-        { value: 'xl', label: '1280px' },
-      ],
-      group: 'Hiển thị',
-      order: 3,
-      editableInSystemPage: false,
-      since: '1.0.0',
-    },
+    ...shellProps({ maxWidthDefault: 'xl' }),
   },
 } satisfies ComponentManifest;
