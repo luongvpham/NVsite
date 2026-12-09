@@ -143,3 +143,20 @@ export function onMuted(bg: string, prefer: readonly unknown[] = [], on: string 
   }
   return contrast(best, bg) >= AA_TEXT ? best : on;
 }
+
+/**
+ * Mực accent (S1 review F2): `color` vẽ làm CHỮ/VIỀN trên `bg` (nút outline/underline của recipe) phải đạt AA. Vốn đạt ⇒ giữ
+ * nguyên. Không thì dịch độ sáng OKLCH (giữ chroma + hue; ngoài gamut thì kẹp) — tối đi trên nền sáng, sáng lên trên nền tối —
+ * từng bước nhỏ, lấy giá trị ĐẦU TIÊN đạt (gần màu gốc nhất). Không còn giá trị nào đạt ⇒ `fallback` (thường là `on-{key}`).
+ */
+export function inkOn(color: string, bg: string, fallback: string): string {
+  if (isHex(color) && contrast(color, bg) >= AA_TEXT) return color;
+  const { l, c, h } = hexToOklch(isHex(color) ? color : '#000000');
+  const darker = contrast('#000000', bg) >= contrast('#ffffff', bg);
+  const STEP = 0.005;
+  for (let next = darker ? l - STEP : l + STEP; next >= 0 && next <= 1; next += darker ? -STEP : STEP) {
+    const candidate = oklchToHex({ l: next, c, h });
+    if (contrast(candidate, bg) >= AA_TEXT) return candidate;
+  }
+  return fallback;
+}

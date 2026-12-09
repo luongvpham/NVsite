@@ -130,3 +130,39 @@ describe('resolveDesign — tương phản của từng profile × từng key n�
     }
   });
 });
+
+/**
+ * S1 review F2: nút outline/underline của recipe vẽ chữ/viền bằng mực accent (`--vs-accent-ink`) thẳng lên nền khung. Với mọi
+ * phong cách có `button` ∈ {outline, underline}, mực trên mọi key nền phải ≥ 4.5. Khối không `background` đọc mực ở gốc trang
+ * (`resolveDesign` đặt = ink-on-background); không phong cách thì gốc không có biến này (R1, test đầu của file).
+ */
+describe('resolveDesign — mực accent của nút outline/underline (F2)', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const cases = profiles.flatMap((p) => themeColorKeys.map((key) => [p.id, key] as const));
+
+  it.each(cases)('%s × nền %s: recipe outline/underline ⇒ mực ≥ 4.5', (id, key) => {
+    const p = STYLE_PROFILES[id];
+    const { style } = resolveDesign(p);
+    const k = kebab(key);
+    const ink = style[`--vs-color-ink-on-${k}`] ?? '';
+    expect(ink).toMatch(/^#[0-9a-fA-F]{6}$/);
+    if (p.recipe.button === 'outline' || p.recipe.button === 'underline') {
+      expect(contrast(ink, style[`--vs-color-${k}`] ?? '')).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('có profile ⇒ gốc trang đặt --vs-accent-ink = ink-on-background (khối không nền cũng đạt)', () => {
+    for (const p of profiles) {
+      for (const shop of [undefined, { colors: { primary: '#14b8a6' } }]) {
+        const { style } = resolveDesign(p, shop);
+        expect(style['--vs-accent-ink'], p.id).toMatch(/^#[0-9a-fA-F]{6}$/);
+        expect(style['--vs-accent-ink'], p.id).toBe(style['--vs-color-ink-on-background']);
+      }
+    }
+  });
+
+  it('không profile ⇒ gốc trang KHÔNG có --vs-accent-ink (R1)', () => {
+    expect(resolveDesign(undefined).style['--vs-accent-ink']).toBeUndefined();
+    expect(themeStyle(undefined)['--vs-accent-ink']).toBeUndefined();
+  });
+});

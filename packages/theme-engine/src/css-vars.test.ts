@@ -8,6 +8,7 @@ import {
   colorVar,
   frameColorVars,
   imageFrameColorVars,
+  inkOnVar,
   mutedOnVar,
   onColorVar,
   defaultThemeVars,
@@ -46,6 +47,7 @@ describe('tokensToCssVars — defaults của config', () => {
         `--vs-color-muted-on-${kebab(key)}`,
         `--vs-color-accent-on-${kebab(key)}`,
         `--vs-color-accent-text-on-${kebab(key)}`,
+        `--vs-color-ink-on-${kebab(key)}`,
       ]),
       '--vs-font-heading',
       '--vs-font-body',
@@ -227,6 +229,10 @@ describe('themeStyle — style gốc của khung chứa trang (canvas ở portal
  * `--vs-color-accent-text-on-{k}` (chữ nút). Tên chữ phụ là `muted-on-{k}` chứ không `on-{k}-muted`: với key `text` và
  * `textMuted`, `on-text-muted` sẽ trùng tên giữa "chữ phụ trên nền text" và "chữ trên nền textMuted".
  */
+/** Key nền "đậm/màu": nút solid và chữ nút được suy (R3). Key sáng (`background`, `surface`, `border`) giữ fallback cũ (R1). */
+const DARK_KEYS = ['primary', 'secondary', 'text', 'textMuted'] as const;
+const LIGHT_KEYS = ['background', 'surface', 'border'] as const;
+
 describe('tokensToCssVars — biến on-* (#129)', () => {
   const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -251,9 +257,9 @@ describe('tokensToCssVars — biến on-* (#129)', () => {
     }
   });
 
-  it.each(palettes)('%s: chữ nút luôn ≥ 4.5 so với nút', (_name, tokens) => {
+  it.each(palettes)('%s: khung nền đậm/màu (primary, secondary, text, textMuted): chữ nút luôn ≥ 4.5 so với nút', (_name, tokens) => {
     const vars = tokensToCssVars(tokens);
-    for (const key of config.colorKeys) {
+    for (const key of DARK_KEYS) {
       const k = kebab(key);
       expect(contrast(vars[`--vs-color-accent-text-on-${k}`] ?? '', vars[`--vs-color-accent-on-${k}`] ?? ''), k).toBeGreaterThanOrEqual(4.5);
     }
@@ -298,14 +304,17 @@ describe('var on-* cho component (#129)', () => {
     expect(accentOnVar('__proto__')).toBe(accentOnVar('background'));
   });
 
-  it('frameColorVars(key) đặt đủ bộ 5 biến cục bộ của khung (mực accent = nền nút solid)', () => {
-    expect(frameColorVars('primary')).toEqual({
-      '--vs-color-text': onColorVar('primary'),
-      '--vs-color-text-muted': mutedOnVar('primary'),
-      '--vs-accent': accentOnVar('primary'),
-      '--vs-on-accent': accentTextOnVar('primary'),
-      '--vs-accent-ink': accentOnVar('primary'),
-    });
+  it('frameColorVars(key) đặt đủ bộ 5 biến cục bộ của khung; mực accent = ink-on-{key} (F2)', () => {
+    for (const key of themeColorKeys) {
+      expect(frameColorVars(key), key).toEqual({
+        '--vs-color-text': onColorVar(key),
+        '--vs-color-text-muted': mutedOnVar(key),
+        '--vs-accent': accentOnVar(key),
+        '--vs-on-accent': accentTextOnVar(key),
+        '--vs-accent-ink': inkOnVar(key),
+      });
+    }
+    expect(inkOnVar('surface')).toBe(`var(--vs-color-ink-on-surface, ${defaultThemeVars['--vs-color-ink-on-surface']})`);
   });
 
   it('imageFrameColorVars: khung trên ảnh tối — cùng bộ khoá; chữ + mực accent trắng; nút solid giữ primary/background (R1)', () => {
@@ -316,5 +325,67 @@ describe('var on-* cho component (#129)', () => {
     // Không phong cách: nút solid = đúng fallback cũ của Button (primary, chữ background).
     expect(v['--vs-accent']).toBe(colorVar('primary'));
     expect(v['--vs-on-accent']).toBe(colorVar('background'));
+  });
+});
+
+/**
+ * S1 review F1 (R1 chặt): khung nền SÁNG (`background`, `surface`, `border` — và mọi `Card`, khung `surface`) giữ nút solid
+ * y như ngoài khung: nền = primary, chữ = màu `background` (đúng fallback `Button` khi không khung nào đặt biến). Không thì
+ * cùng một trang có nút primary (khối không nền) cạnh nút #111827 (khối nền surface) khi primary của shop < 3:1 so với nền.
+ * R5: màu shop tự chọn được phép < 3:1 trên nền sáng — vsite không đổi màu nút của shop ở khung sáng; phong cách do vsite
+ * soạn thì đạt ≥ 3 (test profile ở `resolve-design.test.ts`).
+ */
+describe('F1 — khung nền sáng: nút solid = đúng fallback ngoài khung (R1)', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  // teal, cam, xanh lá, vàng, xanh trời, hồng: đều < 3:1 trên nền trắng.
+  const SHOP_PRIMARIES = ['#14b8a6', '#f97316', '#22c55e', '#eab308', '#0ea5e9', '#ec4899', defaults.colors.primary];
+
+  it.each(SHOP_PRIMARIES)('primary %s: accent-on-{background,surface,border} = primary, chữ nút = background', (primary) => {
+    const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary } });
+    for (const key of LIGHT_KEYS) {
+      expect(vars[`--vs-color-accent-on-${kebab(key)}`], key).toBe(primary);
+      expect(vars[`--vs-color-accent-text-on-${kebab(key)}`], key).toBe(defaults.colors.background);
+    }
+  });
+
+  it('khung nền đậm/màu vẫn suy nút (R3): nền primary ⇒ nút = on-primary', () => {
+    const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary: '#14b8a6' } });
+    expect(vars['--vs-color-accent-on-primary']).toBe(vars['--vs-color-on-primary']);
+    expect(vars['--vs-color-accent-text-on-primary']).toBe('#14b8a6');
+  });
+});
+
+/** S1 review F2: mực accent (chữ/viền nút outline/underline) đạt 4.5 trên mọi key nền, mọi primary. */
+describe('F2 — ink-on-{key} ≥ 4.5', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const rand = (() => {
+    let a = 2011;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
+  const hex2 = (n: number) => n.toString(16).padStart(2, '0');
+  const primaries = Array.from({ length: 500 }, () => `#${hex2(Math.floor(rand() * 256))}${hex2(Math.floor(rand() * 256))}${hex2(Math.floor(rand() * 256))}`);
+
+  it('500 primary ngẫu nhiên (seed cố định) × 7 key của bảng màu mặc định', () => {
+    const fails: string[] = [];
+    for (const primary of primaries) {
+      const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary } });
+      for (const key of config.colorKeys) {
+        const k = kebab(key);
+        const ink = vars[`--vs-color-ink-on-${k}`] ?? '';
+        if (!/^#[0-9a-fA-F]{6}$/.test(ink) || contrast(ink, vars[`--vs-color-${k}`] ?? '') < 4.5) fails.push(`${primary}/${k}→${ink}`);
+      }
+    }
+    expect(fails).toEqual([]);
+  });
+
+  it('primary vốn đạt 4.5 trên nền ⇒ mực = primary', () => {
+    const vars = tokensToCssVars(defaults);
+    expect(vars['--vs-color-ink-on-background']).toBe(defaults.colors.primary);
   });
 });

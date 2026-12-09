@@ -1,5 +1,5 @@
 import themeTokensConfig from '../../../config/theme-tokens.json';
-import { contrast, onColor, onMuted } from './color';
+import { contrast, inkOn, onColor, onMuted } from './color';
 
 /**
  * Theme per-shop → CSS variables (TOOLING-001 #1, #97, `05` §3). `config/theme-tokens.json` là MỘT nguồn tập giá trị
@@ -127,12 +127,23 @@ export function tokensToCssVars(tokens?: unknown): ThemeVars {
 const ACCENT_MIN = 3;
 
 /**
+ * Key nền SÁNG (S1 review F1, R1 chặt): khung nền này (và mọi `Card` — khung `surface`) giữ nút solid y như ngoài khung —
+ * nền `primary`, chữ `background` (đúng fallback của `Button`). Không suy theo tương phản: primary shop < 3:1 trên nền trắng
+ * mà suy thì cùng một trang có nút primary (khối không nền) cạnh nút màu chữ (khối nền surface). R5: màu shop tự chọn được
+ * phép < 3:1 ở đây; phong cách do vsite soạn thì đạt (test profile).
+ */
+const LIGHT_FRAME_KEYS: ReadonlySet<string> = new Set(['background', 'surface', 'border']);
+
+/**
  * Màu chữ theo nền (#129). Với mỗi key màu `k` (mọi key `BlockShell.background` nhận), tính sẵn ở gốc trang:
  * - `--vs-color-on-{k}`: chữ — `text` nếu đạt 4.5 trên nền `k`, rồi `background`, rồi tự suy (`onColor`);
  * - `--vs-color-muted-on-{k}`: chữ phụ — `textMuted` nếu đạt, không thì nhạt dần từ chữ chính (`onMuted`);
- * - `--vs-color-accent-on-{k}` / `--vs-color-accent-text-on-{k}`: nền / chữ của nút solid. Nền `primary`/`secondary`
- *   (R3) hoặc `primary` dưới 3:1 so với nền ⇒ nút = màu chữ `on-{k}`, chữ nút = màu nền; còn lại nút giữ `primary`,
- *   chữ nút ưu tiên `background` (như trước #129).
+ * - `--vs-color-accent-on-{k}` / `--vs-color-accent-text-on-{k}`: nền / chữ của nút solid. Key sáng (`background`,
+ *   `surface`, `border`) ⇒ luôn `primary` / `background`, y như ngoài khung (R1, F1). Key đậm/màu (`primary`, `secondary`,
+ *   `text`, `textMuted`): nền `primary`/`secondary` (R3) hoặc `primary` dưới 3:1 so với nền ⇒ nút = màu chữ `on-{k}`, chữ
+ *   nút = màu nền; còn lại nút giữ `primary`, chữ nút ưu tiên `background`, không đạt 4.5 thì tự suy;
+ * - `--vs-color-ink-on-{k}`: mực accent — primary vẽ làm chữ/viền thẳng trên nền `k` (nút outline/underline của recipe):
+ *   primary nếu đạt 4.5, không thì dịch độ sáng OKLCH đến khi đạt, cuối cùng `on-{k}` (`inkOn`, F2).
  * Ưu tiên màu shop đã chọn khi nó vốn đọc được ⇒ khối nền sáng của site cũ giữ nguyên màu (R1). Tên chữ phụ là
  * `muted-on-{k}` (không `on-{k}-muted`): key `text` + `textMuted` sẽ trùng tên `on-text-muted`.
  */
@@ -144,11 +155,17 @@ function onColorVars(palette: Record<string, string>): Record<`--vs-color-${stri
     const k = kebab(key);
     const bg = palette[key] ?? '';
     const on = onColor(bg, [text, background]);
-    const ownAccent = key === 'primary' || key === 'secondary' || contrast(primary, bg) < ACCENT_MIN;
     out[`--vs-color-on-${k}`] = on;
     out[`--vs-color-muted-on-${k}`] = onMuted(bg, [textMuted], on);
-    out[`--vs-color-accent-on-${k}`] = ownAccent ? on : primary;
-    out[`--vs-color-accent-text-on-${k}`] = ownAccent ? bg : onPrimary;
+    if (LIGHT_FRAME_KEYS.has(key)) {
+      out[`--vs-color-accent-on-${k}`] = primary;
+      out[`--vs-color-accent-text-on-${k}`] = background;
+    } else {
+      const ownAccent = key === 'primary' || key === 'secondary' || contrast(primary, bg) < ACCENT_MIN;
+      out[`--vs-color-accent-on-${k}`] = ownAccent ? on : primary;
+      out[`--vs-color-accent-text-on-${k}`] = ownAccent ? bg : onPrimary;
+    }
+    out[`--vs-color-ink-on-${k}`] = inkOn(primary, bg, on);
   }
   return out;
 }
@@ -178,10 +195,13 @@ export const mutedOnVar = derivedVar('muted-on-');
 export const accentOnVar = derivedVar('accent-on-');
 /** `var(--vs-color-accent-text-on-<key>, …)` — chữ nút solid trong khung nền key. */
 export const accentTextOnVar = derivedVar('accent-text-on-');
+/** `var(--vs-color-ink-on-<key>, …)` — mực accent (chữ/viền nút outline/underline) trên nền key (F2). */
+export const inkOnVar = derivedVar('ink-on-');
 
 /**
  * Bộ biến màu cục bộ của một khung nền `key` (#129): chữ, chữ phụ, nền nút solid, chữ nút, và mực accent (`--vs-accent-ink`:
- * màu accent khi vẽ làm CHỮ/VIỀN trên nền khung — nút outline/underline của recipe `button`). Trên nền màu, mực = nền nút solid.
+ * màu accent khi vẽ làm CHỮ/VIỀN trên nền khung — nút outline/underline của recipe `button`) = `ink-on-{key}`, đạt 4.5 (F2).
+ * Không phong cách thì không rule nào đọc mực ⇒ không đổi gì (R1).
  * Đặt lại ĐỦ bộ, không phụ thuộc khung cha (R4) — chỉ đọc biến `on-*` tính sẵn ở gốc trang, không bao giờ đọc lại biến mình
  * đang đè (không vòng `var()`).
  */
@@ -191,7 +211,7 @@ export function frameColorVars(key?: string): Record<string, string> {
     '--vs-color-text-muted': mutedOnVar(key),
     '--vs-accent': accentOnVar(key),
     '--vs-on-accent': accentTextOnVar(key),
-    '--vs-accent-ink': accentOnVar(key),
+    '--vs-accent-ink': inkOnVar(key),
   };
 }
 

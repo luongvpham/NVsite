@@ -1,9 +1,10 @@
 // @vitest-environment node
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { accentOnVar, accentTextOnVar, imageFrameColorVars, mutedOnVar, onColorVar } from '@vsite/theme-engine';
+import { accentOnVar, accentTextOnVar, imageFrameColorVars, mutedOnVar, onColorVar, tokensToCssVars } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { BlockShell, type BlockShellProps } from './block-shell';
+import { Card } from './card';
 
 /**
  * `BlockShell` — khung chung của mọi khối (WEBSITE-010 T2, #124). Render ở Node (`renderToStaticMarkup`): chứng minh SSR
@@ -288,5 +289,61 @@ describe('BlockShell — màu chữ theo nền (#129)', () => {
     // Nút solid giữ đúng fallback cũ (primary/background) — không phong cách thì y như trước (R1).
     expect(root).toContain('--vs-accent:var(--vs-color-primary');
     expect(root).toContain('--vs-on-accent:var(--vs-color-background');
+  });
+});
+
+/**
+ * S1 review F1 (R1 chặt): primary của shop < 3:1 trên nền trắng (teal #14b8a6). Nút solid trong khung nền
+ * background/surface/border và trong `Card` phải ra ĐÚNG màu như nút ngoài mọi khung — tính giá trị cuối bằng cách thay
+ * `var()` như trình duyệt (biến khung tính tại khung, trên biến gốc trang).
+ */
+describe('BlockShell/Card — nút solid trong khung nền sáng = ngoài khung (F1)', () => {
+  /** Thay `var(--x, fallback)` theo `scope`, lồng nhau được. */
+  const resolve = (expr: string, scope: Record<string, string>): string => {
+    const start = expr.indexOf('var(');
+    if (start < 0) return expr.trim();
+    let depth = 0;
+    let end = start + 3;
+    for (; end < expr.length; end++) {
+      if (expr[end] === '(') depth++;
+      else if (expr[end] === ')' && --depth === 0) break;
+    }
+    const inner = expr.slice(start + 4, end);
+    const comma = inner.indexOf(',');
+    const name = (comma < 0 ? inner : inner.slice(0, comma)).trim();
+    const fallback = comma < 0 ? '' : inner.slice(comma + 1);
+    const value = scope[name] !== undefined ? scope[name] : resolve(fallback, scope);
+    return resolve(expr.slice(0, start) + value + expr.slice(end + 1), scope);
+  };
+  /** Biến `--*` trong thuộc tính style của thẻ mở đầu tiên khớp `re`, đã tính trên `scope`. */
+  const frameScope = (html: string, re: RegExp, scope: Record<string, string>): Record<string, string> => {
+    const style = /style="([^"]*)"/.exec(re.exec(html)?.[0] ?? '')?.[1] ?? '';
+    const own: Record<string, string> = {};
+    for (const decl of style.split(';')) {
+      const i = decl.indexOf(':');
+      const name = decl.slice(0, i).trim();
+      if (name.startsWith('--')) own[name] = resolve(decl.slice(i + 1), scope);
+    }
+    return { ...scope, ...own };
+  };
+  // Đúng biểu thức nền/chữ của Button solid (primitives/button.tsx).
+  const SOLID_BG = 'var(--vs-btn-bg,var(--vs-accent,var(--vs-color-primary,#7c3aed)))';
+  const SOLID_FG = 'var(--vs-btn-fg,var(--vs-on-accent,var(--vs-color-background,#ffffff)))';
+  const root = tokensToCssVars({ colors: { primary: '#14b8a6' } }) as unknown as Record<string, string>;
+  const outside = [resolve(SOLID_BG, root), resolve(SOLID_FG, root)];
+
+  it('ngoài khung: teal, chữ background', () => {
+    expect(outside).toEqual(['#14b8a6', root['--vs-color-background']]);
+  });
+
+  it.each(['background', 'surface', 'border'])('khung nền %s ⇒ nút solid y như ngoài khung', (bg) => {
+    const scope = frameScope(shell({ background: bg }), /<[^>]*data-vs-shell[^>]*>/, root);
+    expect([resolve(SOLID_BG, scope), resolve(SOLID_FG, scope)]).toEqual(outside);
+  });
+
+  it('Card (khung surface) ⇒ nút solid y như ngoài khung', () => {
+    const scope = frameScope(renderToStaticMarkup(<Card>x</Card>), /<div[^>]*>/, root);
+    expect(scope['--vs-accent']).toBeDefined();
+    expect([resolve(SOLID_BG, scope), resolve(SOLID_FG, scope)]).toEqual(outside);
   });
 });

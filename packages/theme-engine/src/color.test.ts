@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, hexToOklch, oklchToHex, onColor, onMuted, relativeLuminance } from './color';
+import { contrast, hexToOklch, inkOn, oklchToHex, onColor, onMuted, relativeLuminance } from './color';
 
 /**
  * Màu chữ theo nền (WEBSITE-011 T3, #129). Hàm thuần, isomorphic (#23) — chạy ở Node.
@@ -113,5 +113,40 @@ describe('onColor / onMuted — luôn đạt AA', () => {
   it('đầu vào hỏng không ném', () => {
     expect(() => onColor('tím')).not.toThrow();
     expect(() => contrast('x', '#fff')).not.toThrow();
+  });
+});
+
+/**
+ * Mực accent (S1 review F2): màu primary vẽ làm CHỮ/VIỀN thẳng trên nền (nút outline/underline của recipe) phải đạt 4.5.
+ * Giữ primary khi vốn đạt; không thì dịch độ sáng OKLCH (giữ sắc độ) — tối đi trên nền sáng, sáng lên trên nền tối;
+ * không còn giá trị nào đạt ⇒ đường lui.
+ */
+describe('inkOn — mực accent đạt AA, giữ sắc độ', () => {
+  it('primary vốn đạt 4.5 trên nền ⇒ giữ nguyên', () => {
+    expect(inkOn('#7c3aed', '#ffffff', '#111827')).toBe('#7c3aed');
+  });
+
+  it('nền sáng ⇒ tối hơn primary, nền tối ⇒ sáng hơn primary; sắc độ gần như giữ', () => {
+    const onLight = inkOn('#9d5c63', '#e6d8c8', '#3b2f2f');
+    expect(contrast(onLight, '#e6d8c8')).toBeGreaterThanOrEqual(4.5);
+    expect(relativeLuminance(onLight)).toBeLessThan(relativeLuminance('#9d5c63'));
+    expect(Math.abs(hexToOklch(onLight).h - hexToOklch('#9d5c63').h)).toBeLessThan(10);
+    const onDark = inkOn('#9d5c63', '#3b2f2f', '#ffffff');
+    expect(contrast(onDark, '#3b2f2f')).toBeGreaterThanOrEqual(4.5);
+    expect(relativeLuminance(onDark)).toBeGreaterThan(relativeLuminance('#9d5c63'));
+  });
+
+  it('500 primary ngẫu nhiên × 500 nền ngẫu nhiên (seed cố định): luôn ≥ 4.5 khi đường lui đạt', () => {
+    const fails: string[] = [];
+    RANDOM_COLORS.forEach((primary, i) => {
+      const bg = RANDOM_COLORS[(i * 7 + 3) % RANDOM_COLORS.length] ?? '#ffffff';
+      const ink = inkOn(primary, bg, onColor(bg));
+      if (!/^#[0-9a-f]{6}$/.test(ink) || contrast(ink, bg) < 4.5) fails.push(`${primary}/${bg}→${ink}`);
+    });
+    expect(fails).toEqual([]);
+  });
+
+  it('đầu vào hỏng không ném', () => {
+    expect(() => inkOn('tím', '#ffffff', '#000000')).not.toThrow();
   });
 });
