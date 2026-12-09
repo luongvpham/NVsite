@@ -56,7 +56,7 @@ Ghi chú nhìn ảnh chụp (người làm, không thay cho mắt người):
 
 | Ảnh | Lệch | Gốc → đích | File |
 |---|---|---|---|
-| imagetext-01 | (3–20%) | — | `apps/lab/public/samples/spa/imagetext-01.webp` |
+| imagetext-01 | 6,3% | 3:4 → 4:5 | `apps/lab/public/samples/spa/imagetext-01.webp` |
 | person-01 | 6,3% | 3:4 → 4:5 | `apps/lab/public/samples/spa/person-01.webp` |
 
 ## Cần người xác nhận
