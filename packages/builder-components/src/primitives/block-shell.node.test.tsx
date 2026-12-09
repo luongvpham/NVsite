@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { accentOnVar, accentTextOnVar, mutedOnVar, onColorVar } from '@vsite/theme-engine';
+import { accentOnVar, accentTextOnVar, imageFrameColorVars, mutedOnVar, onColorVar } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { BlockShell, type BlockShellProps } from './block-shell';
 
@@ -226,7 +226,7 @@ describe('BlockShell — lớp media + overlay, tone, minHeight', () => {
  * nút solid (`--vs-accent`), chữ nút (`--vs-on-accent`) — và `color` để chữ kế thừa đổi theo.
  */
 describe('BlockShell — màu chữ theo nền (#129)', () => {
-  const FRAME_VARS = ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent'];
+  const FRAME_VARS = ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent', '--vs-accent-ink'];
   const innerRoot = (html: string): string => [...html.matchAll(/<[^>]*data-vs-shell[^>]*>/g)][1]?.[0] ?? '';
 
   it('background="primary" ⇒ style khung đặt text/muted/accent/on-accent theo on-primary', () => {
@@ -273,10 +273,20 @@ describe('BlockShell — màu chữ theo nền (#129)', () => {
     for (const v of FRAME_VARS) expect(inner).not.toContain(`${v}:`);
   });
 
-  it('tone="inverse" có background ⇒ vẫn đặt biến nhưng KHÔNG đè color (text-white thắng)', () => {
+  it('tone="inverse" có background ⇒ khung trên ảnh thắng khung nền (chữ nằm trên ảnh/lớp phủ), KHÔNG đè color (text-white thắng)', () => {
     const root = rootTag(shell({ background: 'primary', tone: 'inverse' }));
-    expect(root).toContain('--vs-color-text:');
+    for (const [k, v] of Object.entries(imageFrameColorVars())) expect(root).toContain(`${k}:${v}`);
+    expect(root).not.toContain('on-primary');
     expect(root).not.toMatch(/[;"]color:/);
     expect(root).toContain('text-white');
+  });
+
+  it('tone="inverse" (chữ sáng trên ảnh/nền tối) ⇒ đặt đủ bộ biến của khung trên ảnh: mực accent trắng cho nút outline/underline', () => {
+    const root = rootTag(shell({ tone: 'inverse', media: <i />, overlay: <i /> }));
+    for (const v of FRAME_VARS) expect(root).toContain(`${v}:`);
+    expect(root).toContain('--vs-accent-ink:#ffffff');
+    // Nút solid giữ đúng fallback cũ (primary/background) — không phong cách thì y như trước (R1).
+    expect(root).toContain('--vs-accent:var(--vs-color-primary');
+    expect(root).toContain('--vs-on-accent:var(--vs-color-background');
   });
 });

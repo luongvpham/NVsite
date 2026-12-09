@@ -145,6 +145,28 @@ describe.each(VARIANTS)('%s — khung giao diện (WEBSITE-010 T6)', (_key, Comp
 });
 
 describe('Hero01 — ảnh nền + lớp phủ', () => {
+  it('khung trên ảnh: gốc đặt bộ màu on-image — nút outline/underline (mực accent) trắng, nút solid giữ primary (T5 fix)', () => {
+    const { container } = renderWith(Hero01, {
+      title: 'Chào',
+      image: { imageId: 'img-1' },
+      background: 'primary',
+      cta: { label: 'Đặt lịch' },
+      cta2: { label: 'Gọi' },
+    });
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.getPropertyValue('--vs-accent-ink')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--vs-color-text')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--vs-accent')).toContain('--vs-color-primary');
+    expect(root.style.getPropertyValue('--vs-on-accent')).toContain('--vs-color-background');
+    // Không kế thừa bộ màu của nền primary bên dưới ảnh.
+    expect(root.getAttribute('style')).not.toContain('on-primary');
+    // Các nút nằm trong khung đó và đọc biến của khung (solid: --vs-accent; outline: viền currentColor = trắng).
+    const [solid, outline] = [...container.querySelectorAll('a')];
+    expect(root.contains(solid ?? null)).toBe(true);
+    expect(solid?.className).toContain('var(--vs-accent,');
+    expect(outline?.className).toContain('border-[color:var(--vs-btn-line,currentColor)]');
+  });
+
   it('ảnh ở lớp media của khung, qua ctx.resolveImage đúng preset manifest', () => {
     const calls: string[] = [];
     const { container } = renderWith(

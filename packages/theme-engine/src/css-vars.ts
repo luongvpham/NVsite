@@ -180,8 +180,10 @@ export const accentOnVar = derivedVar('accent-on-');
 export const accentTextOnVar = derivedVar('accent-text-on-');
 
 /**
- * Bộ biến màu cục bộ của một khung nền `key` (#129): chữ, chữ phụ, nền nút solid, chữ nút. Đặt lại ĐỦ bộ, không phụ thuộc
- * khung cha (R4) — chỉ đọc biến `on-*` tính sẵn ở gốc trang, không bao giờ đọc lại biến mình đang đè (không vòng `var()`).
+ * Bộ biến màu cục bộ của một khung nền `key` (#129): chữ, chữ phụ, nền nút solid, chữ nút, và mực accent (`--vs-accent-ink`:
+ * màu accent khi vẽ làm CHỮ/VIỀN trên nền khung — nút outline/underline của recipe `button`). Trên nền màu, mực = nền nút solid.
+ * Đặt lại ĐỦ bộ, không phụ thuộc khung cha (R4) — chỉ đọc biến `on-*` tính sẵn ở gốc trang, không bao giờ đọc lại biến mình
+ * đang đè (không vòng `var()`).
  */
 export function frameColorVars(key?: string): Record<string, string> {
   return {
@@ -189,6 +191,23 @@ export function frameColorVars(key?: string): Record<string, string> {
     '--vs-color-text-muted': mutedOnVar(key),
     '--vs-accent': accentOnVar(key),
     '--vs-on-accent': accentTextOnVar(key),
+    '--vs-accent-ink': accentOnVar(key),
+  };
+}
+
+/**
+ * Bộ biến màu của khung trên ảnh/nền tối có lớp phủ (Hero01, dải ảnh CtaBand02): cùng bộ khoá với `frameColorVars`.
+ * Chữ trắng (lớp phủ giữ chữ trắng ≥ 4.5, WEBSITE-010 R8). Mực accent trắng: nút outline/underline vẽ chữ/viền thẳng lên ảnh
+ * nên không được lấy màu primary (tối trên ảnh tối). Nút solid là mảng màu đặc nên giữ primary, chữ `background` — đúng
+ * fallback cũ của `Button`, không phong cách thì y như trước (R1). Đặt lại đủ bộ, không kế thừa khung nền màu bên ngoài (R4).
+ */
+export function imageFrameColorVars(): Record<string, string> {
+  return {
+    '--vs-color-text': '#ffffff',
+    '--vs-color-text-muted': 'rgb(255 255 255 / 0.85)',
+    '--vs-accent': colorVar('primary'),
+    '--vs-on-accent': colorVar('background'),
+    '--vs-accent-ink': '#ffffff',
   };
 }
 

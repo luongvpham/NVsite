@@ -27,7 +27,7 @@ const rules: Rule[] = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, sel = ''
 const attrSelectors = [...css.matchAll(/\[data-vs-([a-z-]+)(?:=['"]?([^'"\]]*)['"]?)?\]/g)].map(([, attr = '', value = '']) => ({ attr, value }));
 
 /** Biến màu mà khung (`BlockShell`, `Card`) đặt lại cục bộ (#129) — xem `frameColorVars`. */
-const FRAME_LOCAL = /var\(--vs-(?:color-text|color-text-muted|accent|on-accent)\b/;
+const FRAME_LOCAL = /var\(--vs-(?:color-text|color-text-muted|accent|accent-ink|on-accent)\b/;
 
 describe('recipes.css — mỗi giá trị recipe có đúng một rule, không rule thừa', () => {
   for (const dim of DIMS) {
@@ -73,5 +73,14 @@ describe('recipes.css — mỗi giá trị recipe có đúng một rule, không 
       // `var()` tính tại nơi khai báo: khai trên gốc trang thì nút trong khung nền primary nhận màu của gốc (tàng hình).
       expect(r.selector, r.selector).toMatch(/\]\s+\*$/);
     }
+  });
+
+  it('nút outline/underline (chữ/viền vẽ thẳng lên nền khung) đọc mực accent của khung trước — trên ảnh là trắng (T5 fix)', () => {
+    for (const value of ['outline', 'underline']) {
+      const r = rules.find((x) => x.attr === 'button' && x.value === value);
+      expect(r?.decls, value).toMatch(/--vs-btn-fg: var\(--vs-accent-ink, var\(--vs-accent,/);
+    }
+    const outline = rules.find((x) => x.attr === 'button' && x.value === 'outline');
+    expect(outline?.decls).toMatch(/--vs-btn-ring: inset 0 0 0 1px var\(--vs-accent-ink, var\(--vs-accent,/);
   });
 });

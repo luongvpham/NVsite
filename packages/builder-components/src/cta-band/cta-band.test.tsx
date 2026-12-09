@@ -120,7 +120,7 @@ describe('CtaBand01 — nền màu theme', () => {
   it('dải nền primary là khung màu (#129): đặt bộ màu chữ/nút theo on-primary để chữ và nút đọc được', () => {
     const { container } = renderWith(CtaBand01, { heading: 'Đặt lịch', cta: { label: 'Đặt lịch' } });
     const band = container.querySelector('[data-vs-band]') as HTMLElement;
-    for (const v of ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent']) {
+    for (const v of ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent', '--vs-accent-ink']) {
       expect(band.style.getPropertyValue(v)).not.toBe('');
     }
     expect(band.style.getPropertyValue('--vs-color-text')).toContain('--vs-color-on-primary');
@@ -129,6 +129,21 @@ describe('CtaBand01 — nền màu theme', () => {
 });
 
 describe('CtaBand02 — ảnh nền', () => {
+  it('dải ảnh là khung trên ảnh: chữ và mực accent trắng (nút outline/underline đọc được), nút solid giữ primary (T5 fix)', () => {
+    const { container } = renderWith(CtaBand02, {
+      heading: 'Thư giãn',
+      image: { imageId: 'img-1' },
+      cta: { label: 'Đặt lịch' },
+      cta2: { label: 'Gọi' },
+    });
+    const band = container.querySelector('[data-vs-band]') as HTMLElement;
+    expect(band.style.getPropertyValue('--vs-accent-ink')).toBe('#ffffff');
+    expect(band.style.getPropertyValue('--vs-color-text')).toBe('#ffffff');
+    expect(band.style.getPropertyValue('--vs-accent')).toContain('--vs-color-primary');
+    expect(band.style.getPropertyValue('--vs-on-accent')).toContain('--vs-color-background');
+    expect(band.querySelectorAll('a')).toHaveLength(2);
+  });
+
   it('ảnh qua ctx.resolveImage đúng preset manifest, alt lấy từ ảnh', () => {
     const calls: [string, string][] = [];
     const resolveImage: RenderContextValue['resolveImage'] = (id, preset) => {

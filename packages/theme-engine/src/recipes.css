@@ -5,8 +5,8 @@
  *   file này KHÔNG đặt thuộc tính CSS thật — primitive (`packages/builder-components/src/primitives/`) đọc biến.
  * - Không phong cách (site đã publish) ⇒ không `data-vs-*` ⇒ biến chưa đặt ⇒ primitive rơi về fallback = giá trị cũ ngay tại
  *   chỗ dùng (R1). KHÔNG khai mặc định ở `:root` (R2: `var()` tính tại nơi khai báo, `:root` chưa có biến theme).
- * - Biến tham chiếu màu mà khung đặt lại cục bộ (`--vs-accent`, `--vs-on-accent`, `--vs-color-text`, `--vs-color-text-muted`,
- *   #129) khai trên PHẦN TỬ CON (`[…] *`) để `var()` tính tại chính phần tử dùng — khai ở gốc thì nút trong khung nền primary
+ * - Biến tham chiếu màu mà khung đặt lại cục bộ (`--vs-accent`, `--vs-on-accent`, `--vs-accent-ink`, `--vs-color-text`,
+ *   `--vs-color-text-muted`, #129) khai trên PHẦN TỬ CON (`[…] *`) để `var()` tính tại chính phần tử dùng — khai ở gốc thì nút trong khung nền primary
  *   nhận màu của gốc (tàng hình). Biến chỉ tham chiếu token gốc (`--vs-radius`, `--vs-color-border`) khai thẳng ở gốc.
  * - Giá trị đầu của một chiều được phép không có rule (= fallback). `recipes-css.test.ts` giữ: đủ giá trị, không rule thừa.
  */
@@ -39,16 +39,17 @@
   --vs-heading-deco-height: 1px;
 }
 
-/* button — nút chính. Màu outline/underline lấy `--vs-accent` của khung chứa nút (khai trên phần tử con). */
+/* button — nút chính. Màu outline/underline lấy mực accent `--vs-accent-ink` của khung chứa nút (khai trên phần tử con): khung
+   nền màu ⇒ = `--vs-accent`; khung trên ảnh ⇒ trắng (`imageFrameColorVars`). */
 [data-vs-button='pill'] { --vs-btn-radius: 9999px; }
 [data-vs-button='outline'] * {
   --vs-btn-bg: transparent;
-  --vs-btn-fg: var(--vs-accent, var(--vs-color-primary, #7c3aed));
-  --vs-btn-ring: inset 0 0 0 1px var(--vs-accent, var(--vs-color-primary, #7c3aed));
+  --vs-btn-fg: var(--vs-accent-ink, var(--vs-accent, var(--vs-color-primary, #7c3aed)));
+  --vs-btn-ring: inset 0 0 0 1px var(--vs-accent-ink, var(--vs-accent, var(--vs-color-primary, #7c3aed)));
 }
 [data-vs-button='underline'] * {
   --vs-btn-bg: transparent;
-  --vs-btn-fg: var(--vs-accent, var(--vs-color-primary, #7c3aed));
+  --vs-btn-fg: var(--vs-accent-ink, var(--vs-accent, var(--vs-color-primary, #7c3aed)));
   --vs-btn-radius: 0;
   --vs-btn-pad: 0;
   --vs-btn-decoration: underline;

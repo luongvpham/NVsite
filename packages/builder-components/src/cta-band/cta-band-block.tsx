@@ -1,4 +1,4 @@
-import { colorVar, frameColorVars } from '@vsite/theme-engine';
+import { colorVar, frameColorVars, imageFrameColorVars } from '@vsite/theme-engine';
 import type { CSSProperties } from 'react';
 import type { CtaBandProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
@@ -23,6 +23,12 @@ const PRIMARY_BAND: CSSProperties = {
   ...frameColorVars('primary'),
   color: 'var(--vs-color-text)',
 };
+
+/**
+ * Dải ảnh (CtaBand02) là khung trên ảnh: chữ trắng, mực accent trắng (nút outline/underline của phong cách vẽ thẳng lên ảnh),
+ * nút solid giữ primary — không phong cách thì y như trước (R1).
+ */
+const IMAGE_BAND = imageFrameColorVars() as CSSProperties;
 
 /**
  * Dải: đệm cũ (`px-6 py-12`) = token khung `--vs-stack-md` (×2 dọc) nhân hệ số recipe `density`; bo góc theo recipe `card`
@@ -58,7 +64,7 @@ export function CtaBandBlock({ heading, text, cta, cta2, image, ...props }: CtaB
   // Q1), nên giữ đệm trong của dải để chữ không dính mép màu.
   return (
     <BlockShell {...shell}>
-      <div data-vs-band="" className={cx(BAND, onImage && 'text-white')} style={onImage ? undefined : PRIMARY_BAND}>
+      <div data-vs-band="" className={cx(BAND, onImage && 'text-white')} style={onImage ? IMAGE_BAND : PRIMARY_BAND}>
         {onImage ? (
           <>
             <Media image={image} preset={IMAGE_PRESET} ratio="fill" />

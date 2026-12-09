@@ -7,6 +7,7 @@ import {
   bodyFontVar,
   colorVar,
   frameColorVars,
+  imageFrameColorVars,
   mutedOnVar,
   onColorVar,
   defaultThemeVars,
@@ -297,12 +298,23 @@ describe('var on-* cho component (#129)', () => {
     expect(accentOnVar('__proto__')).toBe(accentOnVar('background'));
   });
 
-  it('frameColorVars(key) đặt đủ bộ 4 biến cục bộ của khung', () => {
+  it('frameColorVars(key) đặt đủ bộ 5 biến cục bộ của khung (mực accent = nền nút solid)', () => {
     expect(frameColorVars('primary')).toEqual({
       '--vs-color-text': onColorVar('primary'),
       '--vs-color-text-muted': mutedOnVar('primary'),
       '--vs-accent': accentOnVar('primary'),
       '--vs-on-accent': accentTextOnVar('primary'),
+      '--vs-accent-ink': accentOnVar('primary'),
     });
+  });
+
+  it('imageFrameColorVars: khung trên ảnh tối — cùng bộ khoá; chữ + mực accent trắng; nút solid giữ primary/background (R1)', () => {
+    const v = imageFrameColorVars();
+    expect(Object.keys(v).sort()).toEqual(Object.keys(frameColorVars('primary')).sort());
+    expect(v['--vs-color-text']).toBe('#ffffff');
+    expect(v['--vs-accent-ink']).toBe('#ffffff');
+    // Không phong cách: nút solid = đúng fallback cũ của Button (primary, chữ background).
+    expect(v['--vs-accent']).toBe(colorVar('primary'));
+    expect(v['--vs-on-accent']).toBe(colorVar('background'));
   });
 });
