@@ -1,7 +1,7 @@
 import type { StyleChoice } from '../route';
 
 /**
- * Trang mẫu "spa" (WEBSITE-011 T6): đủ 8 khối của một trang chủ spa, nội dung tiếng Việt thật, để người xem một phong
+ * Trang mẫu "spa" (WEBSITE-011 T6): đủ 8 loại khối (9 khối, thêm một dải nền primary) của một trang chủ spa, nội dung tiếng Việt thật, để người xem một phong
  * cách trên cả trang chứ không phải từng khối rời. `imageId` = `spa/{vị trí}` theo `Docs/tasks/WEBSITE-011/image-library.json`
  * (kit "spa"); `alt` chép từ file đó (A7). Dữ liệu dịch vụ của `ServiceGrid` lấy từ dữ liệu bind của lab, như site thật.
  * Lab không import `builder-core`/`api-sdk` nên đây là dữ liệu thuần, không dựng qua kiểu của chúng.
@@ -94,6 +94,17 @@ export const SPA_PAGE: LabPage = {
           { quote: 'Da sáng và mịn hơn rõ rệt sau liệu trình đầu tiên. Giá hợp lý so với chất lượng.', name: 'Chị Thu Hà', role: 'Nhân viên văn phòng' },
           { quote: 'Đặt lịch online nhanh, đến nơi là được phục vụ ngay, không phải chờ đợi.', name: 'Chị Hoa', role: 'Khách mới' },
         ],
+      },
+    },
+    {
+      // Dải nền primary (khung màu, R3): nút chính + nút phụ trên nền primary — để cổng mắt thấy cả hai phong cách ở đây.
+      type: 'CtaBand',
+      variant: 'CtaBand01',
+      props: {
+        heading: 'Ưu đãi tháng này: giảm 20% liệu trình đầu tiên',
+        text: 'Áp dụng cho khách mới đặt lịch trong tháng, kèm một buổi soi da và tư vấn miễn phí.',
+        cta: link('Nhận ưu đãi'),
+        cta2: link('Xem điều kiện'),
       },
     },
     {

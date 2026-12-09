@@ -103,6 +103,16 @@ describe('trang mẫu #/p/spa (WEBSITE-011 T6)', () => {
     expect(root).toContain('#0f172a'); // nền theme b
   });
 
+  it('có khối nền primary (dải CtaBand01 không ảnh) với nút chính + nút phụ — cổng mắt thấy khung màu (R3)', () => {
+    const band = SPA_PAGE.blocks.find((b) => b.type === 'CtaBand' && b.variant === 'CtaBand01');
+    expect(band?.props.image).toBeUndefined();
+    expect(band?.props.cta).toBeDefined();
+    expect(band?.props.cta2).toBeDefined();
+    for (const style of ['elegant', 'modern'] as const) {
+      expect(spa({ style })).toContain('--vs-accent:var(--vs-color-accent-on-primary');
+    }
+  });
+
   it('trang lạ ⇒ thông báo, không ném', () => {
     expect(spa({ page: 'khong-co' })).toContain('Không có trang');
   });
