@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { App } from './app';
 import { componentManifests } from '@vsite/builder-components';
 import { DEFAULT_ROUTE, type LabRoute } from './route';
+import { SPA_PAGE } from './pages/spa';
+
+const PAGE_TYPES = SPA_PAGE.blocks.map((b) => b.type);
 
 describe('view #/site (WEBSITE-010 T7)', () => {
   const html = renderToStaticMarkup(<App route={{ ...DEFAULT_ROUTE, view: 'site', shot: true }} />);
@@ -65,3 +68,53 @@ describe('mục lục + trang theo component (người review so variant)', () =
 });
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+describe('trang mẫu #/p/spa (WEBSITE-011 T6)', () => {
+  const spa = (route: Partial<LabRoute>) =>
+    renderToStaticMarkup(<App route={{ ...DEFAULT_ROUTE, view: 'page', page: 'spa', shot: true, ...route }} />);
+
+  it('render đủ 8 khối của trang + SiteLayout', () => {
+    const html = spa({ style: 'elegant' });
+    expect(html).toMatch(/<header data-vs-chrome=""/);
+    const main = /<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
+    expect((main.match(/data-vs-shell/g) ?? []).length).toBeGreaterThanOrEqual(8);
+    for (const text of ['Hero', 'FeatureGrid', 'ImageText', 'ServiceGrid', 'Testimonials', 'Gallery', 'Faq', 'CtaBand']) {
+      expect(PAGE_TYPES).toContain(text);
+    }
+    expect(html).toContain('Câu hỏi thường gặp');
+  });
+
+  it('style=elegant ⇒ gốc trang mang data-vs-* của elegant, cùng phần tử với biến theme', () => {
+    const html = spa({ style: 'elegant' });
+    const root = /<div data-lab-page=""[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).toMatch(/data-vs-[a-z-]+="/);
+    expect(root).toContain('--vs-');
+    expect(root).toContain('#9d5c63'); // primary của elegant, không phải theme a
+  });
+
+  it('style khác nhau ⇒ recipe khác nhau', () => {
+    const attrs = (style: 'elegant' | 'modern') => /<div data-lab-page=""[^>]*>/.exec(spa({ style }))?.[0] ?? '';
+    expect(attrs('elegant')).not.toBe(attrs('modern'));
+  });
+
+  it('style=none ⇒ không có data-vs-* ở gốc, dùng token theme a/b như cũ (R7)', () => {
+    const root = /<div data-lab-page=""[^>]*>/.exec(spa({ style: 'none', theme: 'b' }))?.[0] ?? '';
+    expect(root).not.toMatch(/data-vs-/);
+    expect(root).toContain('#0f172a'); // nền theme b
+  });
+
+  it('trang lạ ⇒ thông báo, không ném', () => {
+    expect(spa({ page: 'khong-co' })).toContain('Không có trang');
+  });
+
+  it('view khác (#/c) với style ⇒ cũng có data-vs-* ở gốc; style=none thì không', () => {
+    const comp = (style: 'elegant' | 'none') =>
+      /<div data-lab-page=""[^>]*>/.exec(
+        renderToStaticMarkup(
+          <App route={{ ...DEFAULT_ROUTE, view: 'component', type: 'Hero', variant: 'Hero01', fixture: 'default', shot: true, style }} />,
+        ),
+      )?.[0] ?? '';
+    expect(comp('elegant')).toMatch(/data-vs-/);
+    expect(comp('none')).not.toMatch(/data-vs-/);
+  });
+});

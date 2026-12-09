@@ -2,6 +2,10 @@
 //
 //   node apps/lab/scripts/shoot.mjs [--only Hero,FeatureGrid] [--frames 375,768,1440,narrow] [--themes a,b]
 //                                   [--editing] [--nested] [--site]
+//                                   [--pages spa [--styles elegant,modern]]
+//   --pages chụp trang mẫu nhiều khối (`#/p/{page}`, WEBSITE-011) và CHỈ trang (trừ khi kèm --only/--site); mỗi trang × mỗi
+//   phong cách (mặc định: phong cách mặc định của bộ = elegant) × khung — theme a/b không có tác dụng khi có phong cách.
+//   --styles chỉ đi cùng --pages. Không truyền --pages/--styles ⇒ chạy y như trước (R7).
 //   --only nhận tên type của Registry, hoặc `SiteLayout` (= chỉ chụp #/site). Tên lạ ⇒ lỗi, không chụp.
 //
 // Mỗi ảnh: đo tràn ngang (`scrollWidth > clientWidth` ở <html> và mọi [data-vs-shell]), gom console error/warning +
@@ -19,6 +23,11 @@ const LAB_DIR = realpathSync.native(path.resolve(import.meta.dirname, '..'));
 const OUT_DIR = path.join(LAB_DIR, '.shots');
 const ALL_FRAMES = ['375', '768', '1440', 'narrow'];
 const ALL_THEMES = ['a', 'b'];
+/** Khớp `STYLE_IDS` của theme-engine (+ `none` = không phong cách) và các file `src/pages/*.ts` (trừ test). */
+const ALL_STYLES = ['none', 'elegant', 'modern'];
+const ALL_PAGES = readdirSync(path.join(LAB_DIR, 'src/pages'))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+  .map((f) => f.slice(0, -3));
 
 const { values: args } = parseArgs({
   options: {
@@ -28,6 +37,8 @@ const { values: args } = parseArgs({
     editing: { type: 'boolean', default: false },
     nested: { type: 'boolean', default: false },
     site: { type: 'boolean', default: false },
+    pages: { type: 'string' },
+    styles: { type: 'string' },
   },
 });
 
@@ -51,18 +62,24 @@ const ALL_TYPES = readdirSync(REGISTRY_DIR)
   .map((f) => /^\s*type: '(\w+)'/m.exec(readFileSync(path.join(REGISTRY_DIR, f), 'utf8'))?.[1])
   .filter(Boolean);
 const only = args.only ? new Set(list(args.only, [...ALL_TYPES, 'SiteLayout'])) : null;
+const pages = args.pages ? list(args.pages, ALL_PAGES) : [];
+if (args.styles && !args.pages) throw new Error('--styles chỉ dùng cùng --pages');
+const styles = args.styles ? list(args.styles, ALL_STYLES) : ['elegant'];
+const shootComponents = pages.length === 0 || Boolean(args.only || args.site);
 const shootSite = args.site || Boolean(only?.has('SiteLayout'));
 
 /** Cùng quy tắc với `toHash` của `src/route.ts` (bỏ tham số bằng mặc định) — App ghi chuỗi này vào `data-lab-route`. */
-function routeHash(view, { type, variant, fixture } = {}, { theme, frame }) {
+function routeHash(view, { type, variant, fixture, page } = {}, { theme, frame, style = 'none' }) {
   const params = new URLSearchParams();
   if (theme !== 'a') params.set('theme', theme);
   if (frame !== '1440') params.set('frame', frame);
+  if (style !== 'none') params.set('style', style);
   if (args.editing) params.set('editing', '1');
   if (args.nested) params.set('nested', '1');
   const query = params.size ? `?${params}` : '';
   if (view === 'component')
     return `#/c/${[type, variant, fixture].map(encodeURIComponent).join('/')}${query}`;
+  if (view === 'page') return `#/p/${encodeURIComponent(page)}${query}`;
   return `#/${view}${query}`;
 }
 const withShot = (hash) => `${hash}${hash.includes('?') ? '&' : '?'}shot=1`;
@@ -117,19 +134,25 @@ try {
       unknown: messages.filter((m) => !KNOWN_LOAD_WARNING.test(m.text)),
     });
     /** @type {{type: string, variant: string, fixture: string}[]} */
-    const targets = (await page.evaluate(() => window.__LAB__.targets)).filter(
-      (t) => !only || only.has(t.type),
-    );
+    const targets = shootComponents
+      ? (await page.evaluate(() => window.__LAB__.targets)).filter((t) => !only || only.has(t.type))
+      : [];
     const jobs = targets.map((t) => ({
       view: 'component',
       target: t,
       row: `${t.type}/${t.variant} · ${t.fixture}`,
     }));
     if (shootSite) jobs.push({ view: 'site', target: {}, row: 'SiteLayout · site' });
+    for (const name of pages)
+      jobs.push({ view: 'page', target: { page: name }, row: `Page/${name}`, styles });
 
     for (const job of jobs) {
-      for (const theme of themes) {
-        const hash = routeHash(job.view, job.target, { theme, frame });
+      // Job trang: mỗi phong cách một cột (theme cố định 'a', không có tác dụng); job khác: mỗi theme một cột như trước.
+      const variants = job.styles
+        ? job.styles.map((style) => ({ theme: 'a', style, label: style }))
+        : themes.map((theme) => ({ theme, style: 'none', label: `theme ${theme}` }));
+      for (const { theme, style, label } of variants) {
+        const hash = routeHash(job.view, job.target, { theme, frame, style });
         messages = [];
         await page.evaluate((h) => {
           window.location.hash = h;
@@ -183,16 +206,17 @@ try {
         const frameEl = page.locator('[data-lab-frame]');
         const box = await frameEl.boundingBox();
         const empty = !box || box.height < 1;
-        const file = empty ? null : `${safeName(`${job.row}__${frame}__${theme}`)}.png`;
+        const file = empty ? null : `${safeName(`${job.row}__${frame}__${job.styles ? style : theme}`)}.png`;
         if (file) await frameEl.screenshot({ path: path.join(OUT_DIR, file) });
 
         const shot = {
           row: job.row,
-          column: `${frame} · theme ${theme}`,
+          column: `${frame} · ${label}`,
           hash,
           url: `${base}${hash}`,
           frame,
           theme,
+          style,
           file,
           empty,
           overflow,

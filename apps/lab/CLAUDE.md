@@ -4,7 +4,7 @@
 > Quyết định `#N` → `DesignIdeal/DECISIONS.md`. Không mở `DesignIdeal/0*.md` cho việc ở đây.
 
 Vite nhỏ, **không** router, **không** API. Render qua `RenderTree` thật của `builder-renderer` + fixtures + `RenderContext`
-mock — cùng đường render với `apps/web`, nên khối đúng ở lab là đúng trên site (trừ font, xem cuối file).
+mock — cùng đường render với `apps/web`, nên khối đúng ở lab là đúng trên site.
 
 ## Chạy
 
@@ -13,6 +13,7 @@ pnpm --filter @vsite/lab dev                                  # http://localhost
 node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid       # chụp ⇒ apps/lab/.shots/
 node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --nested --site
 node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # chỉ #/site; --only tên lạ ⇒ lỗi
+node apps/lab/scripts/shoot.mjs --pages spa --styles elegant,modern --frames 1440,375   # chỉ trang mẫu × phong cách
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 
@@ -21,8 +22,10 @@ xếp dọc, mỗi variant có mô tả manifest + chip "Thành phần" (mờ = 
 "Bộ dữ liệu"/"Theme"/"Khung"/"editing" ở toolbar. Ca `default` phải lấp đủ thành phần mọi variant (`fixtures.test.ts` giữ).
 
 Hash route (`src/route.ts`): `#/` (mục lục), `#/t/{Type}/{fixture}` (mọi variant của một component), `#/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1`,
-`#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối). `narrow` = cột 360px giữa trang 1440px — mô phỏng
+`#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối), `#/p/{page}` (trang mẫu nhiều khối trong SiteLayout, `src/pages/`; hiện có `spa`). `narrow` = cột 360px giữa trang 1440px — mô phỏng
 khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query đổi theo khối, không theo cửa sổ).
+
+**Phong cách (WEBSITE-011):** `?style=none|elegant|modern` áp cho MỌI view; `resolveDesign` đặt style + `data-vs-*` trên cùng phần tử gốc trang (`src/styles.ts`). `none` (mặc định, cả khi thiếu/lạ) = theme a/b như cũ. Có phong cách ⇒ dùng bảng màu/phông của chính phong cách, ô Theme không có tác dụng. Link "Trang spa" ở toolbar dẫn vào với phong cách mặc định của trang (`defaultStyle`, `elegant`). Trang mẫu dùng `imageId` `spa/{vị-trí}` theo `Docs/tasks/WEBSITE-011/image-library.json`.
 
 ## Thêm fixture
 
