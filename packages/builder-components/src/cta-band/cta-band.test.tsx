@@ -89,13 +89,15 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
 
 describe.each(VARIANTS)('%s — kiểu nút', (_key, Component) => {
   it('nút hiện đầu tiên là nút chính (kể cả khi chỉ có cta2); nút sau chỉ có viền', () => {
+    // Nút là primitive `Button` (WEBSITE-011 T5): solid nền `--vs-btn-bg`/`--vs-accent`, outline chỉ có viền.
+    const SOLID = 'bg-[var(--vs-btn-bg,';
     const only = renderWith(Component, { heading: 'x', cta2: { label: 'Nhắn Zalo' } }).container.querySelectorAll('a');
     expect(only).toHaveLength(1);
-    expect(only[0]?.getAttribute('style')).toContain('background-color');
+    expect(only[0]?.className).toContain(SOLID);
     const both = renderWith(Component, { heading: 'x', cta: { label: 'A' }, cta2: { label: 'B' } }).container.querySelectorAll('a');
-    expect(both[0]?.getAttribute('style')).toContain('background-color');
-    expect(both[1]?.getAttribute('style')).not.toContain('background-color');
-    expect(both[1]?.getAttribute('style')).toContain('border');
+    expect(both[0]?.className).toContain(SOLID);
+    expect(both[1]?.className).not.toContain(SOLID);
+    expect(both[1]?.className).toContain('border');
   });
 });
 
@@ -113,6 +115,16 @@ describe('CtaBand01 — nền màu theme', () => {
     const band = container.querySelector('[data-vs-container] > div') as HTMLElement;
     expect(band.getAttribute('style')).toContain('--vs-color-primary');
     expect((container.firstElementChild as HTMLElement).getAttribute('style') ?? '').not.toContain('background-color');
+  });
+
+  it('dải nền primary là khung màu (#129): đặt bộ màu chữ/nút theo on-primary để chữ và nút đọc được', () => {
+    const { container } = renderWith(CtaBand01, { heading: 'Đặt lịch', cta: { label: 'Đặt lịch' } });
+    const band = container.querySelector('[data-vs-band]') as HTMLElement;
+    for (const v of ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent']) {
+      expect(band.style.getPropertyValue(v)).not.toBe('');
+    }
+    expect(band.style.getPropertyValue('--vs-color-text')).toContain('--vs-color-on-primary');
+    expect(band.style.getPropertyValue('--vs-accent')).toContain('--vs-color-accent-on-primary');
   });
 });
 

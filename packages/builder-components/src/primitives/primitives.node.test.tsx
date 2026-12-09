@@ -124,6 +124,13 @@ describe('Button', () => {
     expect(second).not.toContain('bg-[var(--vs-btn-bg,');
     expect(second).toContain('border-[color:var(--vs-btn-line,currentColor)]');
   });
+
+  it("ButtonGroup align='center' ⇒ hàng nút căn giữa cả khi xuống dòng; mặc định không", () => {
+    const buttons = [{ label: 'Một' }, { label: 'Hai' }];
+    const groupClass = (out: string) => /^<div class="([^"]*)"/.exec(out)?.[1] ?? '';
+    expect(groupClass(html(<ButtonGroup buttons={buttons} align="center" />))).toContain('justify-center');
+    expect(groupClass(html(<ButtonGroup buttons={buttons} />))).not.toContain('justify-center');
+  });
 });
 
 describe('Media', () => {
@@ -156,6 +163,21 @@ describe('Media', () => {
     expect(
       html(<Media image={{ imageId: 'abc' }} preset="1600x900,cover" ratio="fill" />),
     ).toContain('absolute inset-0');
+  });
+
+  it("ratio='auto' ⇒ giữ tỉ lệ gốc của ảnh (không aspect, không cắt), vẫn theo khung recipe", () => {
+    const out = html(<Media image={{ imageId: 'abc' }} preset="1200x1200,inside" ratio="auto" />);
+    expect(out).not.toMatch(/aspect-/);
+    expect(out).not.toContain('object-cover');
+    expect(out).toContain('h-auto w-full');
+    expect(out).toContain('--vs-media-radius');
+  });
+
+  it("ratio='stretch' ⇒ cao theo ô cha (tối thiểu 20rem), ảnh phủ kín bằng object-cover, vẫn theo khung recipe", () => {
+    const out = html(<Media image={{ imageId: 'abc' }} preset="1200x1200,inside" ratio="stretch" />);
+    expect(out).toContain('min-h-80');
+    expect(out).toContain('absolute inset-0 h-full w-full object-cover');
+    expect(out).toContain('--vs-media-radius');
   });
 });
 

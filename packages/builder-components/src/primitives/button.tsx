@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { LinkValue } from '../../meta/value-shapes';
 import { useRenderContext } from '../context';
+import { cx } from './cx';
 
 /**
  * Mỗi tổ hợp ra chuỗi class đầy đủ, không hai class cùng thuộc tính (R7). Cao ≥ 44px (`min-h-11`) để chạm được.
@@ -61,13 +62,15 @@ export interface ButtonGroupProps {
   size?: ButtonProps['size'];
   /** Nút chính trên nền tối/ảnh (`inverse`). */
   inverse?: boolean;
+  /** `center`: hàng nút căn giữa, kể cả các dòng sau khi xuống dòng (khối chữ căn giữa). */
+  align?: 'start' | 'center';
 }
 
-export function ButtonGroup({ buttons, size, inverse = false }: ButtonGroupProps) {
+export function ButtonGroup({ buttons, size, inverse = false, align = 'start' }: ButtonGroupProps) {
   const visible = buttons.filter((b): b is ButtonValue => Boolean(b?.label?.trim()));
   if (visible.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className={cx('flex flex-wrap items-center gap-3', align === 'center' && 'justify-center')}>
       {visible.map((b, i) => (
         <Button
           key={i}
