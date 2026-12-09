@@ -7,14 +7,15 @@
 // Mỗi ảnh: đo tràn ngang (`scrollWidth > clientWidth` ở <html> và mọi [data-vs-shell]), gom console error/warning +
 // lỗi trang. Ghi report.json + contact-sheet.html. Thoát mã 1 khi có tràn ngang hoặc console error/warning.
 // Dựng Vite dev server bằng API (cùng vite.config.ts của lab) — không cần chạy `pnpm dev` trước.
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { problemsOf, writeContactSheet } from './contact-sheet.mjs';
 
-const LAB_DIR = path.resolve(import.meta.dirname, '..');
+// realpath.native: dạng chữ hoa/thường chuẩn của ổ đĩa (xem chú thích ở process.chdir bên dưới).
+const LAB_DIR = realpathSync.native(path.resolve(import.meta.dirname, '..'));
 const OUT_DIR = path.join(LAB_DIR, '.shots');
 const ALL_FRAMES = ['375', '768', '1440', 'narrow'];
 const ALL_THEMES = ['a', 'b'];
@@ -69,6 +70,11 @@ const safeName = (s) => s.replace(/[^\w.-]+/g, '_');
 
 rmSync(OUT_DIR, { recursive: true, force: true });
 mkdirSync(OUT_DIR, { recursive: true });
+
+// Windows: chạy từ shell có cwd `c:...` (chữ thường) thì `import.meta.dirname` cũng chữ thường, còn đường dẫn qua symlink pnpm lại là
+// `C:...`. Root Vite lệch chữ hoa/thường ổ đĩa với file font ⇒ Tailwind rebase url() thành `../../C:/...` (dev trả index.html, font
+// không giải mã được — WEBSITE-011 T1). LAB_DIR dùng dạng chuẩn (realpath.native) và cwd khớp nó trước khi dựng server.
+process.chdir(LAB_DIR);
 
 const server = await createServer({
   root: LAB_DIR,
@@ -149,6 +155,8 @@ try {
           );
           await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 5000))]);
           // Font tự host (#130): 'Ặ' chỉ có ở subset vietnamese ⇒ false nghĩa là font chưa nạp được, ảnh chụp sẽ ra font dự phòng.
+          // check() chỉ true khi face đã tải; trang không chứa 'Ặ' thì subset vietnamese chưa ai yêu cầu ⇒ ép tải rồi mới kiểm.
+          await document.fonts.load('16px "Be Vietnam Pro"', 'Ặ');
           return document.fonts.check('16px "Be Vietnam Pro"', 'Ặ');
         });
         if (!fontOk && !fontWarned) {
