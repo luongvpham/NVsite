@@ -115,6 +115,7 @@ describe('ánh xạ phủ HẾT tập giá trị của config (thêm giá trị 
     const stack = (headingFont: string) => tokensToCssVars(only({ headingFont }, 'typography'))['--vs-font-heading'];
     expect(stack('Playfair Display')).toMatch(/serif$/);
     expect(stack('Lora')).toMatch(/serif$/);
+    expect(stack('Lora')).toBe("'Lora', 'Times New Roman', serif");
     expect(stack('Roboto')).toMatch(/sans-serif$/);
   });
 });

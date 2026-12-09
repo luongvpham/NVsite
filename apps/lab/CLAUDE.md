@@ -47,4 +47,4 @@ chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — n�
 
 - Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).
 - Ảnh mẫu là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/`), không ảnh có bản quyền.
-- Font của theme chưa được nạp ở đâu (WEBSITE-010 plan §2 phát hiện 8) — ảnh chụp ra font dự phòng của máy.
+- Font của theme tự host qua `packages/theme-engine/src/fonts.css` (#130, WEBSITE-011 T1); `shoot.mjs` cảnh báo khi `document.fonts.check` = false.

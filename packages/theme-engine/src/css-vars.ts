@@ -74,7 +74,7 @@ const SECTION_GAP: Record<string, string> = { sm: '1.5rem', md: '3rem', lg: '4re
 const FONT_SCALE: Record<string, string> = { compact: '0.9375', comfortable: '1', spacious: '1.0625' };
 const SERIF_FONTS = new Set(['Playfair Display', 'Lora']);
 
-const fontStack = (name: string): string => `'${name}', ${SERIF_FONTS.has(name) ? 'Georgia, serif' : 'system-ui, sans-serif'}`;
+const fontStack = (name: string): string => `'${name}', ${SERIF_FONTS.has(name) ? "'Times New Roman', serif" : 'system-ui, sans-serif'}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

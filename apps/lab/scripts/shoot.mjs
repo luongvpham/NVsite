@@ -95,6 +95,7 @@ try {
     const page = await browser.newPage({
       viewport: { width: frame === 'narrow' ? 1440 : Number(frame), height: 900 },
     });
+    let fontWarned = false;
     let messages = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error' || msg.type() === 'warning')
@@ -130,7 +131,7 @@ try {
         await page.waitForSelector(`[data-lab-route="${hash.replace(/"/g, '\\"')}"]`, {
           state: 'attached',
         });
-        await page.evaluate(async () => {
+        const fontOk = await page.evaluate(async () => {
           // Ảnh `loading="lazy"` ngoài màn hình không bao giờ tải ⇒ ép tải hết trước khi chụp; chờ tối đa 5 s.
           document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
             img.loading = 'eager';
@@ -147,7 +148,13 @@ try {
             ),
           );
           await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 5000))]);
+          // Font tự host (#130): 'Ặ' chỉ có ở subset vietnamese ⇒ false nghĩa là font chưa nạp được, ảnh chụp sẽ ra font dự phòng.
+          return document.fonts.check('16px "Be Vietnam Pro"', 'Ặ');
         });
+        if (!fontOk && !fontWarned) {
+          fontWarned = true;
+          console.warn(`CẢNH BÁO: document.fonts.check('16px "Be Vietnam Pro"', 'Ặ') = false — font chưa nạp, ảnh chụp dùng font dự phòng.`);
+        }
 
         const overflow = await page.evaluate(() => {
           const out = [];

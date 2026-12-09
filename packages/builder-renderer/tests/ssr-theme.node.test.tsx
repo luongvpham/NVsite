@@ -42,7 +42,7 @@ describe('SSR theme (CSS variables)', () => {
 
     expect(html).toContain('--vs-color-primary:#112233');
     expect(html).toContain('--vs-radius:9999px');
-    expect(html).toContain('--vs-font-heading:&#x27;Playfair Display&#x27;, Georgia, serif');
+    expect(html).toContain('--vs-font-heading:&#x27;Playfair Display&#x27;, &#x27;Times New Roman&#x27;, serif');
     expect(html).toContain('var(--vs-');
   });
 

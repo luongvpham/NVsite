@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Cầu nối theme ↔ Tailwind (WEBSITE-010, #125): utility vs-* cho component builder. */
 @import '../../../../packages/theme-engine/src/tailwind.css';
+@import '../../../../packages/theme-engine/src/fonts.css';
 @config '../../../../packages/ui/tailwind-preset.js';
 
 /* Tailwind v4 auto content-detection chỉ quét trong thư mục app này — các package sibling
