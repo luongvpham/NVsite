@@ -8,9 +8,13 @@ const button = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-vs-primary text-vs-background',
+        // #129: khung có nền đặt `--vs-accent`/`--vs-on-accent` (BlockShell); không khung nào đặt ⇒ fallback = đúng giá trị
+        // cũ (`bg-vs-primary text-vs-background`, kể cả mặc định của config) ngay tại chỗ dùng (R1).
+        solid:
+          'bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))] text-[var(--vs-on-accent,var(--vs-color-background,#ffffff))]',
         outline: 'border border-current',
-        inverse: 'bg-vs-background text-vs-text',
+        // Nền `background` ⇒ chữ `on-background` (không `--vs-color-text`: trong khung nền primary biến đó đã là màu sáng).
+        inverse: 'bg-vs-background text-[var(--vs-color-on-background,#111827)]',
       },
       size: {
         md: 'min-h-11 px-5 text-vs-body',

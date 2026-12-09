@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { accentOnVar, accentTextOnVar, mutedOnVar, onColorVar } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { BlockShell, type BlockShellProps } from './block-shell';
 
@@ -217,5 +218,65 @@ describe('BlockShell — lớp media + overlay, tone, minHeight', () => {
     const root = rootTag(shell({ minHeight: 'hero' }));
     expect(root).toMatch(/min-h-/);
     expect(root).toContain('justify-center');
+  });
+});
+
+/**
+ * Màu chữ theo nền (WEBSITE-011 T3, #129): khung có `background` đặt bộ biến màu cục bộ theo `on-{key}` — chữ, chữ phụ,
+ * nút solid (`--vs-accent`), chữ nút (`--vs-on-accent`) — và `color` để chữ kế thừa đổi theo.
+ */
+describe('BlockShell — màu chữ theo nền (#129)', () => {
+  const FRAME_VARS = ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent'];
+  const innerRoot = (html: string): string => [...html.matchAll(/<[^>]*data-vs-shell[^>]*>/g)][1]?.[0] ?? '';
+
+  it('background="primary" ⇒ style khung đặt text/muted/accent/on-accent theo on-primary', () => {
+    const root = rootTag(shell({ background: 'primary' }));
+    expect(root).toContain(`--vs-color-text:${onColorVar('primary')}`);
+    expect(root).toContain(`--vs-color-text-muted:${mutedOnVar('primary')}`);
+    expect(root).toContain(`--vs-accent:${accentOnVar('primary')}`);
+    expect(root).toContain(`--vs-on-accent:${accentTextOnVar('primary')}`);
+    expect(root).toContain('color:var(--vs-color-text)');
+  });
+
+  it('background="secondary" ⇒ theo on-secondary', () => {
+    const root = rootTag(shell({ background: 'secondary' }));
+    expect(root).toContain(`--vs-color-text:${onColorVar('secondary')}`);
+    expect(root).toContain(`--vs-accent:${accentOnVar('secondary')}`);
+  });
+
+  it('R4: khung lồng nền background trong khung primary đặt lại ĐỦ bộ theo on-background', () => {
+    const html = shell(
+      { background: 'primary' },
+      <BlockShell background="background">
+        <p>con</p>
+      </BlockShell>,
+    );
+    const inner = innerRoot(html);
+    expect(inner).toContain(`--vs-color-text:${onColorVar('background')}`);
+    expect(inner).toContain(`--vs-color-text-muted:${mutedOnVar('background')}`);
+    expect(inner).toContain(`--vs-accent:${accentOnVar('background')}`);
+    expect(inner).toContain(`--vs-on-accent:${accentTextOnVar('background')}`);
+    expect(inner).toContain('color:var(--vs-color-text)');
+    expect(inner).not.toContain('on-primary');
+  });
+
+  it('R1: không background ⇒ không đặt biến màu nào, không đặt color', () => {
+    for (const html of [shell(), shell({ background: 'muted' }), shell({ background: '#ff0000' })]) {
+      const root = rootTag(html);
+      for (const v of FRAME_VARS) expect(root).not.toContain(`${v}:`);
+      expect(root).not.toMatch(/[;"]color:/);
+    }
+  });
+
+  it('R1: khung lồng không background ⇒ không đặt gì (kế thừa khung cha)', () => {
+    const inner = innerRoot(shell({ background: 'primary' }, <BlockShell><p>con</p></BlockShell>));
+    for (const v of FRAME_VARS) expect(inner).not.toContain(`${v}:`);
+  });
+
+  it('tone="inverse" có background ⇒ vẫn đặt biến nhưng KHÔNG đè color (text-white thắng)', () => {
+    const root = rootTag(shell({ background: 'primary', tone: 'inverse' }));
+    expect(root).toContain('--vs-color-text:');
+    expect(root).not.toMatch(/[;"]color:/);
+    expect(root).toContain('text-white');
   });
 });

@@ -85,11 +85,11 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     const anchors = container.querySelectorAll('a');
     expect(anchors).toHaveLength(2);
     expect(anchors[0]?.getAttribute('href')).toBe('/p/p1');
-    // Nút chính tô màu qua class `bg-vs-primary` (primitive Button, T6), nút phụ chỉ viền.
-    expect(anchors[0]?.className).toContain('bg-vs-primary');
+    // Nút chính tô màu qua class `bg-[var(--vs-accent,…)]` (primitive Button, T6; #129 — rơi về primary), nút phụ chỉ viền.
+    expect(anchors[0]?.className).toContain('bg-[var(--vs-accent,var(--vs-color-primary,');
     expect(anchors[1]?.getAttribute('href')).toBe('#x');
     expect(anchors[1]?.textContent).toBe('Nhắn Zalo');
-    expect(anchors[1]?.className).not.toContain('bg-vs-primary');
+    expect(anchors[1]?.className).not.toContain('bg-[var(--vs-accent,var(--vs-color-primary,');
     expect(anchors[1]?.className).toContain('border');
   });
 
@@ -99,7 +99,7 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     expect(anchors).toHaveLength(1);
     expect(anchors[0]?.textContent).toBe('Gọi ngay');
     expect(anchors[0]?.getAttribute('href')).toBe('#');
-    expect(anchors[0]?.className).toContain('bg-vs-primary');
+    expect(anchors[0]?.className).toContain('bg-[var(--vs-accent,var(--vs-color-primary,');
   });
 
   it('thiếu cta và cta2 ⇒ không có nút', () => {

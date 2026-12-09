@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import themeTokensConfig from '../../../../config/theme-tokens.json';
-import { themeStyle } from '../css-vars';
+import { contrast } from '../color';
+import { themeColorKeys, themeStyle } from '../css-vars';
 import { RECIPE_DIMENSIONS, STYLE_PROFILES, resolveDesign, type StyleProfile } from './index';
 
 const profiles = Object.values(STYLE_PROFILES);
@@ -92,5 +93,40 @@ describe('resolveDesign', () => {
   it('elegant và modern khác nhau ở >= 6 chiều', () => {
     const diff = dims.filter((d) => elegant.recipe[d] !== modern.recipe[d]);
     expect(diff.length).toBeGreaterThanOrEqual(6);
+  });
+});
+
+/**
+ * #129, R3, R5: phong cách do vsite soạn phải đạt AA trên MỌI key nền mà `BlockShell.background` nhận (`asBackground` =
+ * toàn bộ `themeColorKeys`, kể cả `border`/`text`/`textMuted`). Ngưỡng không được hạ.
+ */
+describe('resolveDesign — tương phản của từng profile × từng key nền (#129)', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const cases = profiles.flatMap((p) => themeColorKeys.map((key) => [p.id, key] as const));
+
+  it.each(cases)('%s × nền %s: chữ ≥ 4.5, chữ phụ ≥ 4.5, nút solid/nền ≥ 3, chữ nút/nút ≥ 4.5', (id, key) => {
+    const { style } = resolveDesign(STYLE_PROFILES[id]);
+    const k = kebab(key);
+    const bg = style[`--vs-color-${k}`] ?? '';
+    const accent = style[`--vs-color-accent-on-${k}`] ?? '';
+    for (const name of ['', 'on-', 'muted-on-', 'accent-on-', 'accent-text-on-']) {
+      expect(style[`--vs-color-${name}${k}`], `${name}${k}`).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+    expect(contrast(style[`--vs-color-on-${k}`] ?? '', bg), 'chữ').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(style[`--vs-color-muted-on-${k}`] ?? '', bg), 'chữ phụ').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(accent, bg), 'nút solid so với nền').toBeGreaterThanOrEqual(3);
+    expect(contrast(style[`--vs-color-accent-text-on-${k}`] ?? '', accent), 'chữ nút so với nút').toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('R5: shop chọn primary sát màu nền ⇒ chữ vẫn ≥ 4.5 trên mọi nền', () => {
+    for (const p of profiles) {
+      const bgHex = p.tokens.colors.background;
+      const { style } = resolveDesign(p, { colors: { primary: bgHex } });
+      for (const key of themeColorKeys) {
+        const k = kebab(key);
+        expect(contrast(style[`--vs-color-on-${k}`] ?? '', style[`--vs-color-${k}`] ?? ''), `${p.id}.${k}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(style[`--vs-color-muted-on-${k}`] ?? '', style[`--vs-color-${k}`] ?? ''), `${p.id}.${k}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

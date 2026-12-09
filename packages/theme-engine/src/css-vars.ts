@@ -1,4 +1,5 @@
 import themeTokensConfig from '../../../config/theme-tokens.json';
+import { contrast, onColor, onMuted } from './color';
 
 /**
  * Theme per-shop → CSS variables (TOOLING-001 #1, #97, `05` §3). `config/theme-tokens.json` là MỘT nguồn tập giá trị
@@ -98,15 +99,17 @@ export function tokensToCssVars(tokens?: unknown): ThemeVars {
   const shape = own(tokens, 'shape');
   const spacing = own(tokens, 'spacing');
 
+  const palette: Record<string, string> = {};
   const colorVars: Record<`--vs-color-${string}`, string> = {};
   for (const key of config.colorKeys) {
     const value = own(colors, key);
-    colorVars[`--vs-color-${kebab(key)}`] =
-      typeof value === 'string' && COLOR_PATTERN.test(value) ? value : (defaults.colors[key] ?? '');
+    palette[key] = typeof value === 'string' && COLOR_PATTERN.test(value) ? value : (defaults.colors[key] ?? '');
+    colorVars[`--vs-color-${kebab(key)}`] = palette[key];
   }
 
   return {
     ...colorVars,
+    ...onColorVars(palette),
     '--vs-font-heading': fontStack(oneOf(config.fonts, own(typography, 'headingFont'), defaults.typography.headingFont)),
     '--vs-font-body': fontStack(oneOf(config.fonts, own(typography, 'bodyFont'), defaults.typography.bodyFont)),
     '--vs-font-scale': lookup(FONT_SCALE, oneOf(config.scale, own(typography, 'scale'), defaults.typography.scale), defaults.typography.scale),
@@ -120,6 +123,36 @@ export function tokensToCssVars(tokens?: unknown): ThemeVars {
   };
 }
 
+/** Nút solid phải tách khỏi nền ≥ 3:1 (WCAG 1.4.11, thành phần giao diện). */
+const ACCENT_MIN = 3;
+
+/**
+ * Màu chữ theo nền (#129). Với mỗi key màu `k` (mọi key `BlockShell.background` nhận), tính sẵn ở gốc trang:
+ * - `--vs-color-on-{k}`: chữ — `text` nếu đạt 4.5 trên nền `k`, rồi `background`, rồi tự suy (`onColor`);
+ * - `--vs-color-muted-on-{k}`: chữ phụ — `textMuted` nếu đạt, không thì nhạt dần từ chữ chính (`onMuted`);
+ * - `--vs-color-accent-on-{k}` / `--vs-color-accent-text-on-{k}`: nền / chữ của nút solid. Nền `primary`/`secondary`
+ *   (R3) hoặc `primary` dưới 3:1 so với nền ⇒ nút = màu chữ `on-{k}`, chữ nút = màu nền; còn lại nút giữ `primary`,
+ *   chữ nút ưu tiên `background` (như trước #129).
+ * Ưu tiên màu shop đã chọn khi nó vốn đọc được ⇒ khối nền sáng của site cũ giữ nguyên màu (R1). Tên chữ phụ là
+ * `muted-on-{k}` (không `on-{k}-muted`): key `text` + `textMuted` sẽ trùng tên `on-text-muted`.
+ */
+function onColorVars(palette: Record<string, string>): Record<`--vs-color-${string}`, string> {
+  const { primary = '', background = '', text = '', textMuted = '' } = palette;
+  const onPrimary = onColor(primary, [background, text]);
+  const out: Record<`--vs-color-${string}`, string> = {};
+  for (const key of config.colorKeys) {
+    const k = kebab(key);
+    const bg = palette[key] ?? '';
+    const on = onColor(bg, [text, background]);
+    const ownAccent = key === 'primary' || key === 'secondary' || contrast(primary, bg) < ACCENT_MIN;
+    out[`--vs-color-on-${k}`] = on;
+    out[`--vs-color-muted-on-${k}`] = onMuted(bg, [textMuted], on);
+    out[`--vs-color-accent-on-${k}`] = ownAccent ? on : primary;
+    out[`--vs-color-accent-text-on-${k}`] = ownAccent ? bg : onPrimary;
+  }
+  return out;
+}
+
 /** Bộ biến của theme mặc định (`defaults` trong config). */
 export const defaultThemeVars: ThemeVars = tokensToCssVars(defaults);
 
@@ -127,6 +160,36 @@ export const defaultThemeVars: ThemeVars = tokensToCssVars(defaults);
 export function colorVar(key?: string, fallbackKey = 'background'): string {
   const resolved = typeof key === 'string' && config.colorKeys.includes(key) ? key : fallbackKey;
   return `var(--vs-color-${kebab(resolved)}, ${defaults.colors[resolved] ?? ''})`;
+}
+
+const derivedVar =
+  (prefix: string) =>
+  (key?: string): string => {
+    const resolved = typeof key === 'string' && config.colorKeys.includes(key) ? key : 'background';
+    const name = `--vs-color-${prefix}${kebab(resolved)}` as const;
+    return `var(${name}, ${defaultThemeVars[name] ?? ''})`;
+  };
+
+/** `var(--vs-color-on-<key>, …)` — chữ trên nền key (#129). Key lạ ⇒ `background`. */
+export const onColorVar = derivedVar('on-');
+/** `var(--vs-color-muted-on-<key>, …)` — chữ phụ trên nền key. */
+export const mutedOnVar = derivedVar('muted-on-');
+/** `var(--vs-color-accent-on-<key>, …)` — nền nút solid trong khung nền key. */
+export const accentOnVar = derivedVar('accent-on-');
+/** `var(--vs-color-accent-text-on-<key>, …)` — chữ nút solid trong khung nền key. */
+export const accentTextOnVar = derivedVar('accent-text-on-');
+
+/**
+ * Bộ biến màu cục bộ của một khung nền `key` (#129): chữ, chữ phụ, nền nút solid, chữ nút. Đặt lại ĐỦ bộ, không phụ thuộc
+ * khung cha (R4) — chỉ đọc biến `on-*` tính sẵn ở gốc trang, không bao giờ đọc lại biến mình đang đè (không vòng `var()`).
+ */
+export function frameColorVars(key?: string): Record<string, string> {
+  return {
+    '--vs-color-text': onColorVar(key),
+    '--vs-color-text-muted': mutedOnVar(key),
+    '--vs-accent': accentOnVar(key),
+    '--vs-on-accent': accentTextOnVar(key),
+  };
 }
 
 // Hằng var cho component: giá trị dự phòng = mặc định nên component vẫn đúng khi chưa ai đặt biến (SSR, test, Storybook).

@@ -1,4 +1,4 @@
-import { colorVar } from '@vsite/theme-engine';
+import { colorVar, frameColorVars } from '@vsite/theme-engine';
 import type { CSSProperties, ReactNode } from 'react';
 import { Container } from './container';
 import { cx } from './cx';
@@ -36,7 +36,10 @@ export interface BlockShellProps {
 
 /**
  * Khung chung của mọi khối (#124), 3 lớp:
- * 1. nền — `background` hợp lệ ⇒ `background-color: colorVar(key)` inline (A5); trống/lạ ⇒ trong suốt.
+ * 1. nền — `background` hợp lệ ⇒ `background-color: colorVar(key)` inline (A5); trống/lạ ⇒ trong suốt. Có nền thì khung
+ *    đặt luôn bộ màu cục bộ theo nền đó (#129, `frameColorVars`): chữ, chữ phụ, nút solid, chữ nút — đủ bộ, kể cả khi lồng
+ *    trong khung nền khác (R4) — và `color` để chữ kế thừa đổi theo (trừ `tone="inverse"`: `text-white` giữ quyền).
+ *    Trống ⇒ không đặt biến nào, kế thừa khung cha (R1).
  * 2. media + overlay (tuỳ chọn) — `absolute inset-0 -z-10`, gốc có `isolate` nên không lọt ra sau trang.
  * 3. `Container` — gutter + bề rộng tối đa.
  *
@@ -68,7 +71,11 @@ export function BlockShell({
   const gutter = nested ? filled : !(bleed && width === 'full');
 
   const style: CSSProperties = {};
-  if (bg !== undefined) style.backgroundColor = colorVar(bg);
+  if (bg !== undefined) {
+    style.backgroundColor = colorVar(bg);
+    Object.assign(style, frameColorVars(bg));
+    if (tone !== 'inverse') style.color = 'var(--vs-color-text)';
+  }
   if (pad !== 'none' || !nested) style.paddingBlock = PADDING_Y[pad];
 
   return (

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { mutedOnVar, onColorVar } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { RenderContextProvider, type RenderContextValue } from '../context';
 import {
@@ -96,8 +97,17 @@ describe('Button', () => {
     }
   });
 
-  it('solid dùng màu theme vs-*', () => {
-    expect(html(<Button label="A" variant="solid" />)).toContain('bg-vs-primary');
+  it('solid: nền = --vs-accent (khung có nền đặt), rơi về primary; chữ = --vs-on-accent, rơi về background (#129, R1)', () => {
+    const out = html(<Button label="A" variant="solid" />);
+    expect(out).toContain('bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))]');
+    expect(out).toContain('text-[var(--vs-on-accent,var(--vs-color-background,#ffffff))]');
+    expect(out).not.toContain('bg-vs-primary');
+  });
+
+  it('inverse: nền background, chữ = on-background (không phải --vs-color-text đã bị khung tô đè) (#129)', () => {
+    const out = html(<Button label="A" variant="inverse" />);
+    expect(out).toContain('bg-vs-background');
+    expect(out).toContain('text-[var(--vs-color-on-background,#111827)]');
   });
 
   it('ButtonGroup bỏ nút không label; không còn nút ⇒ không render', () => {
@@ -109,8 +119,9 @@ describe('Button', () => {
   it('ButtonGroup: nút đầu solid, nút sau outline', () => {
     const out = html(<ButtonGroup buttons={[{ label: 'Một' }, { label: 'Hai' }]} />);
     const [first, second] = out.match(/<a [^>]*>/g) ?? [];
-    expect(first).toContain('bg-vs-primary');
-    expect(second).not.toContain('bg-vs-primary');
+    expect(first).toContain('bg-[var(--vs-accent,');
+    expect(second).not.toContain('bg-[var(--vs-accent,');
+    expect(second).toContain('border-current');
   });
 });
 
@@ -241,6 +252,18 @@ describe('Container / Stack / Card / Badge / ChromeShell', () => {
     const out = html(<Card>x</Card>);
     for (const c of ['border-vs-border', 'bg-vs-surface', 'rounded-vs', 'shadow-vs'])
       expect(out).toContain(c);
+  });
+
+  it('Card nền surface ⇒ đặt lại bộ màu chữ theo on-surface (thẻ trong khung nền primary vẫn đọc được, #129)', () => {
+    const out = html(<Card>x</Card>);
+    expect(out).toContain(`--vs-color-text:${onColorVar('surface')}`);
+    expect(out).toContain(`--vs-color-text-muted:${mutedOnVar('surface')}`);
+    expect(out).toContain('--vs-accent:');
+    expect(out).toContain('color:var(--vs-color-text)');
+  });
+
+  it('Badge mặc định (nền surface) cũng đặt lại màu chữ theo on-surface', () => {
+    expect(html(<Badge>x</Badge>)).toContain(`--vs-color-text:${onColorVar('surface')}`);
   });
 
   it('ChromeShell: header + Container mặc định', () => {

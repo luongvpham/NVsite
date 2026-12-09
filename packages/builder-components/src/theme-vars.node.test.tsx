@@ -97,7 +97,7 @@ describe('Hero / Gallery / ServiceGrid dùng biến cho bo góc, font tiêu đ�
   it('Hero: nút CTA dùng màu primary + bo góc theo theme; tiêu đề dùng font heading (class vs-*, T6)', () => {
     for (const key of ['Hero/Hero01', 'Hero/Hero02']) {
       const html = render(key);
-      expect(html, key).toMatch(/<a [^>]*class="(?=[^"]*\bbg-vs-primary\b)(?=[^"]*\brounded-vs\b)/);
+      expect(html, key).toMatch(/<a [^>]*class="(?=[^"]*bg-\[var\(--vs-accent,var\(--vs-color-primary,)(?=[^"]*\brounded-vs\b)/);
       expect(html, key).toMatch(/<h1 class="[^"]*\bfont-vs-heading\b/);
     }
   });
