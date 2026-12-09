@@ -1,18 +1,23 @@
-/* Font tự host (#130): 6 font của config/theme-tokens.json, weight 400/500/600/700; mỗi file weight của @fontsource gồm mọi subset
+/* Font tự host (#130): 6 font của config/theme-tokens.json, weight 300/400/500/600/700; mỗi file weight của @fontsource gồm mọi subset
    (có vietnamese) kèm unicode-range nên trình duyệt chỉ tải subset trang cần. Không dùng Google Fonts (riêng tư + tốc độ).
-   Bản tĩnh chứ không variable vì family phải đúng tên trong theme ('Inter', không phải 'Inter Variable'). */
+   Bản tĩnh chứ không variable vì family phải đúng tên trong theme ('Inter', không phải 'Inter Variable'). 
+   Weight 300 (headingWeight 'light'): Playfair Display và Lora không có bản 300 ⇒ profile T2 không được ghép chúng với 'light'. */
+@import '@fontsource/be-vietnam-pro/300.css';
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
 @import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/inter/300.css';
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
+@import '@fontsource/roboto/300.css';
 @import '@fontsource/roboto/400.css';
 @import '@fontsource/roboto/500.css';
 @import '@fontsource/roboto/600.css';
 @import '@fontsource/roboto/700.css';
+@import '@fontsource/montserrat/300.css';
 @import '@fontsource/montserrat/400.css';
 @import '@fontsource/montserrat/500.css';
 @import '@fontsource/montserrat/600.css';

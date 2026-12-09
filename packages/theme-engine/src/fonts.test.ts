@@ -11,6 +11,9 @@ const fontsCss = existsSync(fontsCssPath) ? readFileSync(fontsCssPath, 'utf8') :
 const requireFromHere = createRequire(import.meta.url);
 const imports = [...fontsCss.matchAll(/@import\s+['"]([^'"]+)['"]/g)].flatMap((m) => (m[1] ? [m[1]] : []));
 
+/** Font mà @fontsource không có weight 300 — font mới không có 300 mà chưa vào đây thì test đỏ (không im lặng bỏ qua). */
+const NO_LIGHT_WEIGHT = ['Playfair Display', 'Lora'];
+
 const slug = (name: string): string => name.toLowerCase().replace(/\s+/g, '-');
 
 describe('fonts.css — font tự host có subset tiếng Việt (#130)', () => {
@@ -24,6 +27,19 @@ describe('fonts.css — font tự host có subset tiếng Việt (#130)', () => 
 
       it('có @import trong fonts.css', () => {
         expect(own.length).toBeGreaterThan(0);
+      });
+
+      it('nạp weight 300 (headingWeight light) trừ font không có bản 300 trong danh sách ngoại lệ', () => {
+        const hasLight = (() => {
+          try {
+            requireFromHere.resolve(`@fontsource/${slug(font)}/300.css`);
+            return true;
+          } catch {
+            return false;
+          }
+        })();
+        expect(hasLight, `${font}: ${NO_LIGHT_WEIGHT.includes(font) ? 'đã có 300, bỏ khỏi NO_LIGHT_WEIGHT' : 'ngoại lệ phải ghi vào NO_LIGHT_WEIGHT'}`).toBe(!NO_LIGHT_WEIGHT.includes(font));
+        expect(own.some((i) => i.endsWith('/300.css'))).toBe(hasLight);
       });
 
       it('mỗi file weight có @font-face vietnamese đúng tên font, unicode-range chứa U+1EA0 (khối chữ Việt)', () => {
