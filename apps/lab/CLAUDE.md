@@ -32,7 +32,7 @@ khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query 
 Ảnh thật theo bộ ngành (#132): PNG gốc nằm NGOÀI repo (`{thư-mục-gốc}/{bộ}/{vị-trí}.png`, tên theo `Docs/tasks/WEBSITE-011/image-library.json`).
 
 ```bash
-pnpm lab:import-images C:WorkSpaceMyProjectImages            # mặc định --kit spa
+pnpm lab:import-images C:/WorkSpace/MyProject/Images         # mặc định --kit spa
 pnpm lab:import-images <gốc> --kit spa --quality 82 [--out dir] [--manifest file] [--library file]
 ```
 

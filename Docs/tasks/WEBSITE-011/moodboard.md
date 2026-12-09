@@ -15,7 +15,7 @@
 | [Aman](https://www.aman.com) | Theo HTML: nhãn nhỏ (eyebrow) đặt trên tiêu đề lớn; nút là chữ ngắn "Discover more"; ảnh nhiều tỉ lệ (ngang/dọc/vuông). Chưa xem ảnh thật nên chưa kết luận về tông ảnh |
 | [Chuan Spa](https://www.chuanspa.com) | Theo HTML: bố cục chia khối (giới thiệu, tin, địa điểm); nút chữ in hoa "LEARN MORE"; mỗi cơ sở một ảnh thật |
 | [Perla Spa Hà Nội](https://perlaspa.com.vn) | Chữ: CSS khai báo **Playfair Display** (đã đọc) trên site spa Việt, cùng cặp serif tiêu đề với `elegant` |
-| [De L'Amour Beauty & Spa](https://delamourspa.com) | Bản địa: spa Việt, dịch vụ chăm sóc da và đặt lịch tư vấn (theo `<title>`). Chưa xem cách trình bày |
+| [De L'Amour Beauty & Spa](https://delamourspa.com) | Bản địa: spa Việt (`<title>` chỉ cho thấy tên thương hiệu). Dịch vụ và cách trình bày chưa kiểm chứng |
 
 Đã kiểm 4 link. Không đệm thêm cho đủ 5.
 
@@ -35,7 +35,7 @@ hoặc trang đặt lịch bên thứ ba; site thương hiệu `noirspa.vn` có 
 | Chiều | `elegant.ts` | Moodboard | Kết luận |
 |---|---|---|---|
 | Font tiêu đề | Playfair Display, `headingWeight: regular` | Perla Spa khai báo Playfair | Khớp. Giữ `regular` (Playfair không có weight 300) |
-| Eyebrow | `heading: eyebrow` | Aman theo HTML có nhãn nhỏ trên tiêu đề | Khớp theo HTML, cần mắt xác nhận |
+| Eyebrow | `heading: eyebrow` | Aman theo HTML có nhãn nhỏ trên tiêu đề | Chưa kiểm chứng — cần mắt người xem |
 | Nút | `outline` | Aman/Chuan: nhãn chữ ngắn; dạng viền chưa thấy | Chưa kiểm chứng, cần mắt người xem |
 | Khoảng trắng | `density: airy`, `sectionGap: xl` | Chưa đo | Chưa kiểm chứng, cần mắt người xem |
 
