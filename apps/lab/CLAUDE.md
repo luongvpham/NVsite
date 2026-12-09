@@ -27,6 +27,21 @@ khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query 
 
 **Phong cách (WEBSITE-011):** `?style=none|elegant|modern` áp cho MỌI view; `resolveDesign` đặt style + `data-vs-*` trên cùng phần tử gốc trang (`src/styles.ts`). `none` (mặc định, cả khi thiếu/lạ) = theme a/b như cũ. Có phong cách ⇒ dùng bảng màu/phông của chính phong cách, ô Theme không có tác dụng. Link "Trang spa" ở toolbar dẫn vào với phong cách mặc định của trang (`defaultStyle`, `elegant`). Trang mẫu dùng `imageId` `spa/{vị-trí}` theo `Docs/tasks/WEBSITE-011/image-library.json`.
 
+## Nhập ảnh mẫu
+
+Ảnh thật theo bộ ngành (#132): PNG gốc nằm NGOÀI repo (`{thư-mục-gốc}/{bộ}/{vị-trí}.png`, tên theo `Docs/tasks/WEBSITE-011/image-library.json`).
+
+```bash
+pnpm lab:import-images C:WorkSpaceMyProjectImages            # mặc định --kit spa
+pnpm lab:import-images <gốc> --kit spa --quality 82 [--out dir] [--manifest file] [--library file]
+```
+
+- Mỗi ảnh CẮT giữa (cover) về đúng tỉ lệ đích rồi mới thu nhỏ: cạnh dài ≤ 1600 (16:9, 21:9) / ≤ 1000 (còn lại), không phóng to. WebP chất lượng 82, tự hạ đến khi ≤ 250 KB/file (`lab-context.test.ts` giữ).
+- Ghi `public/samples/{bộ}/{vị-trí}.webp` + `src/sample-images.json` (id đã sắp xếp = mọi WebP đang có). `labResolveImage`: id có trong file đó ⇒ `/samples/{id}.webp`, không có ⇒ SVG theo tỉ lệ (R6).
+- In: ảnh gốc lệch tỉ lệ > 3% (kèm %), cảnh báo riêng > 20% (cắt giữa có thể mất chủ thể — xem tay), P1 còn thiếu, tổng dung lượng.
+- Tên file không có trong `image-library.json` ⇒ báo, **cả lần chạy dừng trước khi ghi gì**, thoát mã 1 (R6).
+- Chỉ commit WebP + `sample-images.json`; **không bao giờ commit PNG gốc**.
+
 ## Thêm fixture
 
 Fixture nằm **cạnh component**, không ở lab: `packages/builder-components/src/<comp>/<comp>.fixtures.ts`, gom ở
@@ -49,5 +64,5 @@ chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — n�
 ## Ranh giới
 
 - Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).
-- Ảnh mẫu là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/`), không ảnh có bản quyền.
+- Ảnh mẫu mặc định là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/*.svg`); ảnh thật theo bộ ngành là WebP ở `public/samples/{bộ}/` (mục "Nhập ảnh mẫu"). Không ảnh có bản quyền; không commit PNG gốc.
 - Font của theme tự host qua `packages/theme-engine/src/fonts.css` (#130, WEBSITE-011 T1); `shoot.mjs` cảnh báo khi `document.fonts.check` = false.
