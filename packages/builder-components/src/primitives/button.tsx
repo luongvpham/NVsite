@@ -2,25 +2,37 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { LinkValue } from '../../meta/value-shapes';
 import { useRenderContext } from '../context';
 
-/** Mỗi tổ hợp ra chuỗi class đầy đủ, không hai class cùng thuộc tính (R7). Cao ≥ 44px (`min-h-11`) để chạm được. */
+/**
+ * Mỗi tổ hợp ra chuỗi class đầy đủ, không hai class cùng thuộc tính (R7). Cao ≥ 44px (`min-h-11`) để chạm được.
+ * Recipe `button` (WEBSITE-011 T4) qua biến `--vs-btn-*`: bo góc (mọi variant); nền/chữ/viền trong (`ring`)/đệm/gạch chân (nút
+ * chính `solid`); màu viền nút phụ `outline`. Fallback = đúng class cũ ngay tại chỗ dùng (R1). Nút `inverse` (trên ảnh) chỉ theo
+ * bo góc. Đệm ngang = đệm cũ × `--vs-btn-pad` (underline ⇒ 0).
+ */
 const button = cva(
-  'inline-flex items-center justify-center gap-2 rounded-vs text-center font-medium wrap-anywhere transition-opacity hover:opacity-90',
+  'inline-flex items-center justify-center gap-2 rounded-[var(--vs-btn-radius,var(--vs-radius,0.5rem))] text-center font-medium wrap-anywhere transition-opacity duration-[var(--vs-motion-duration,150ms)] hover:opacity-90',
   {
     variants: {
       variant: {
         // #129: khung có nền đặt `--vs-accent`/`--vs-on-accent` (BlockShell); không khung nào đặt ⇒ fallback = đúng giá trị
         // cũ (`bg-vs-primary text-vs-background`, kể cả mặc định của config) ngay tại chỗ dùng (R1).
         solid:
-          'bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))] text-[var(--vs-on-accent,var(--vs-color-background,#ffffff))]',
-        outline: 'border border-current',
+          'bg-[var(--vs-btn-bg,var(--vs-accent,var(--vs-color-primary,#7c3aed)))] text-[var(--vs-btn-fg,var(--vs-on-accent,var(--vs-color-background,#ffffff)))] [box-shadow:var(--vs-btn-ring,none)] [text-decoration-line:var(--vs-btn-decoration,none)] underline-offset-4',
+        outline:
+          'border border-[color:var(--vs-btn-line,currentColor)] [text-decoration-line:var(--vs-btn-decoration,none)] underline-offset-4',
         // Nền `background` ⇒ chữ `on-background` (không `--vs-color-text`: trong khung nền primary biến đó đã là màu sáng).
         inverse: 'bg-vs-background text-[var(--vs-color-on-background,#111827)]',
       },
       size: {
-        md: 'min-h-11 px-5 text-vs-body',
-        lg: 'min-h-12 px-6 text-vs-body',
+        md: 'min-h-11 text-vs-body',
+        lg: 'min-h-12 text-vs-body',
       },
     },
+    compoundVariants: [
+      { variant: ['solid', 'outline'], size: 'md', class: 'px-[calc(1.25rem*var(--vs-btn-pad,1))]' },
+      { variant: ['solid', 'outline'], size: 'lg', class: 'px-[calc(1.5rem*var(--vs-btn-pad,1))]' },
+      { variant: 'inverse', size: 'md', class: 'px-5' },
+      { variant: 'inverse', size: 'lg', class: 'px-6' },
+    ],
     defaultVariants: { variant: 'solid', size: 'md' },
   },
 );

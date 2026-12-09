@@ -2,6 +2,8 @@
 /* Cầu nối theme ↔ Tailwind (WEBSITE-010, #125): utility vs-* cho component builder. */
 @import '../../../../packages/theme-engine/src/tailwind.css';
 @import '../../../../packages/theme-engine/src/fonts.css';
+/* Recipe phong cách (WEBSITE-011 T4, #128): biến --vs-* theo data-vs-* ở gốc trang; không phong cách = như cũ. */
+@import '../../../../packages/theme-engine/src/recipes.css';
 @config '../../../../packages/ui/tailwind-preset.js';
 
 /* Tailwind v4 auto content-detection chỉ quét trong thư mục app này — các package sibling

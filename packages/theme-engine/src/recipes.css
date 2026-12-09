@@ -1,0 +1,110 @@
+/*
+ * Recipe phong cách (WEBSITE-011 T4, #128). Import trong app.css của web, portal, lab (sau tailwind.css, fonts.css).
+ *
+ * - Gốc trang mang `resolveDesign().style` + `.attrs` (`data-vs-<chiều>`). Mỗi giá trị recipe = MỘT bộ biến `--vs-*`;
+ *   file này KHÔNG đặt thuộc tính CSS thật — primitive (`packages/builder-components/src/primitives/`) đọc biến.
+ * - Không phong cách (site đã publish) ⇒ không `data-vs-*` ⇒ biến chưa đặt ⇒ primitive rơi về fallback = giá trị cũ ngay tại
+ *   chỗ dùng (R1). KHÔNG khai mặc định ở `:root` (R2: `var()` tính tại nơi khai báo, `:root` chưa có biến theme).
+ * - Biến tham chiếu màu mà khung đặt lại cục bộ (`--vs-accent`, `--vs-on-accent`, `--vs-color-text`, `--vs-color-text-muted`,
+ *   #129) khai trên PHẦN TỬ CON (`[…] *`) để `var()` tính tại chính phần tử dùng — khai ở gốc thì nút trong khung nền primary
+ *   nhận màu của gốc (tàng hình). Biến chỉ tham chiếu token gốc (`--vs-radius`, `--vs-color-border`) khai thẳng ở gốc.
+ * - Giá trị đầu của một chiều được phép không có rule (= fallback). `recipes-css.test.ts` giữ: đủ giá trị, không rule thừa.
+ */
+
+/* headingWeight — Playfair Display/Lora không có 300: trình duyệt dùng 400. */
+[data-vs-heading-weight='light'] { --vs-heading-weight: 300; }
+[data-vs-heading-weight='regular'] { --vs-heading-weight: 400; }
+[data-vs-heading-weight='semibold'] { --vs-heading-weight: 600; }
+[data-vs-heading-weight='bold'] { --vs-heading-weight: 700; }
+
+/* headingCase */
+[data-vs-heading-case='uppercase'] { --vs-heading-case: uppercase; }
+
+/* tracking — khoảng chữ của tiêu đề */
+[data-vs-tracking='tight'] { --vs-heading-tracking: -0.02em; }
+[data-vs-tracking='normal'] { --vs-heading-tracking: normal; }
+[data-vs-tracking='wide'] { --vs-heading-tracking: 0.06em; }
+
+/* heading — phần trang trí `aria-hidden` của BlockHeader (mặc định ẩn): eyebrow = vạch ngắn trên cùng, rule = vạch dưới tiêu đề. */
+[data-vs-heading='eyebrow'] {
+  --vs-heading-deco: block;
+  --vs-heading-deco-order: -1;
+  --vs-heading-deco-width: 2rem;
+  --vs-heading-deco-height: 2px;
+}
+[data-vs-heading='rule'] {
+  --vs-heading-deco: block;
+  --vs-heading-deco-order: 0;
+  --vs-heading-deco-width: 4rem;
+  --vs-heading-deco-height: 1px;
+}
+
+/* button — nút chính. Màu outline/underline lấy `--vs-accent` của khung chứa nút (khai trên phần tử con). */
+[data-vs-button='pill'] { --vs-btn-radius: 9999px; }
+[data-vs-button='outline'] * {
+  --vs-btn-bg: transparent;
+  --vs-btn-fg: var(--vs-accent, var(--vs-color-primary, #7c3aed));
+  --vs-btn-ring: inset 0 0 0 1px var(--vs-accent, var(--vs-color-primary, #7c3aed));
+}
+[data-vs-button='underline'] * {
+  --vs-btn-bg: transparent;
+  --vs-btn-fg: var(--vs-accent, var(--vs-color-primary, #7c3aed));
+  --vs-btn-radius: 0;
+  --vs-btn-pad: 0;
+  --vs-btn-decoration: underline;
+  --vs-btn-line: transparent;
+}
+
+/* card — nền luôn `surface` (thẻ là khung màu on-surface, #129); khác nhau ở viền, bóng, bo góc. */
+[data-vs-card='flat'] {
+  --vs-card-border: transparent;
+  --vs-card-shadow: none;
+  --vs-card-radius: 0;
+}
+[data-vs-card='bordered'] {
+  --vs-card-border: var(--vs-color-border, #e5e7eb);
+  --vs-card-shadow: none;
+}
+[data-vs-card='elevated'] {
+  --vs-card-border: transparent;
+  --vs-card-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+[data-vs-card='filled'] {
+  --vs-card-border: transparent;
+  --vs-card-shadow: none;
+}
+
+/* media — khung ảnh. arch: hai góc trên bo tròn hết cỡ (vòm); framed: viền mat màu surface + nét viền. */
+[data-vs-media='plain'] { --vs-media-radius: 0; }
+[data-vs-media='rounded'] { --vs-media-radius: max(var(--vs-radius, 0.5rem), 1rem); }
+[data-vs-media='arch'] { --vs-media-radius: 9999px 9999px var(--vs-radius, 0.5rem) var(--vs-radius, 0.5rem); }
+[data-vs-media='framed'] {
+  --vs-media-radius: 0;
+  --vs-media-frame: 0 0 0 0.5rem var(--vs-color-surface, #f9fafb), 0 0 0 calc(0.5rem + 1px) var(--vs-color-border, #e5e7eb);
+}
+
+/* density — hệ số đệm trong thẻ và khoảng dưới đầu khối (khoảng giữa các khối là token `sectionGap`). */
+[data-vs-density='compact'] { --vs-density: 0.8; }
+[data-vs-density='normal'] { --vs-density: 1; }
+[data-vs-density='airy'] { --vs-density: 1.25; }
+
+/* ornament — gạch ngắn trước eyebrow. */
+[data-vs-ornament='line'] { --vs-ornament-line: inline-block; }
+
+/* motion — nâng thẻ khi hover + thời lượng chuyển động. */
+[data-vs-motion='none'] {
+  --vs-card-lift: 0px;
+  --vs-motion-duration: 0s;
+}
+[data-vs-motion='subtle'] {
+  --vs-card-lift: -0.25rem;
+  --vs-motion-duration: 200ms;
+}
+
+/* contrast — độ đậm chữ phụ (tone muted), pha về màu chữ chính của khung. soft = bảng màu nguyên (không làm nhạt dưới AA). */
+[data-vs-contrast='normal'] * {
+  --vs-muted-color: color-mix(in oklab, var(--vs-color-text-muted, #6b7280) 75%, var(--vs-color-text, #111827));
+}
+[data-vs-contrast='high'] * {
+  --vs-muted-color: color-mix(in oklab, var(--vs-color-text-muted, #6b7280) 45%, var(--vs-color-text, #111827));
+}

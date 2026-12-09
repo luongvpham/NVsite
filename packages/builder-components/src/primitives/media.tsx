@@ -2,11 +2,17 @@ import type { ImageValue } from '../../meta/value-shapes';
 import { useRenderContext } from '../context';
 import { cx } from './cx';
 
+/**
+ * Khung ảnh theo recipe `media` (WEBSITE-011 T4): bo góc `--vs-media-radius`, khung `--vs-media-frame` (box-shadow, không đổi
+ * kích thước). Fallback = `rounded-vs` cũ, không khung (R1). `fill` (lớp nền khối) không theo recipe.
+ */
+const FRAME =
+  'rounded-[var(--vs-media-radius,var(--vs-radius,0.5rem))] [box-shadow:var(--vs-media-frame,none)]';
 const RATIO = {
-  '16/9': 'relative aspect-16/9 rounded-vs',
-  '4/3': 'relative aspect-4/3 rounded-vs',
-  '1/1': 'relative aspect-square rounded-vs',
-  '3/4': 'relative aspect-3/4 rounded-vs',
+  '16/9': `relative aspect-16/9 ${FRAME}`,
+  '4/3': `relative aspect-4/3 ${FRAME}`,
+  '1/1': `relative aspect-square ${FRAME}`,
+  '3/4': `relative aspect-3/4 ${FRAME}`,
   fill: 'absolute inset-0',
 } as const;
 type Ratio = keyof typeof RATIO;

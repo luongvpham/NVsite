@@ -99,8 +99,9 @@ describe('Button', () => {
 
   it('solid: nền = --vs-accent (khung có nền đặt), rơi về primary; chữ = --vs-on-accent, rơi về background (#129, R1)', () => {
     const out = html(<Button label="A" variant="solid" />);
-    expect(out).toContain('bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))]');
-    expect(out).toContain('text-[var(--vs-on-accent,var(--vs-color-background,#ffffff))]');
+    // Bọc trong biến recipe `--vs-btn-bg`/`--vs-btn-fg` (WEBSITE-011 T4) — không phong cách thì rơi về đúng chuỗi cũ.
+    expect(out).toContain('bg-[var(--vs-btn-bg,var(--vs-accent,var(--vs-color-primary,#7c3aed)))]');
+    expect(out).toContain('text-[var(--vs-btn-fg,var(--vs-on-accent,var(--vs-color-background,#ffffff)))]');
     expect(out).not.toContain('bg-vs-primary');
   });
 
@@ -119,9 +120,9 @@ describe('Button', () => {
   it('ButtonGroup: nút đầu solid, nút sau outline', () => {
     const out = html(<ButtonGroup buttons={[{ label: 'Một' }, { label: 'Hai' }]} />);
     const [first, second] = out.match(/<a [^>]*>/g) ?? [];
-    expect(first).toContain('bg-[var(--vs-accent,');
-    expect(second).not.toContain('bg-[var(--vs-accent,');
-    expect(second).toContain('border-current');
+    expect(first).toContain('bg-[var(--vs-btn-bg,var(--vs-accent,');
+    expect(second).not.toContain('bg-[var(--vs-btn-bg,');
+    expect(second).toContain('border-[color:var(--vs-btn-line,currentColor)]');
   });
 });
 
@@ -194,8 +195,8 @@ describe('BlockHeader + typography', () => {
     expect(html(<Heading level={9 as 2}>x</Heading>)).toMatch(/^<h2/);
   });
 
-  it('Text tone muted ⇒ text-vs-text-muted', () => {
-    expect(html(<Text tone="muted">x</Text>)).toContain('text-vs-text-muted');
+  it('Text tone muted ⇒ màu text-muted (qua biến recipe --vs-muted-color, T4)', () => {
+    expect(html(<Text tone="muted">x</Text>)).toContain('var(--vs-color-text-muted,#6b7280)');
   });
 
   it('RichText sanitize theo profile; rỗng sau sanitize ⇒ không render', () => {
@@ -248,9 +249,9 @@ describe('Container / Stack / Card / Badge / ChromeShell', () => {
     expect(html(<Stack gap="lg">x</Stack>)).toContain('gap-(--vs-stack-lg)');
   });
 
-  it('Card: viền/nền/bo góc/bóng từ theme', () => {
+  it('Card: viền/nền/bo góc/bóng từ theme (viền/bo góc/bóng qua biến recipe, fallback = theme — T4)', () => {
     const out = html(<Card>x</Card>);
-    for (const c of ['border-vs-border', 'bg-vs-surface', 'rounded-vs', 'shadow-vs'])
+    for (const c of ['var(--vs-color-border,#e5e7eb)', 'bg-vs-surface', 'var(--vs-radius,0.5rem)', 'var(--vs-shadow,'])
       expect(out).toContain(c);
   });
 
@@ -304,5 +305,90 @@ describe('không primitive nào ra class chrome tĩnh hay mốc viewport', () =>
 
   it('không md:/lg: trong layout', () => {
     expect(all).not.toMatch(VIEWPORT_VARIANT);
+  });
+});
+
+/**
+ * Recipe phong cách (WEBSITE-011 T4, #128): primitive đọc biến recipe `--vs-*` do `recipes.css` đặt theo `data-vs-*` ở gốc
+ * trang. Không có phong cách ⇒ biến chưa đặt ⇒ fallback NGAY TẠI CHỖ DÙNG = đúng giá trị cũ (R1); không mặc định ở `:root` (R2).
+ */
+describe('recipe: primitive đọc biến recipe, fallback = giá trị cũ (R1, R2)', () => {
+  const cls = (out: string): string => out.match(/class="([^"]*)"/)?.[1] ?? '';
+
+  it('Heading: weight 600 (font-semibold cũ), không đổi hoa, tracking normal', () => {
+    const c = cls(html(<Heading level={2}>x</Heading>));
+    expect(c).toContain('[font-weight:var(--vs-heading-weight,600)]');
+    expect(c).toContain('[text-transform:var(--vs-heading-case,none)]');
+    expect(c).toContain('[letter-spacing:var(--vs-heading-tracking,normal)]');
+    expect(c).not.toContain('font-semibold');
+  });
+
+  it('Button: bo góc/nền/chữ/viền/đệm/gạch chân qua --vs-btn-*, fallback = class cũ', () => {
+    const solid = cls(html(<Button label="A" variant="solid" />));
+    expect(solid).toContain('rounded-[var(--vs-btn-radius,var(--vs-radius,0.5rem))]');
+    expect(solid).toContain('bg-[var(--vs-btn-bg,var(--vs-accent,var(--vs-color-primary,#7c3aed)))]');
+    expect(solid).toContain('text-[var(--vs-btn-fg,var(--vs-on-accent,var(--vs-color-background,#ffffff)))]');
+    expect(solid).toContain('[box-shadow:var(--vs-btn-ring,none)]');
+    expect(solid).toContain('px-[calc(1.25rem*var(--vs-btn-pad,1))]');
+    expect(solid).toContain('[text-decoration-line:var(--vs-btn-decoration,none)]');
+    expect(solid).not.toMatch(/\brounded-vs\b|\bpx-5\b/);
+    expect(cls(html(<Button label="A" variant="solid" size="lg" />))).toContain('px-[calc(1.5rem*var(--vs-btn-pad,1))]');
+    const outline = cls(html(<Button label="A" variant="outline" />));
+    expect(outline).toContain('border-[color:var(--vs-btn-line,currentColor)]');
+    expect(outline).toContain('rounded-[var(--vs-btn-radius,');
+    // Nút trên ảnh: chỉ theo bo góc của recipe, giữ nền/đệm cũ.
+    const inverse = cls(html(<Button label="A" variant="inverse" />));
+    expect(inverse).toContain('rounded-[var(--vs-btn-radius,');
+    expect(inverse).toContain('px-5');
+    expect(inverse).not.toContain('--vs-btn-bg');
+  });
+
+  it('Card: viền/bóng/bo góc/đệm qua --vs-card-*, --vs-density; hover theo --vs-card-lift', () => {
+    const c = cls(html(<Card interactive>x</Card>));
+    expect(c).toContain('rounded-[var(--vs-card-radius,var(--vs-radius,0.5rem))]');
+    expect(c).toContain('border-[color:var(--vs-card-border,var(--vs-color-border,#e5e7eb))]');
+    expect(c).toContain('[box-shadow:var(--vs-card-shadow,var(--vs-shadow,0_1px_3px_rgb(0_0_0_/_0.08)))]');
+    expect(c).toContain('p-[calc(1.25rem*var(--vs-density,1))]');
+    expect(c).toContain('hover:translate-y-[var(--vs-card-lift,-0.125rem)]');
+    expect(c).toContain('bg-vs-surface');
+    expect(cls(html(<Card padding="lg">x</Card>))).toContain('p-[calc(1.75rem*var(--vs-density,1))]');
+  });
+
+  it('Media: bo góc qua --vs-media-radius, khung qua --vs-media-frame (cả ô giữ chỗ)', () => {
+    for (const out of [
+      html(<Media image={{ imageId: 'a' }} preset="800x600,cover" />),
+      html(<Media preset="800x600,cover" />, { editing: true }),
+    ]) {
+      const c = cls(out);
+      expect(c).toContain('rounded-[var(--vs-media-radius,var(--vs-radius,0.5rem))]');
+      expect(c).toContain('[box-shadow:var(--vs-media-frame,none)]');
+      expect(c).not.toMatch(/\brounded-vs\b/);
+    }
+    expect(cls(html(<Media image={{ imageId: 'a' }} preset="x" ratio="fill" />))).not.toContain('--vs-media-radius');
+  });
+
+  it('BlockHeader: luôn render phần trang trí aria-hidden, mặc định ẩn (display none); khoảng dưới theo --vs-density', () => {
+    const out = html(<BlockHeader heading="Tiêu đề" />);
+    const deco = /<span[^>]*data-vs-heading-deco=""[^>]*>/.exec(out)?.[0] ?? '';
+    expect(deco).toContain('aria-hidden="true"');
+    expect(deco).toContain('[display:var(--vs-heading-deco,none)]');
+    expect(deco).toContain('[order:var(--vs-heading-deco-order,0)]');
+    expect(deco).toContain('bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))]');
+    expect(cls(out)).toContain('mb-[calc(var(--vs-stack-lg)*var(--vs-density,1))]');
+  });
+
+  it('Eyebrow: gạch trang trí (ornament) aria-hidden, mặc định ẩn', () => {
+    const out = html(<Eyebrow>Mới</Eyebrow>);
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*\[display:var\(--vs-ornament-line,none\)\]/);
+    expect(out).toContain('Mới');
+  });
+
+  it('chữ phụ (tone muted) qua --vs-muted-color, fallback = text-muted (contrast)', () => {
+    expect(html(<Text tone="muted">x</Text>)).toContain('text-[var(--vs-muted-color,var(--vs-color-text-muted,#6b7280))]');
+  });
+
+  it('Card/Button: thời lượng chuyển động qua --vs-motion-duration, fallback 150ms (mặc định Tailwind)', () => {
+    expect(cls(html(<Card interactive>x</Card>))).toContain('duration-[var(--vs-motion-duration,150ms)]');
+    expect(cls(html(<Button label="A" />))).toContain('duration-[var(--vs-motion-duration,150ms)]');
   });
 });

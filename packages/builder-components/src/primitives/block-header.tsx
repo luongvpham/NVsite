@@ -12,6 +12,16 @@ export interface BlockHeaderProps {
   tone?: Tone;
 }
 
+/**
+ * Phần trang trí của recipe `heading` (WEBSITE-011 T4): luôn render, `aria-hidden`, mặc định `display:none` (R1). `eyebrow` ⇒ vạch
+ * ngắn đầu khối (`order:-1`), `rule` ⇒ vạch dưới tiêu đề. Màu `--vs-accent` của khung (nền primary ⇒ màu on-primary, #129).
+ */
+const HEADING_DECO = cx(
+  '[display:var(--vs-heading-deco,none)] [order:var(--vs-heading-deco-order,0)]',
+  'w-[var(--vs-heading-deco-width,2rem)] h-[var(--vs-heading-deco-height,2px)]',
+  'bg-[var(--vs-accent,var(--vs-color-primary,#7c3aed))]',
+);
+
 /** Đầu khối: eyebrow + tiêu đề + giới thiệu. Tất cả trống ⇒ không render. */
 export function BlockHeader({
   eyebrow,
@@ -28,7 +38,7 @@ export function BlockHeader({
   return (
     <div
       className={cx(
-        'mb-(--vs-stack-lg) flex flex-col gap-(--vs-stack-sm)',
+        'mb-[calc(var(--vs-stack-lg)*var(--vs-density,1))] flex flex-col gap-(--vs-stack-sm)',
         align === 'center' && 'mx-auto max-w-(--vs-content-md) items-center text-center',
       )}
     >
@@ -38,6 +48,7 @@ export function BlockHeader({
           {heading}
         </Heading>
       ) : null}
+      <span aria-hidden="true" data-vs-heading-deco="" className={HEADING_DECO} />
       <RichText html={intro} profile="inline" tone={sub} />
     </div>
   );

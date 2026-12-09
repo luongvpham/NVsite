@@ -1,6 +1,10 @@
 // @vitest-environment node
 import type { ComponentType, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { STYLE_PROFILES } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { registryMap } from '../generated/registry-map';
 import { RenderContextProvider } from './context';
@@ -97,7 +101,10 @@ describe('Hero / Gallery / ServiceGrid dùng biến cho bo góc, font tiêu đ�
   it('Hero: nút CTA dùng màu primary + bo góc theo theme; tiêu đề dùng font heading (class vs-*, T6)', () => {
     for (const key of ['Hero/Hero01', 'Hero/Hero02']) {
       const html = render(key);
-      expect(html, key).toMatch(/<a [^>]*class="(?=[^"]*bg-\[var\(--vs-accent,var\(--vs-color-primary,)(?=[^"]*\brounded-vs\b)/);
+      // Nền/bo góc qua biến recipe (WEBSITE-011 T4), fallback = --vs-accent/primary và --vs-radius của theme.
+      expect(html, key).toMatch(
+        /<a [^>]*class="(?=[^"]*bg-\[var\(--vs-btn-bg,var\(--vs-accent,var\(--vs-color-primary,)(?=[^"]*\brounded-\[var\(--vs-btn-radius,var\(--vs-radius,)/,
+      );
       expect(html, key).toMatch(/<h1 class="[^"]*\bfont-vs-heading\b/);
     }
   });
@@ -117,5 +124,24 @@ describe('Hero / Gallery / ServiceGrid dùng biến cho bo góc, font tiêu đ�
     expect(html).toContain('background-color:var(--vs-color-surface, #f9fafb)');
     expect(html).toContain('border-radius:var(--vs-radius, 0.5rem)');
     expect(html).toContain('box-shadow:var(--vs-shadow, ');
+  });
+});
+
+describe('khối không rẽ nhánh theo tên phong cách (WEBSITE-011 T4, #128)', () => {
+  // Chỉ primitive đọc recipe qua biến CSS; id phong cách (`'elegant'`, `'modern'`…) không được xuất hiện trong `src/*/*.tsx`.
+  const src = dirname(fileURLToPath(import.meta.url));
+  const files = readdirSync(src, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .flatMap((d) => readdirSync(join(src, d.name)).filter((f) => f.endsWith('.tsx')).map((f) => join(src, d.name, f)));
+  const ids = Object.keys(STYLE_PROFILES);
+
+  it('có file để quét và có id phong cách', () => {
+    expect(files.length).toBeGreaterThan(20);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it.each(ids)("không file src/*/*.tsx nào chứa '%s'", (id) => {
+    const hit = files.filter((f) => new RegExp(`['"\`]${id}['"\`]`).test(readFileSync(f, 'utf8')));
+    expect(hit).toEqual([]);
   });
 });

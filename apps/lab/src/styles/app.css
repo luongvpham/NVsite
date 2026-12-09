@@ -2,6 +2,8 @@
 /* Cầu nối theme ↔ Tailwind (WEBSITE-010, #125) — cùng file với apps/web, apps/portal. */
 @import '../../../../packages/theme-engine/src/tailwind.css';
 @import '../../../../packages/theme-engine/src/fonts.css';
+/* Recipe phong cách (WEBSITE-011 T4, #128): biến --vs-* theo data-vs-* ở gốc trang; không phong cách = như cũ. */
+@import '../../../../packages/theme-engine/src/recipes.css';
 
 /* Tailwind v4 chỉ tự quét thư mục app này — package dùng chung phải khai @source (như apps/web, apps/portal). */
 @source '../../../../packages/builder-components/src';

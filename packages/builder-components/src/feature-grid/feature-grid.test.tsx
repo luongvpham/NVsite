@@ -156,7 +156,8 @@ describe.each(VARIANTS)('%s — khung giao diện (WEBSITE-010 T6)', (_key, Comp
 
   it('thẻ dùng token theme qua class vs-* (viền, nền, bo góc, bóng)', () => {
     const card = renderWith(Component, props).container.querySelector('article');
-    for (const cls of ['border-vs-border', 'bg-vs-surface', 'rounded-vs', 'shadow-vs']) expect(card?.className).toContain(cls);
+    // Viền/bo góc/bóng qua biến recipe của Card (WEBSITE-011 T4), fallback = token theme.
+    for (const cls of ['var(--vs-color-border,#e5e7eb)', 'bg-vs-surface', 'var(--vs-radius,0.5rem)', 'var(--vs-shadow,']) expect(card?.className).toContain(cls);
   });
 
   it('tiêu đề khối h2 + tiêu đề thẻ h3, font heading, xuống dòng được (R4)', () => {
