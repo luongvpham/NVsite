@@ -1,0 +1,64 @@
+# Phiếu: {tên}
+
+> Sao chép file này thành `Docs/component-refs/{tên}.md`. Quy trình: [README](README.md). Chỉ điền phần 1; phần 2 do agent viết; phần 3 do bạn duyệt.
+
+## 1. Người điền
+
+- **Tên gọi:** {tên ngắn, chữ thường, gạch ngang}
+- **Nguồn (link):** {url trang tham chiếu}
+- **Ảnh desktop:** `C:\WorkSpace\MyProject\References\{tên}\desktop.png` (ngoài repo, không commit)
+- **Ảnh mobile:** `C:\WorkSpace\MyProject\References\{tên}\mobile.png`
+- **Thích điểm gì:** {bố cục, nhịp, cách ảnh đi với chữ...} (bắt buộc)
+- **Bỏ gì / không lấy:** {thứ không muốn mang sang} (bắt buộc)
+- **Hiệu ứng (tả bằng lời):** {ví dụ: ảnh trượt ngang, chấm chỉ trang; hoặc "không có"}
+- **Ngành dùng:** {spa, salon, phòng khám...}
+- **Nội dung shop sẽ nhập:** {tiêu đề, mấy ảnh, mấy mục, có nút/link không}
+
+---
+
+## 2. Agent viết (Spec)
+
+### Khối và biến thể
+- **Component `type`:** {đã có hay mới}
+- **Key biến thể:** {vd `Gallery03`} · **label:** {tên hiển thị}
+- **`description`** (#122, 1–2 câu tiếng Việt): "Dùng khi… Không dùng khi… (dùng {khối khác} thay)."
+- **`usesProps`:** {prop biến thể dùng} · **`requiresProps`:** {prop bắt buộc}
+
+### Prop mới (nếu có)
+| Prop | kind | Ghi chú |
+|---|---|---|
+| {key} | {1 trong 12 PropKind} | {nullable? mặc định?} |
+
+12 PropKind (`packages/builder-components/meta/prop-kinds.ts`): `text`, `richText`, `number`, `boolean`, `select`, `color`,
+`image`, `icon`, `link`, `list`, `group`, `binding`. Prop `image` chọn preset trong
+[`config/image-presets.json`](../../config/image-presets.json) (khoá dạng `1600x900,cover`); không tự đặt kích thước.
+
+### Primitive dùng
+Lấy từ `packages/builder-components/src/primitives/`: `BlockShell`, `Container`, `Stack`, `Grid`, `Eyebrow`, `Heading`,
+`RichText`, `Text`, `BlockHeader`, `Button`, `ButtonGroup`, `Card`, `Media`, `Overlay`, `Badge`, `ChromeShell`
+(danh sách đầy đủ ở `index.ts`). Ghi rõ primitive nào ghép thế nào; thiếu primitive thì nói rõ vì sao.
+
+### Bố cục
+{Theo container query `@xl:`/`@3xl:`/`@5xl:` qua `Grid`; **không** `sm:`/`md:`/`lg:`. Tả từng độ rộng: hẹp / vừa / rộng.}
+
+### Hành vi
+- **Chưa có JS (SSR):** {phải xem được, vd dải cuộn có scroll-snap}
+- **Sau hydrate:** {nút, chấm, tự chạy...; hook chỉ nằm trong primitive, khối không tự `useEffect`}
+- **Giảm chuyển động (`prefers-reduced-motion`):** {không tự chạy, không 3D}
+- **Bàn phím:** {←/→, focus thấy được, không bẫy focus}
+
+### Truy cập (a11y)
+{vai trò/nhãn, thứ tự đọc, alt ảnh, tương phản trên cả 2 phong cách}
+
+### Ca fixture (lab)
+{danh sách ca: đầy đủ, tối thiểu, nội dung dài, thiếu ảnh, 1 mục, nhiều mục...}
+
+### Ảnh hưởng site đang chạy
+{Registry chỉ thêm? Có đổi markup khối đã có không? Nếu có: liệt kê, kèm `registry-diff.md`.}
+
+---
+
+## 3. Người duyệt
+
+- **Spec:** đạt / sửa: {ghi chú} · ngày: {YYYY-MM-DD}
+- **Cổng mắt (bước 6):** đạt / sửa: {ghi chú} · ngày: {YYYY-MM-DD}
