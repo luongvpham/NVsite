@@ -54,7 +54,7 @@ Header/Footer riêng, để thấy site không còn "một khuôn".
 | Testimonials | 🟡 khối cũ | [testimonials-block.tsx:51](../../../packages/builder-components/src/testimonials/testimonials-block.tsx#L51) | Lưới thẻ dùng `md:`/`lg:` (nằm trong `VIEWPORT_DEBT`), chưa lên primitive |
 | Tương tác phía client trong khối | 🟡 tiền lệ | [anchor.tsx:37](../../../packages/builder-renderer/src/anchor.tsx#L37) | Chưa khối nào có `useEffect`. Tiền lệ duy nhất: hook cuộn tới anchor chạy **sau hydrate**, có comment miễn ESLint #23. Faq dùng `<details>` thuần HTML |
 | Chặn `window`/`document` trong render (#23) | ✅ | [eslint.config.mjs:126](../../../eslint.config.mjs#L126) | Rule `no-restricted-globals` cho `builder-components/src`, `builder-renderer/src` |
-| Thêm biến thể vào Registry | ✅ quy trình có | [check-additive.ts](../../../packages/builder-components/scripts/check-additive.ts) | Sửa manifest → `pnpm gen:registry` → file component → fixture → `pnpm registry:lock`. Thêm biến thể/prop tuỳ chọn = **additive** (không vỡ) |
+| Thêm biến thể vào Registry | ✅ quy trình có | [check-additive.ts](../../../packages/builder-components/scripts/check-additive.ts) | Sửa manifest + file component → `pnpm gen:registry` (thiếu file component thì đỏ) → fixture → `pnpm registry:lock`. Thêm biến thể/prop tuỳ chọn = **additive** (không vỡ) |
 | Trang mẫu lab | ✅ có `spa` | [spa.ts:155](../../../apps/lab/src/pages/spa.ts#L155) | Thêm trang = file `src/pages/{ngành}.ts` + một dòng `LAB_PAGES`; `shoot.mjs` tự thấy |
 | Ảnh mẫu theo ngành | 🟡 | `C:\WorkSpace\MyProject\Images\` | Có đủ 7 bộ × 25 ảnh, tên khớp JSON: spa, realestate, interior, restaurant, stay, clinic, education. **Thiếu** business, repair. Lab mới nhập `spa` |
 | Phong cách cho các ngành | 🟡 2/8 | [profile.ts:4](../../../packages/theme-engine/src/styles/profile.ts#L4) | Chỉ có `elegant`, `modern`. Bộ ảnh gắn: realestate=luxury, interior=japanese_minimal, restaurant=minimalist, stay=organic, clinic=corporate, education=friendly — **chưa có** profile |
@@ -203,7 +203,7 @@ Docs/tasks/WEBSITE-012/registry-diff.md · gate.md · changelog.md              
 - [ ] `.claude/skills/component-from-reference/SKILL.md` (frontmatter `name`, `description` tiếng Việt có câu kích hoạt: "làm
   component giống cái này", "tham chiếu", link/ảnh một UI muốn làm theo). Các pha: đọc phiếu (thiếu "thích/bỏ" ⇒ hỏi) → xem ảnh
   (Read) hoặc chụp link (`shoot-url.mjs`) → đối chiếu biến thể đã có (tránh trùng) → viết Spec vào phiếu → **dừng chờ duyệt**
-  (đổi Registry ⇒ `gen:registry` + `registry:lock` + `registry-diff.md`) → code theo invariant của
+  (đổi Registry ⇒ `registry-diff.md` đề xuất viết tay; `gen:registry` + `registry:lock` sau khi duyệt) → code theo invariant của
   `packages/builder-components/CLAUDE.md`, TDD → `shoot.mjs` 2 phong cách × 1440/375 → báo cáo đặt ảnh lab cạnh ảnh tham chiếu.
 - [ ] `references/spec-checklist.md`: checklist rà spec (isomorphic, giảm chuyển động, bàn phím, R1, preset, container query,
   không rẽ nhánh theo phong cách, chỉ primitive đọc recipe).
@@ -212,7 +212,7 @@ Docs/tasks/WEBSITE-012/registry-diff.md · gate.md · changelog.md              
 
 ### T3: Chụp link tham chiếu
 
-- [ ] Test trước `apps/lab/scripts/shoot-url.test.mjs`: chỉ nhận `http(s)://`; ra `{out}/{tên}__1440.png`, `__375.png`; URL lỗi ⇒ thoát mã 1, báo rõ.
+- [ ] Test trước `apps/lab/scripts/shoot-url.test.mjs`: chỉ nhận `http(s)://`; ra `{out}/{tên}/{tên}__1440.png`, `__375.png`; URL lỗi ⇒ thoát mã 1, báo rõ.
 - [ ] FAIL → `apps/lab/scripts/shoot-url.mjs <url> --name <tên> [--out C:/WorkSpace/MyProject/References]` (Playwright, full page) → PASS.
 - [ ] `apps/lab/CLAUDE.md`: mục "Chụp tham chiếu".
 - [ ] Commit `feat(lab): chụp trang tham chiếu cho quy trình component (WEBSITE-012 T3)`
