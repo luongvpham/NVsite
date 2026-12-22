@@ -17,7 +17,8 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 - **Ảnh tham chiếu không bao giờ vào repo** — ở `C:\WorkSpace\MyProject\References\{tên}\`. Không copy vào `apps/`, `Docs/`,
   `.shots/`; báo cáo chỉ ghi đường dẫn.
 - **Phiếu có 3 phần, mỗi phần một chủ:** phần 1 người điền (bạn chỉ được ghi đường dẫn ảnh vừa chụp), phần 2 bạn viết,
-  phần 3 **chỉ người ghi**. Không tự điền "đạt", không tự điền "thích / bỏ".
+  phần 3 **chỉ người ghi**. Không tự điền "đạt", không tự nghĩ ra "thích / bỏ". Ngoại lệ duy nhất: **chưa có phiếu** ⇒ bạn
+  tạo phiếu và chép phần 1 **nguyên văn** từ lời người đã nói (Pha 1), rồi xin người xác nhận "thích / bỏ".
 - **Chưa có "Spec: đạt · ngày" ở phần 3 ⇒ không sửa manifest, không viết component, không chạy `gen:registry`/`registry:lock`,
   không commit.** Trước duyệt chỉ ghi phiếu và `registry-diff.md` đề xuất (viết tay). **Không bao giờ** tạo file biến thể tạm
   / re-export để "cho gen chạy". Không có ngoại lệ "nhỏ quá nên làm luôn".
@@ -36,7 +37,8 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 ### Pha 1 — Đọc phiếu
 
 1. Có phiếu `Docs/component-refs/{tên}.md` ⇒ đọc. Chưa có (người chỉ gửi link/ảnh trong chat) ⇒ đề xuất `{tên}` (chữ thường,
-   số, gạch ngang), chép `_template.md` sang, điền phần 1 **bằng đúng lời người đã nói**, chỗ trống để nguyên `{…}`.
+   số, gạch ngang), chép `_template.md` sang, điền phần 1 **nguyên văn lời người đã nói**, chỗ trống để nguyên `{…}`; hỏi
+   người xác nhận hai dòng "thích / bỏ" trước khi đi tiếp.
 2. Hai mục **bắt buộc**: "Thích điểm gì", "Bỏ gì / không lấy". Thiếu hoặc mơ hồ ("đẹp", "hiện đại") ⇒ **hỏi**, không đoán.
    Hỏi kèm gợi ý cụ thể bạn thấy trong ảnh ("bạn thích chữ căn giữa hay ảnh nền mờ? bỏ dòng logo đối tác chứ?").
 3. Hỏi thêm nếu thiếu: ngành dùng, nội dung shop sẽ nhập (bao nhiêu ảnh/mục, có nút không) — quyết định prop.
@@ -46,8 +48,10 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 
 - Có ảnh ⇒ mở bằng `Read` (desktop và mobile). Chỉ có link ⇒ chụp:
   `node apps/lab/scripts/shoot-url.mjs <url> --name <tên>` ⇒ `References\{tên}\{tên}__1440.png`, `__375.png` (full page),
-  rồi ghi hai đường dẫn đó vào dòng "Ảnh desktop/mobile" của phiếu. Thoát mã 1 (HTTP lỗi, chặn bot, mạng) ⇒ báo, xin người
-  ảnh chụp tay; **không** tìm ảnh khác thay.
+  rồi ghi hai đường dẫn đó vào dòng "Ảnh desktop/mobile" của phiếu. Chụp link của người thất bại (thoát mã 1: HTTP lỗi, chặn
+  bot, mạng) ⇒ báo, xin người ảnh chụp tay; **không** tự tìm ảnh/trang khác thay cho link người đã chọn.
+- Người **không đưa tham chiếu nào** (chỉ tả bằng lời) ⇒ được đề xuất 2–3 link công khai, mỗi link ghi rõ mức kiểm chứng
+  (đã chụp và xem / chỉ đọc mô tả / chưa mở); **người chọn**, rồi mới chụp.
 - Ảnh full page dài: chỉ ra **đoạn nào** là khối cần làm (theo lời người); không chắc thì hỏi.
 - Ghi lại bằng lời: thứ tự phần tử, tỉ lệ ảnh, căn lề, nhịp khoảng trắng, điều gì đổi giữa desktop và mobile, hiệu ứng.
 
@@ -103,8 +107,9 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 ### Pha 6 — Sinh Registry và code theo TDD
 
 0. Đổi Registry ⇒ làm **cùng lúc, chỉ sau khi duyệt**: sửa `registry/{type}.manifest.ts` đúng diff đã duyệt + tạo
-   `src/{folder}/{Variant}.tsx` (`gen:registry` đòi file này cho mỗi variant — `scripts/gen-registry.ts` check #7; type mới
-   ⇒ `pnpm new:block <Type>`) ⇒ `pnpm gen:registry` (chạy `check-additive`) ⇒ `pnpm registry:lock`. Nối vào
+   `src/{folder}/{Variant}.tsx` dạng **khung tối thiểu** — chỉ `<BlockShell {...shellOf(props)}>` rỗng, chưa có nội dung — để
+   test ở bước 1 đỏ vì thiếu cấu trúc, không vì thiếu file (`gen:registry` đòi file này cho mỗi variant —
+   `scripts/gen-registry.ts` check #7; type mới ⇒ `pnpm new:block <Type>`) ⇒ `pnpm gen:registry` (chạy `check-additive`) ⇒ `pnpm registry:lock`. Nối vào
    `registry-diff.md` mục **"Đã sinh"**: diff `registry.lock.json` theo type. Lệch đề xuất đã duyệt, hoặc `check-additive`
    đỏ ⇒ **dừng, báo người**, không tự chỉnh cho khớp.
 1. Test **trước** trong `src/{folder}/{folder}.test.tsx` theo Spec đã duyệt: cấu trúc (thứ tự phần tử, primitive), các ca
@@ -113,21 +118,23 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
    của type (`src/fixtures.test.ts` đòi `default` lấp đủ `usesProps` của mọi biến thể); ca mới chỉ khi Spec cần.
 3. Viết component ⇒ xanh. `pnpm --filter @vsite/builder-components test` (`shell-coverage`, `theme-vars`,
    `fixtures` xanh; **không** thêm tên vào `VIEWPORT_DEBT`) + `pnpm --filter @vsite/builder-renderer test`
-   (`tests/ssr-hydrate*.test.tsx` — SSR↔hydrate không lệch, #23).
-4. Commit theo task (manifest + lock + generated + component + test cùng một commit nếu task chưa tách). Task chạm code
-   cần `Docs/tasks/{ID}/changelog.md` mới tính là xong (`CLAUDE.md` root).
+   (`tests/ssr-hydrate*.test.tsx` — SSR↔hydrate không lệch, #23). Chưa commit — chụp lab trước (Pha 7).
 
 ### Pha 7 — Chụp lab, đặt cạnh tham chiếu, chờ cổng mắt
 
 1. Theme a/b (không phong cách — đây là dáng site đang chạy):
    `node apps/lab/scripts/shoot.mjs --only {Type} --frames 1440,375,narrow` ⇒ `apps/lab/.shots/`.
-2. Hai phong cách: `--styles` **chỉ đi cùng `--pages`** (`shoot.mjs` báo lỗi nếu thiếu). Khối có trên trang mẫu ⇒
+2. Hai phong cách: `--styles` **chỉ đi cùng `--pages`** (`shoot.mjs` báo lỗi nếu thiếu — cho tới khi WEBSITE-012 T10 cho
+   `--styles` chạy cùng `--only`). Khối có trên trang mẫu ⇒
    `node apps/lab/scripts/shoot.mjs --pages {trang} --styles elegant,modern --frames 1440,375`. Chưa có ⇒ mở lab
    (`pnpm --filter @vsite/lab dev`) ở `#/c/{Type}/{Variant}/default?style=elegant&frame=375` (rồi `modern`, `1440`) và chụp
    khung đó; ghi trong báo cáo là chụp tay. Đừng thêm khối vào trang mẫu chỉ để chụp nếu task không có việc đó.
 3. **Mở từng ảnh bằng `Read`** — report.json không bắt được chữ xấu, dấu bị cắt, tương phản kém. Ô đỏ (tràn ngang, console)
    ⇒ sửa trước khi báo.
-4. Báo cáo: bảng mỗi khung một hàng — ảnh tham chiếu (đường dẫn `References\…`) | lab elegant | lab modern | theme a — kèm
+4. Commit theo task (manifest + lock + generated + component + test + fixture cùng một commit nếu task chưa tách) — sau khi
+   ảnh lab đã xem, đúng thứ tự plan WEBSITE-012 T10–T13 (chụp rồi commit). Task chạm code cần `Docs/tasks/{ID}/changelog.md`
+   mới tính là xong (`CLAUDE.md` root).
+5. Báo cáo: bảng mỗi khung một hàng — ảnh tham chiếu (đường dẫn `References\…`) | lab elegant | lab modern | theme a — kèm
    một câu "giống ở…, khác có chủ đích ở… (theo mục Bỏ)". Rồi **dừng** chờ người ghi "Cổng mắt" ở phần 3.
 
 ## Giả định tôi đã tự đặt

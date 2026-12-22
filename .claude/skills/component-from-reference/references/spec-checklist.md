@@ -18,7 +18,7 @@ quyết định `#N` ở `DesignIdeal/DECISIONS.md`. Cột "Máy giữ" = test s
 - [ ] Prop `image`: preset có trong `config/image-presets.json` (invariant 6), và cùng giá trị hardcode trong component
       (invariant 7 — **không máy nào giữ**, ghi rõ trong Spec).
 - [ ] `richText`: profile có trong `config/sanitize-profiles.json`.
-- [ ] `description` biến thể theo #122: "Dùng khi… / Không dùng khi… (chọn X)". Sửa câu `description` biến thể cũ để
+- [ ] `description` biến thể theo #122: "Dùng khi… Không dùng khi… (chọn {biến thể khác})". Sửa câu `description` biến thể cũ để
       trỏ sang biến thể mới là được (không vào lock) — nói rõ trong Spec nếu làm.
 - [ ] `usesProps` có `background`, `paddingY`, `maxWidth` (khung chung, invariant 11).
 - [ ] Đổi Registry ⇒ `registry-diff.md` mục "Đề xuất (chưa sinh)" viết tay đủ: key, label, description, `usesProps`,

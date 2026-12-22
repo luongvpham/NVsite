@@ -6,8 +6,9 @@
 
 - **Tên gọi:** {tên ngắn, chữ thường, gạch ngang}
 - **Nguồn (link):** {url trang tham chiếu}
-- **Ảnh desktop:** `C:\WorkSpace\MyProject\References\{tên}\desktop.png` (ngoài repo, không commit)
-- **Ảnh mobile:** `C:\WorkSpace\MyProject\References\{tên}\mobile.png`
+- **Ảnh desktop:** `C:\WorkSpace\MyProject\References\{tên}\{tên}__1440.png` (ngoài repo, không commit)
+- **Ảnh mobile:** `C:\WorkSpace\MyProject\References\{tên}\{tên}__375.png`
+  (tên do `shoot-url.mjs` đặt; ảnh bạn tự chụp đặt tên gì cũng được, miễn ghi đúng đường dẫn ở đây)
 - **Thích điểm gì:** {bố cục, nhịp, cách ảnh đi với chữ...} (bắt buộc)
 - **Bỏ gì / không lấy:** {thứ không muốn mang sang} (bắt buộc)
 - **Hiệu ứng (tả bằng lời):** {ví dụ: ảnh trượt ngang, chấm chỉ trang; hoặc "không có"}
@@ -21,7 +22,7 @@
 ### Khối và biến thể
 - **Component `type`:** {đã có hay mới}
 - **Key biến thể:** {vd `Gallery03`} · **label:** {tên hiển thị}
-- **`description`** (#122, 1–2 câu tiếng Việt): "Dùng khi… Không dùng khi… (dùng {khối khác} thay)."
+- **`description`** (#122, 1–2 câu tiếng Việt): "Dùng khi… Không dùng khi… (chọn {biến thể khác})."
 - **`usesProps`:** {prop biến thể dùng} · **`requiresProps`:** {prop bắt buộc}
 
 ### Khác biến thể đã có ở đâu
