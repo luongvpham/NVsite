@@ -66,3 +66,10 @@ chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — n�
 - Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).
 - Ảnh mẫu mặc định là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/*.svg`); ảnh thật theo bộ ngành là WebP ở `public/samples/{bộ}/` (mục "Nhập ảnh mẫu"). Không ảnh có bản quyền; không commit PNG gốc.
 - Font của theme tự host qua `packages/theme-engine/src/fonts.css` (#130, WEBSITE-011 T1); `shoot.mjs` cảnh báo khi `document.fonts.check` = false.
+
+## Chụp tham chiếu
+
+`node apps/lab/scripts/shoot-url.mjs <url> --name <slug> [--out C:/WorkSpace/MyProject/References]` — chụp full page ở 1440 và 375
+(Playwright, cùng cách dựng với `shoot.mjs`) ⇒ `{out}/{slug}/{slug}__1440.png` và `__375.png`. Chỉ nhận `http(s)://`; `--name` là slug
+(chữ thường, số, gạch ngang). Ảnh ở **ngoài repo** (mặc định `References\`), không commit. Quy trình tham chiếu → phiếu component:
+[`Docs/component-refs/README.md`](../../Docs/component-refs/README.md). Test chạy offline (server `127.0.0.1` dựng trong test).
