@@ -24,7 +24,12 @@ let server;
 let base;
 
 beforeAll(async () => {
-  server = createServer((_req, res) => {
+  server = createServer((req, res) => {
+    if (req.url === '/404') {
+      res.statusCode = 404;
+      res.end('<h1>Not found</h1>');
+      return;
+    }
     res.setHeader('content-type', 'text/html; charset=utf-8');
     res.end('<!doctype html><title>t</title><body style="margin:0"><h1>Xin chào</h1><div style="height:1500px"></div>');
   });
@@ -65,6 +70,13 @@ describe('shoot-url', () => {
     const res = cli([`http://127.0.0.1:${port}/`, '--name', 'x', '--out', tmp]);
     expect(res.status).toBe(1);
     expect(res.stderr).toMatch(/Không mở được/);
+  }, 60000);
+
+  it('trang trả HTTP 404 ⇒ mã 1, báo mã trạng thái, KHÔNG chụp ảnh lỗi', async () => {
+    const res = await cliAsync([base + '404', '--name', 'x', '--out', tmp]);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toMatch(/404/);
+    expect(existsSync(path.join(tmp, 'x'))).toBe(false);
   }, 60000);
 
   it('thiếu --name ⇒ mã 1', () => {

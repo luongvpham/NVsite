@@ -17,6 +17,8 @@ const FRAMES = [
   { width: 375, height: 812 },
 ];
 const TIMEOUT_MS = 30000;
+/** Trần cuộn để kích hoạt ảnh lazy: trang cuộn vô hạn không được chạy mãi. */
+const MAX_SCROLL_PX = 20000;
 
 export async function shootUrl({ url, name, out = DEFAULT_OUT, log = console.log }) {
   if (!name) return fail('Thiếu --name <slug> (chữ thường, số, gạch ngang).');
@@ -36,19 +38,22 @@ export async function shootUrl({ url, name, out = DEFAULT_OUT, log = console.log
   try {
     for (const { width, height } of FRAMES) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+      let resp;
       try {
-        await page.goto(parsed.href, { waitUntil: 'load', timeout: TIMEOUT_MS });
+        resp = await page.goto(parsed.href, { waitUntil: 'load', timeout: TIMEOUT_MS });
       } catch (err) {
         return fail(`Không mở được ${parsed.href}: ${String(err.message).split('\n')[0]}`);
       }
+      if (!resp || !resp.ok())
+        return fail(`Trang trả lỗi HTTP ${resp ? resp.status() : '(không có phản hồi)'}: ${parsed.href}`);
       // Ảnh lazy ngoài màn hình: cuộn qua trang để kích hoạt rồi về đầu, chờ mạng yên (tối đa 5 s) trước khi chụp.
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+      await page.evaluate(async (maxPx) => {
+        for (let y = 0; y < Math.min(document.documentElement.scrollHeight, maxPx); y += 600) {
           window.scrollTo(0, y);
           await new Promise((r) => setTimeout(r, 50));
         }
         window.scrollTo(0, 0);
-      });
+      }, MAX_SCROLL_PX);
       await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
       mkdirSync(dir, { recursive: true });
       const file = path.join(dir, `${name}__${width}.png`);
