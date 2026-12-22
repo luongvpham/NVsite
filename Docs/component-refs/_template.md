@@ -24,6 +24,10 @@
 - **`description`** (#122, 1–2 câu tiếng Việt): "Dùng khi… Không dùng khi… (dùng {khối khác} thay)."
 - **`usesProps`:** {prop biến thể dùng} · **`requiresProps`:** {prop bắt buộc}
 
+### Khác biến thể đã có ở đâu
+{Biến thể gần nhất (link file:dòng); vì sao prop hoặc tổ hợp prop đã có (căn lề, bề rộng, bỏ ảnh…) không ra được bố cục này.
+Ra được thì ghi "Đã có — dùng {biến thể} + {giá trị}" và không viết tiếp các mục dưới.}
+
 ### Prop mới (nếu có)
 | Prop | kind | Ghi chú |
 |---|---|---|
@@ -46,6 +50,11 @@ Lấy từ `packages/builder-components/src/primitives/`: `BlockShell`, `Contain
 - **Sau hydrate:** {nút, chấm, tự chạy...; hook chỉ nằm trong primitive, khối không tự `useEffect`}
 - **Giảm chuyển động (`prefers-reduced-motion`):** {không tự chạy, không 3D}
 - **Bàn phím:** {←/→, focus thấy được, không bẫy focus}
+
+### Thiếu dữ liệu thì sao
+| Prop trống | Site đang chạy | Editor |
+|---|---|---|
+| {vd `image`} | {vd không render ảnh, chỉ còn cột chữ} | {vd ô giữ chỗ ảnh, bố cục giữ nguyên} |
 
 ### Truy cập (a11y)
 {vai trò/nhãn, thứ tự đọc, alt ảnh, tương phản trên cả 2 phong cách}

@@ -21,15 +21,18 @@ quyết định `#N` ở `DesignIdeal/DECISIONS.md`. Cột "Máy giữ" = test s
 - [ ] `description` biến thể theo #122: "Dùng khi… / Không dùng khi… (chọn X)". Sửa câu `description` biến thể cũ để
       trỏ sang biến thể mới là được (không vào lock) — nói rõ trong Spec nếu làm.
 - [ ] `usesProps` có `background`, `paddingY`, `maxWidth` (khung chung, invariant 11).
-- [ ] Đổi Registry ⇒ `registry-diff.md` liệt kê đủ; `pnpm registry:lock` đã chạy.
+- [ ] Đổi Registry ⇒ `registry-diff.md` mục "Đề xuất (chưa sinh)" viết tay đủ: key, label, description, `usesProps`,
+      `requiresProps`, prop mới (kind/preset/mặc định), và lý lẽ "chỉ thêm" bằng lời. **Chưa** sửa manifest, chưa chạy
+      `gen:registry`/`registry:lock`, không file biến thể tạm — những việc đó chỉ sau duyệt (Pha 6).
 
 ## 3. Bố cục và style
 
 - [ ] **Container query** (`@xl:` 36rem / `@3xl:` 48rem / `@5xl:` 64rem — `Grid` hoặc class literal), **không** `sm:/md:/lg:`
       (invariant 13). Tả 3 độ rộng: hẹp (375, cột `narrow` 360px) / vừa / rộng (1440). Máy giữ: `shell-coverage` invariant 13.
 - [ ] Gốc là `BlockShell` qua `shellOf(props)`; rỗng ⇒ site trả `null`, editor có gợi ý (invariant 11).
-- [ ] Thiếu prop không bắt buộc (vd ảnh): tả **cả hai** — site (`Media` không render) và editor (`ctx.editing`: ô giữ chỗ,
-      bố cục có thể khác site). Spec im lặng chỗ này là chỗ người duyệt bất ngờ nhất.
+- [ ] Mục **"Thiếu dữ liệu thì sao"** của phiếu: mỗi prop không bắt buộc (vd ảnh) tả **cả hai** — site (`Media` không
+      render) và editor (`ctx.editing`: ô giữ chỗ, bố cục có thể khác site). Spec im lặng chỗ này là chỗ người duyệt bất ngờ nhất.
+- [ ] Mục **"Khác biến thể đã có ở đâu"**: nêu biến thể gần nhất (link) và vì sao prop/tổ hợp prop đã có không đủ.
 - [ ] Không hardcode màu/cỡ chữ/khoảng cách — chỉ primitive và class `vs-*`, token `--vs-*` (invariant 12).
       Máy giữ một phần: `theme-vars.node.test.tsx`.
 - [ ] **Chỉ primitive đọc biến recipe phong cách** (`--vs-heading-*`, `--vs-btn-*`, `--vs-muted-color`…); khối không đọc

@@ -18,8 +18,9 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
   `.shots/`; báo cáo chỉ ghi đường dẫn.
 - **Phiếu có 3 phần, mỗi phần một chủ:** phần 1 người điền (bạn chỉ được ghi đường dẫn ảnh vừa chụp), phần 2 bạn viết,
   phần 3 **chỉ người ghi**. Không tự điền "đạt", không tự điền "thích / bỏ".
-- **Chưa có "Spec: đạt · ngày" ở phần 3 ⇒ không viết component, không commit gì.** Trước duyệt chỉ được sửa manifest + file
-  tạm để sinh `registry-diff.md` (Pha 5). Không có ngoại lệ "nhỏ quá nên làm luôn".
+- **Chưa có "Spec: đạt · ngày" ở phần 3 ⇒ không sửa manifest, không viết component, không chạy `gen:registry`/`registry:lock`,
+  không commit.** Trước duyệt chỉ ghi phiếu và `registry-diff.md` đề xuất (viết tay). **Không bao giờ** tạo file biến thể tạm
+  / re-export để "cho gen chạy". Không có ngoại lệ "nhỏ quá nên làm luôn".
 - Registry là contract (`CLAUDE.md` root, bảng Contract): chỉ thêm; `generated/` không sửa tay; luật khối ở
   [`packages/builder-components/CLAUDE.md`](../../../packages/builder-components/CLAUDE.md) invariant 1–14. Không mở `DesignIdeal/0*.md`.
 
@@ -71,7 +72,9 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 Điền **đúng các mục của `_template.md`**, không thêm khuôn riêng. Lưu ý từng mục:
 
 - **Khối và biến thể:** `description` theo #122 (`DesignIdeal/DECISIONS.md`): câu 1 "Dùng khi…", câu 2 "Không dùng khi…
-  (chọn {biến thể khác})". Thêm một dòng **"Khác biến thể đã có ở chỗ:"** — kết quả Pha 3.
+  (chọn {biến thể khác})".
+- **Khác biến thể đã có ở đâu:** kết quả Pha 3 — biến thể gần nhất (link), vì sao prop/tổ hợp prop đã có không đủ.
+- **Thiếu dữ liệu thì sao:** với từng prop không bắt buộc bị trống — site đang chạy vẽ gì, editor (`ctx.editing`) vẽ gì.
 - **Prop:** prop khai ở cấp **type**, biến thể chọn tập con qua `usesProps` — prop của type mà biến thể không cần (vd
   `align` khi luôn căn giữa) thì bỏ khỏi `usesProps`, không tạo prop mới. Prop mới: 1 trong 12 kind, preset ảnh có trong
   `config/image-presets.json`, **không** vào `requiresProps` của biến thể cũ, nullable/mặc định nói rõ. Không có kind hợp ⇒
@@ -86,24 +89,29 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 ### Pha 5 — Chuẩn bị duyệt, rồi DỪNG
 
 1. Spec **không** đổi Registry (chỉ fixture/ghép khối) ⇒ sang bước 3.
-2. Spec đổi Registry (variant/prop/type mới):
-   - Sửa `registry/{type}.manifest.ts` đúng spec. `gen:registry` **đòi file** `src/{folder}/{Variant}.tsx` cho mỗi variant
-     khai báo (`scripts/gen-registry.ts`, check #7) ⇒ tạo file **tạm** `export { default } from './{VariantCũ}';` ghi chú
-     `// TẠM — chờ duyệt spec ({tên phiếu})`. Type mới ⇒ khung của `pnpm new:block`.
-   - `pnpm gen:registry` (chạy `check-additive`; đỏ ⇒ spec đang sửa/xoá thứ đã phát hành — quay lại Pha 4) ⇒ `pnpm registry:lock`.
-   - Viết `Docs/tasks/{ID}/registry-diff.md` theo tiền lệ [`WEBSITE-010/registry-diff.md`](../../../Docs/tasks/WEBSITE-010/registry-diff.md):
-     tóm tắt "chỉ thêm", bảng diff lock theo type, prop mới (kind, giá trị, mặc định), không chạm OpenAPI.
+2. Spec đổi Registry (variant/prop/type mới) ⇒ viết **tay** `Docs/tasks/{ID}/registry-diff.md`, mục **"Đề xuất (chưa sinh)"**,
+   bố cục theo tiền lệ [`WEBSITE-010/registry-diff.md`](../../../Docs/tasks/WEBSITE-010/registry-diff.md):
+   - đoạn manifest đề xuất: key biến thể, `label`, `description` (#122), `usesProps`, `requiresProps`; prop mới với kind,
+     preset/profile, giá trị `select`, mặc định, nullable;
+   - lý lẽ `check-additive` bằng lời: liệt kê từng thứ **chỉ thêm**, và khẳng định không sửa/xoá prop, kind, option,
+     `requiresProps` của biến thể đã phát hành; không chạm OpenAPI.
+   **Không** sửa manifest, không tạo file component, không chạy `gen:registry`/`registry:lock` ở bước này.
 3. **DỪNG.** Không commit gì. Báo người: đường dẫn phiếu (+ `registry-diff.md`), 3–5 điểm cần họ nhìn kỹ (khác biến thể cũ
-   ở đâu, prop mới, hành vi khi thiếu ảnh/giảm chuyển động), và cách duyệt: ghi `Spec: đạt · ngày` hoặc `sửa: …` ở phần 3.
-4. Người ghi "sửa" ⇒ sửa phiếu (+ manifest, chạy lại gen/lock/diff), dừng lại lần nữa. "đạt" ⇒ Pha 6.
+   ở đâu, prop mới, thiếu dữ liệu thì sao, giảm chuyển động), và cách duyệt: ghi `Spec: đạt · ngày` hoặc `sửa: …` ở phần 3.
+4. Người ghi "sửa" ⇒ sửa phiếu (+ diff đề xuất), dừng lại lần nữa. "đạt" ⇒ Pha 6.
 
-### Pha 6 — Code theo TDD
+### Pha 6 — Sinh Registry và code theo TDD
 
+0. Đổi Registry ⇒ làm **cùng lúc, chỉ sau khi duyệt**: sửa `registry/{type}.manifest.ts` đúng diff đã duyệt + tạo
+   `src/{folder}/{Variant}.tsx` (`gen:registry` đòi file này cho mỗi variant — `scripts/gen-registry.ts` check #7; type mới
+   ⇒ `pnpm new:block <Type>`) ⇒ `pnpm gen:registry` (chạy `check-additive`) ⇒ `pnpm registry:lock`. Nối vào
+   `registry-diff.md` mục **"Đã sinh"**: diff `registry.lock.json` theo type. Lệch đề xuất đã duyệt, hoặc `check-additive`
+   đỏ ⇒ **dừng, báo người**, không tự chỉnh cho khớp.
 1. Test **trước** trong `src/{folder}/{folder}.test.tsx` theo Spec đã duyệt: cấu trúc (thứ tự phần tử, primitive), các ca
    biên của checklist, container query. Chạy ⇒ **đỏ** đúng lý do.
 2. Fixture theo **type**, không theo biến thể: biến thể mới tự được vẽ với mọi ca sẵn có. Prop mới ⇒ thêm vào ca `default`
    của type (`src/fixtures.test.ts` đòi `default` lấp đủ `usesProps` của mọi biến thể); ca mới chỉ khi Spec cần.
-3. Component (thay file tạm) ⇒ xanh. `pnpm --filter @vsite/builder-components test` (`shell-coverage`, `theme-vars`,
+3. Viết component ⇒ xanh. `pnpm --filter @vsite/builder-components test` (`shell-coverage`, `theme-vars`,
    `fixtures` xanh; **không** thêm tên vào `VIEWPORT_DEBT`) + `pnpm --filter @vsite/builder-renderer test`
    (`tests/ssr-hydrate*.test.tsx` — SSR↔hydrate không lệch, #23).
 4. Commit theo task (manifest + lock + generated + component + test cùng một commit nếu task chưa tách). Task chạm code
