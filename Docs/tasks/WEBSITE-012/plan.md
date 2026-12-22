@@ -266,16 +266,18 @@ Docs/tasks/WEBSITE-012/registry-diff.md · gate.md · changelog.md              
   không có thì agent tìm 2–3 link, ghi rõ mức kiểm chứng như moodboard WEBSITE-011) + mục Spec.
 - [ ] Manifest: `Hero03` (căn giữa), `Hero04` (slider — prop mới danh sách ảnh, preset `1600x900,cover`), `Gallery03` (carousel — prop
   mới `autoplay` boolean, mặc định tắt), `Gallery04` (coverflow). Mỗi biến thể có `description` theo #122.
-- [ ] `pnpm gen:registry` (check-additive xanh) → `pnpm registry:lock` → `Docs/tasks/WEBSITE-012/registry-diff.md`.
+- [ ] `Docs/tasks/WEBSITE-012/registry-diff.md`: diff manifest **đề xuất viết tay** (key, label, description, prop mới + kind/preset/mặc định, `usesProps`) + lý do "chỉ thêm". Chưa sửa manifest, chưa `gen:registry` — `gen:registry` đòi có file component, không tạo file giữ chỗ (ruling S0 T2, 2026-12-22).
 - [ ] **DỪNG** — người duyệt spec + `registry-diff.md`.
-- [ ] Commit `feat(builder-components): Registry thêm Hero03/04, Gallery03/04 (WEBSITE-012 T9)`
+- [ ] Commit `docs(component-refs): spec Hero03/04, Gallery03/04 + registry-diff đề xuất (WEBSITE-012 T9)`
 
 ### T10: Hero03 căn giữa · T11: Hero04 slider · T12: Gallery03 carousel · T13: Gallery04 coverflow
 Mỗi task:
+- [ ] Sửa manifest theo spec đã duyệt + file component cùng lúc → `pnpm gen:registry` (check-additive xanh) → `pnpm registry:lock`; ghi phần "đã sinh" vào `registry-diff.md`.
 - [ ] Fixture `default` lấp đủ `usesProps` (`fixtures.test.ts`) + ca biên (1 ảnh, 0 ảnh, chữ dài).
 - [ ] Test trước trong `{hero,gallery}.test.tsx` theo Spec đã duyệt: dùng primitive (Carousel cho T11–T13), container query,
   R4 (T11, T12), R6 (T13: màn hẹp / giảm chuyển động ⇒ phẳng).
 - [ ] FAIL → component → PASS; `shell-coverage`, `theme-vars` xanh.
+- [ ] (T10) cho `shoot.mjs --styles` chạy được cùng `--only` (hiện chỉ đi với `--pages` — phát hiện S0 T2).
 - [ ] `shoot.mjs --only {Type} --frames 1440,375,narrow` + 2 phong cách trên trang mẫu → mở ảnh, đặt cạnh tham chiếu trong báo cáo.
 - [ ] Commit `feat(builder-components): {Variant} {mô tả} (WEBSITE-012 T{n})`
 
