@@ -14,6 +14,7 @@ node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid       # chụp ⇒ apps/
 node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --nested --site
 node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # chỉ #/site; --only tên lạ ⇒ lỗi
 node apps/lab/scripts/shoot.mjs --pages spa --styles elegant,modern --frames 1440,375   # chỉ trang mẫu × phong cách
+node apps/lab/scripts/shoot.mjs --only Hero --out hero-theme  # ⇒ .shots/hero-theme/, không xoá ảnh lượt khác
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 
@@ -69,7 +70,7 @@ chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — n�
 
 ## Chụp tham chiếu
 
-`node apps/lab/scripts/shoot-url.mjs <url> --name <slug> [--out C:/WorkSpace/MyProject/References]` — chụp full page ở 1440 và 375
+`node apps/lab/scripts/shoot-url.mjs <url> --name <slug> [--out C:/WorkSpace/MyProject/References] [--hide <selector>]…` — chụp full page ở 1440 và 375
 (Playwright, cùng cách dựng với `shoot.mjs`) ⇒ `{out}/{slug}/{slug}__1440.png` và `__375.png`. Chỉ nhận `http(s)://`; `--name` là slug
-(chữ thường, số, gạch ngang). Ảnh ở **ngoài repo** (mặc định `References\`), không commit. Quy trình tham chiếu → phiếu component:
+(chữ thường, số, gạch ngang). `--hide` (lặp lại được) ẩn banner cookie/quảng cáo che khối. Ảnh ở **ngoài repo** (mặc định `References\`; `--out` trong repo ⇒ lỗi), không commit. Quy trình tham chiếu → phiếu component:
 [`Docs/component-refs/README.md`](../../Docs/component-refs/README.md). Test chạy offline (server `127.0.0.1` dựng trong test).

@@ -2,7 +2,9 @@
 //
 //   node apps/lab/scripts/shoot.mjs [--only Hero,FeatureGrid] [--frames 375,768,1440,narrow] [--themes a,b]
 //                                   [--editing] [--nested] [--site]
-//                                   [--pages spa [--styles elegant,modern]]
+//                                   [--pages spa [--styles elegant,modern]] [--out <tên>]
+//   --out ghi vào .shots/{tên}/ và chỉ dọn thư mục đó. Không có --out ⇒ ghi thẳng .shots/, dọn các FILE ở đó, giữ thư mục con
+//   ⇒ chụp nhiều lượt (theme, rồi phong cách) mà không mất ảnh lượt trước thì mỗi lượt một --out.
 //   --pages chụp trang mẫu nhiều khối (`#/p/{page}`, WEBSITE-011) và CHỈ trang (trừ khi kèm --only/--site); mỗi trang × mỗi
 //   phong cách (mặc định: phong cách mặc định của bộ = elegant) × khung — theme a/b không có tác dụng khi có phong cách.
 //   --styles chỉ đi cùng --pages. Không truyền --pages/--styles ⇒ chạy y như trước (R7).
@@ -20,7 +22,7 @@ import { problemsOf, writeContactSheet } from './contact-sheet.mjs';
 
 // realpath.native: dạng chữ hoa/thường chuẩn của ổ đĩa (xem chú thích ở process.chdir bên dưới).
 const LAB_DIR = realpathSync.native(path.resolve(import.meta.dirname, '..'));
-const OUT_DIR = path.join(LAB_DIR, '.shots');
+const SHOTS_DIR = path.join(LAB_DIR, '.shots');
 const ALL_FRAMES = ['375', '768', '1440', 'narrow'];
 const ALL_THEMES = ['a', 'b'];
 /** Khớp `STYLE_IDS` của theme-engine (+ `none` = không phong cách) và các file `src/pages/*.ts` (trừ test). */
@@ -39,8 +41,14 @@ const { values: args } = parseArgs({
     site: { type: 'boolean', default: false },
     pages: { type: 'string' },
     styles: { type: 'string' },
+    out: { type: 'string' },
   },
 });
+
+// Slug, không phải đường dẫn: thư mục này bị xoá trước khi chụp nên không được trỏ ra ngoài .shots/.
+if (args.out !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(args.out))
+  throw new Error(`--out "${args.out}" không phải tên hợp lệ (chữ thường a-z, số, gạch ngang)`);
+const OUT_DIR = args.out ? path.join(SHOTS_DIR, args.out) : SHOTS_DIR;
 
 const list = (value, all) => {
   if (!value) return all;
@@ -85,8 +93,10 @@ function routeHash(view, { type, variant, fixture, page } = {}, { theme, frame, 
 const withShot = (hash) => `${hash}${hash.includes('?') ? '&' : '?'}shot=1`;
 const safeName = (s) => s.replace(/[^\w.-]+/g, '_');
 
-rmSync(OUT_DIR, { recursive: true, force: true });
+if (args.out) rmSync(OUT_DIR, { recursive: true, force: true });
 mkdirSync(OUT_DIR, { recursive: true });
+for (const entry of readdirSync(OUT_DIR, { withFileTypes: true }))
+  if (!entry.isDirectory()) rmSync(path.join(OUT_DIR, entry.name), { force: true });
 
 // Windows: chạy từ shell có cwd `c:...` (chữ thường) thì `import.meta.dirname` cũng chữ thường, còn đường dẫn qua symlink pnpm lại là
 // `C:...`. Root Vite lệch chữ hoa/thường ổ đĩa với file font ⇒ Tailwind rebase url() thành `../../C:/...` (dev trả index.html, font
