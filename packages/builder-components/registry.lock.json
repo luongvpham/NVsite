@@ -156,6 +156,11 @@
         "requiresProps": [
           "items"
         ]
+      },
+      "FeatureGrid03": {
+        "requiresProps": [
+          "items"
+        ]
       }
     },
     "props": {

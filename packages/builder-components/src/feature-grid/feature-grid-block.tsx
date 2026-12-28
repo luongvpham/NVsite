@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { FeatureGridProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { BlockHeader, BlockShell, Card, Grid, Heading, RichText, type GridCols } from '../primitives';
@@ -16,10 +16,11 @@ const BLOCK_LABEL = 'Lưới điểm nổi bật';
  */
 const COLUMNS: Record<string, GridCols> = { '2': 2, '3': 3, '4': 4 };
 
-const hasTitle = (item: FeatureGridItem) => Boolean(item.title?.trim());
+export const hasTitle = (item: FeatureGridItem) => Boolean(item.title?.trim());
 
 /**
- * Khung chung của FeatureGrid01/02; variant chỉ khác phần `media` đầu thẻ (icon hay ảnh, plan §7 R5 của WEBSITE-009).
+ * Khung chung của FeatureGrid; 01/02 chỉ khác phần `media` đầu thẻ (icon hay ảnh, plan §7 R5 của WEBSITE-009),
+ * 03 tự vẽ thẻ (`renderCard`, WEBSITE-014).
  * R2: site bỏ item thiếu `title`, còn 0 item ⇒ không render; editor vẫn hiện item với chữ gợi ý.
  */
 export function FeatureGridBlock({
@@ -27,9 +28,13 @@ export function FeatureGridBlock({
   intro,
   items,
   columns,
-  media,
+  headerAlign,
+  renderCard,
   ...props
-}: FeatureGridProps & { media: (item: FeatureGridItem) => ReactNode }) {
+}: FeatureGridProps & {
+  headerAlign?: 'center';
+  renderCard: (item: FeatureGridItem) => ReactNode;
+}) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
   const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
@@ -47,13 +52,13 @@ export function FeatureGridBlock({
 
   return (
     <BlockShell {...shell}>
-      <BlockHeader heading={heading} intro={intro} />
+      <BlockHeader heading={heading} intro={intro} align={headerAlign} />
       {visible.length === 0 ? (
         <EmptyBlockHint label={BLOCK_LABEL} />
       ) : (
         <Grid cols={cols}>
           {visible.map((item, i) => (
-            <FeatureCard key={i} item={item} media={media(item)} />
+            <Fragment key={i}>{renderCard(item)}</Fragment>
           ))}
         </Grid>
       )}
@@ -61,27 +66,38 @@ export function FeatureGridBlock({
   );
 }
 
-function FeatureCard({ item, media }: { item: FeatureGridItem; media: ReactNode }) {
+export function FeatureCard({ item, media }: { item: FeatureGridItem; media: ReactNode }) {
+  return (
+    <Card as="article">
+      {media}
+      <FeatureTitle item={item} />
+      <FeatureDescription item={item} />
+    </Card>
+  );
+}
+
+/** Tiêu đề thẻ: có `link` thì thành liên kết; trống (chỉ editor vẽ) ⇒ chữ gợi ý. */
+export function FeatureTitle({ item }: { item: FeatureGridItem }) {
   const ctx = useRenderContext();
   const href = item.link ? ctx.resolveUrl(item.link) : null;
   const title = hasTitle(item) ? item.title : null;
 
   return (
-    <Card as="article">
-      {media}
-      <Heading level={3}>
-        {title === null ? (
-          <span className="font-normal text-vs-text-muted italic">Chưa có tiêu đề</span>
-        ) : href ? (
-          <a href={href} className="hover:underline">
-            {title}
-          </a>
-        ) : (
-          title
-        )}
-      </Heading>
-      {/* richText profile 'inline' (khớp manifest `items[].description.profile`) — primitive sanitize trước khi chèn. */}
-      <RichText html={item.description} profile="inline" size="small" tone="muted" />
-    </Card>
+    <Heading level={3}>
+      {title === null ? (
+        <span className="font-normal text-vs-text-muted italic">Chưa có tiêu đề</span>
+      ) : href ? (
+        <a href={href} className="hover:underline">
+          {title}
+        </a>
+      ) : (
+        title
+      )}
+    </Heading>
   );
+}
+
+/** richText profile 'inline' (khớp manifest `items[].description.profile`) — primitive sanitize trước khi chèn. */
+export function FeatureDescription({ item }: { item: FeatureGridItem }) {
+  return <RichText html={item.description} profile="inline" size="small" tone="muted" />;
 }

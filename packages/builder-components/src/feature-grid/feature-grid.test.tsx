@@ -6,10 +6,12 @@ import manifest from '../../registry/feature-grid.manifest';
 import { RenderContextProvider, type RenderContextValue } from '../context';
 import FeatureGrid01 from './FeatureGrid01';
 import FeatureGrid02 from './FeatureGrid02';
+import FeatureGrid03 from './FeatureGrid03';
 
 const VARIANTS: [string, ComponentType<FeatureGridProps>][] = [
   ['FeatureGrid01', FeatureGrid01],
   ['FeatureGrid02', FeatureGrid02],
+  ['FeatureGrid03', FeatureGrid03],
 ];
 
 const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
@@ -144,6 +146,71 @@ describe('FeatureGrid02 — ảnh', () => {
     expect(img?.getAttribute('src')).toBe('/media/img-1');
     expect(img?.getAttribute('alt')).toBe('Phòng xông');
     expect(container.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('FeatureGrid03 — ảnh tròn nổi (WEBSITE-014)', () => {
+  const withImage = { title: 'Phòng', description: 'Mô tả', image: { imageId: 'img-1' } };
+
+  it('ảnh tròn qua đúng preset manifest, đứng trước tiêu đề; alt thiếu ⇒ tiêu đề; không vẽ icon', () => {
+    const calls: [string, string][] = [];
+    const resolveImage: RenderContextValue['resolveImage'] = (id, preset) => {
+      calls.push([id, preset]);
+      return `/media/${id}`;
+    };
+    const { container } = renderWith(FeatureGrid03, { items: [{ ...withImage, icon: 'Leaf' }] }, { resolveImage });
+    expect(calls).toEqual([['img-1', manifest.props.items.itemProps.image.preset]]);
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('alt')).toBe('Phòng');
+    expect(img.parentElement?.className).toContain('rounded-full');
+    expect(img.parentElement?.className).toContain('aspect-square');
+    expect(img.compareDocumentPosition(container.querySelector('h3') as Element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('đầu khối và tiêu đề thẻ căn giữa, mô tả không căn giữa', () => {
+    const { container } = renderWith(FeatureGrid03, { heading: 'Vì sao', items: [withImage] });
+    expect(container.querySelector('h2')?.parentElement?.className).toContain('text-center');
+    expect(container.querySelector('h3')?.parentElement?.className).toContain('text-center');
+    expect(container.querySelector('article p')?.closest('.text-center')).toBeNull();
+  });
+
+  it('đường kẻ trang trí chỉ có khi thẻ có mô tả còn chữ', () => {
+    const { container } = renderWith(FeatureGrid03, {
+      items: [withImage, { title: 'Không mô tả' }, { title: 'Mô tả rỗng', description: '<strong> </strong>' }],
+    });
+    const rules = container.querySelectorAll('[data-vs-card-rule]');
+    expect(rules).toHaveLength(1);
+    expect(rules[0]?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('có ít nhất một ảnh ⇒ mọi thẻ chừa cùng khoảng trên (thẳng hàng); không ảnh nào ⇒ không chừa', () => {
+    const slots = (items: FeatureGridProps['items'], editing = false) =>
+      [...renderWith(FeatureGrid03, { items }, { editing }).container.querySelectorAll('article')].map(
+        (a) => a.parentElement?.className ?? '',
+      );
+    const mixed = slots([withImage, { title: 'Không ảnh' }]);
+    expect(mixed).toHaveLength(2);
+    for (const cls of mixed) expect(cls).toContain('pt-16');
+    // Cột `minmax(0,1fr)`: chuỗi dài không dấu cách trong thẻ không nới ô ra ngoài lưới.
+    for (const cls of mixed) expect(cls).toContain('grid-cols-1');
+    for (const cls of slots([{ title: 'A' }, { title: 'B' }])) expect(cls).not.toContain('pt-16');
+    // Ảnh của thẻ bị site bỏ (thiếu tiêu đề) không tính; editor vẫn vẽ thẻ đó nên có chừa.
+    expect(slots([{ title: 'A' }, { image: { imageId: 'img-1' } }]).join()).not.toContain('pt-16');
+    expect(slots([{ title: 'A' }, { image: { imageId: 'img-1' } }], true).join()).toContain('pt-16');
+  });
+
+  it('thiếu ảnh: editor không vẽ ô giữ chỗ', () => {
+    const { container } = renderWith(FeatureGrid03, { items: [{ title: 'A' }] }, { editing: true });
+    expect(container.querySelector('[data-vs-media-placeholder]')).toBeNull();
+  });
+
+  it('thẻ đổ bóng khi trỏ/focus; FeatureGrid01/02 thì không', () => {
+    const card = (C: ComponentType<FeatureGridProps>) =>
+      renderWith(C, { items: [withImage] }).container.querySelector('article')?.className;
+    expect(card(FeatureGrid03)).toContain('hover:[box-shadow:');
+    expect(card(FeatureGrid01)).not.toContain('hover:');
+    expect(card(FeatureGrid02)).not.toContain('hover:');
   });
 });
 

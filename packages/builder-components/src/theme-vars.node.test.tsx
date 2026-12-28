@@ -51,8 +51,8 @@ describe('mọi variant: không còn màu của chrome tĩnh', () => {
 
 describe('khối C1 (WEBSITE-009) — khối mới thả không có props', () => {
   const C1 = Object.keys(registryMap).filter((key) => /^(FeatureGrid|ImageText|Steps|CtaBand|Testimonials|Stats|Faq)\//.test(key));
-  it('đủ 12 variant C1', () => {
-    expect(C1).toHaveLength(12);
+  it('đủ 13 variant C1', () => {
+    expect(C1).toHaveLength(13);
   });
   it.each(C1)('%s: props rỗng {} ⇒ site không render gì (R1)', (key) => {
     expect(render(key, {})).toBe('');

@@ -1,6 +1,6 @@
 import type { FeatureGridProps } from '../../generated/component-types';
 import { Media } from '../primitives';
-import { FeatureGridBlock } from './feature-grid-block';
+import { FeatureCard, FeatureGridBlock } from './feature-grid-block';
 
 /** Khớp manifest `items[].image.preset` (CLAUDE.md package, invariant 7 — codegen không buộc khớp). */
 const IMAGE_PRESET = '800x600,cover';
@@ -13,11 +13,16 @@ export default function FeatureGrid02(props: FeatureGridProps) {
   return (
     <FeatureGridBlock
       {...props}
-      media={(item) =>
-        item.image?.imageId ? (
-          <Media image={{ ...item.image, alt: item.image.alt ?? item.title ?? '' }} preset={IMAGE_PRESET} ratio="4/3" />
-        ) : null
-      }
+      renderCard={(item) => (
+        <FeatureCard
+          item={item}
+          media={
+            item.image?.imageId ? (
+              <Media image={{ ...item.image, alt: item.image.alt ?? item.title ?? '' }} preset={IMAGE_PRESET} ratio="4/3" />
+            ) : null
+          }
+        />
+      )}
     />
   );
 }

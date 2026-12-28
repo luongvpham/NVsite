@@ -3,7 +3,7 @@ import { shellProps } from '../meta/shell-props';
 
 /**
  * WEBSITE-009 R3 — lưới thẻ điểm nổi bật. FeatureGrid01 hiện `icon` của item (bộ đóng #123), FeatureGrid02 hiện
- * `image`; dữ liệu item giữ nguyên khi đổi variant (plan §7 R5). Item thiếu `title` ⇒ site bỏ item, còn 0 item ⇒ không
+ * `image`, FeatureGrid03 (WEBSITE-014) hiện `image` tròn nhô mép thẻ; dữ liệu item giữ nguyên khi đổi variant (plan §7 R5). Item thiếu `title` ⇒ site bỏ item, còn 0 item ⇒ không
  * render khối (plan §7 R1–R2). Render ở src/feature-grid/ (WEBSITE-009 S1).
  */
 export default {
@@ -34,6 +34,15 @@ export default {
       label: 'Thẻ có ảnh',
       description: 'Dùng khi có ảnh thật cho từng thẻ, ví dụ ảnh từng khu vực, không gian hay thiết bị của shop. Không dùng khi chưa đủ ảnh cho mọi thẻ; khi đó chọn FeatureGrid01.',
       preview: 'featuregrid/fg02.webp',
+      usesProps: ['heading', 'intro', 'columns', 'items', 'background', 'paddingY', 'maxWidth'],
+      requiresProps: ['items'],
+      since: '1.0.0',
+    },
+    {
+      key: 'FeatureGrid03',
+      label: 'Thẻ ảnh tròn nổi',
+      description: 'Dùng khi mỗi điểm có một ảnh hoặc hình vẽ nhỏ, chủ thể nằm giữa, và muốn các thẻ nổi bật với ảnh tròn nhô lên mép trên. Không dùng khi khách cần xem rõ cả bức ảnh (chọn FeatureGrid02).',
+      preview: 'featuregrid/fg03.webp',
       usesProps: ['heading', 'intro', 'columns', 'items', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',

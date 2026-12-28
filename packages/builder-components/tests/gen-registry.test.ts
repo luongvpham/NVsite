@@ -581,7 +581,7 @@ describe('khối C1 (WEBSITE-009 R3) — 7 type mới theo bảng Registry §4',
 
   /** Bảng §4 — variant, prop bắt buộc (đã sort như tree-rules), giới hạn list `items` (nếu có). */
   const TABLE: Record<string, { category: string; variants: string[]; requires: string[]; items?: [number, number] }> = {
-    FeatureGrid: { category: 'Content', variants: ['FeatureGrid01', 'FeatureGrid02'], requires: ['items'], items: [1, 12] },
+    FeatureGrid: { category: 'Content', variants: ['FeatureGrid01', 'FeatureGrid02', 'FeatureGrid03'], requires: ['items'], items: [1, 12] },
     ImageText: { category: 'Content', variants: ['ImageText01', 'ImageText02'], requires: ['body', 'image'] },
     Steps: { category: 'Content', variants: ['Steps01', 'Steps02'], requires: ['items'], items: [1, 8] },
     CtaBand: { category: 'Content', variants: ['CtaBand01', 'CtaBand02'], requires: ['cta', 'heading'] },
