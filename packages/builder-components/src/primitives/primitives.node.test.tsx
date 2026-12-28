@@ -251,6 +251,19 @@ describe('Overlay (R8)', () => {
 });
 
 describe('Container / Stack / Card / Badge / ChromeShell', () => {
+  it('Media ratio="circle": khung vuông bo tròn, ảnh phủ kín (WEBSITE-014)', () => {
+    const out = html(<Media image={{ imageId: 'abc' }} preset="800x600,cover" ratio="circle" />);
+    for (const c of ['aspect-square', 'rounded-full', 'object-cover']) expect(out).toContain(c);
+    expect(out).not.toContain('--vs-media-radius');
+  });
+
+  it('Card elevate: đổ bóng khi trỏ/focus, tắt chuyển động khi giảm chuyển động; mặc định tắt (WEBSITE-014)', () => {
+    expect(html(<Card>x</Card>)).not.toContain('hover:');
+    const out = html(<Card elevate>x</Card>);
+    for (const c of ['hover:[box-shadow:', 'focus-within:[box-shadow:', 'transition-shadow', 'motion-reduce:transition-none'])
+      expect(out).toContain(c);
+  });
+
   it('Container mặc định xl + gutter', () => {
     const out = html(<Container>x</Container>);
     expect(out).toContain('max-w-(--vs-content-xl)');

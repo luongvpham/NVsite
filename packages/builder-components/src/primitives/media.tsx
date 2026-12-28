@@ -17,6 +17,8 @@ const RATIO = {
   auto: `relative ${FRAME}`,
   /** Cao theo ô cha (ô lưới `self-stretch`), tối thiểu 20rem; ảnh phủ kín, mép có thể bị cắt. */
   stretch: `relative min-h-80 ${FRAME}`,
+  /** Khung tròn (WEBSITE-014): không theo bo góc của recipe `media`, chỉ giữ khung `--vs-media-frame`. */
+  circle: 'relative aspect-square rounded-full [box-shadow:var(--vs-media-frame,none)]',
   fill: 'absolute inset-0',
 } as const;
 type Ratio = keyof typeof RATIO;

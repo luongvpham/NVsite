@@ -18,9 +18,17 @@ const CARD_RECIPE = cx(
   '[box-shadow:var(--vs-card-shadow,var(--vs-shadow,0_1px_3px_rgb(0_0_0_/_0.08)))]',
 );
 
+/** Đổ bóng đậm khi trỏ vào hoặc khi focus nằm trong thẻ (WEBSITE-014) — có ở mọi phong cách, kể cả thẻ phẳng. */
+const CARD_ELEVATE = cx(
+  'transition-shadow duration-[var(--vs-motion-duration,150ms)] motion-reduce:transition-none',
+  'hover:[box-shadow:0_12px_28px_rgb(0_0_0_/_0.18)] focus-within:[box-shadow:0_12px_28px_rgb(0_0_0_/_0.18)]',
+);
+
 export interface CardProps {
   padding?: keyof typeof PADDING;
   interactive?: boolean;
+  /** Đổ bóng khi trỏ/focus; không dùng cùng `interactive` (hai `transition` đè nhau). */
+  elevate?: boolean;
   as?: 'div' | 'article' | 'li';
   children?: ReactNode;
 }
@@ -35,6 +43,7 @@ const SURFACE_FRAME = { ...frameColorVars('surface'), color: 'var(--vs-color-tex
 export function Card({
   padding = 'md',
   interactive = false,
+  elevate = false,
   as: Tag = 'div',
   children,
 }: CardProps) {
@@ -46,6 +55,7 @@ export function Card({
         Object.hasOwn(PADDING, padding) ? PADDING[padding] : PADDING.md,
         interactive &&
           'transition-transform duration-[var(--vs-motion-duration,150ms)] hover:translate-y-[var(--vs-card-lift,-0.125rem)]',
+        elevate && CARD_ELEVATE,
       )}
       style={SURFACE_FRAME}
     >
