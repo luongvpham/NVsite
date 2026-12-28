@@ -56,6 +56,7 @@ Lấy từ `packages/builder-components/src/primitives/`: `BlockShell`, `Contain
 | Prop trống | Site đang chạy | Editor |
 |---|---|---|
 | {vd `image`} | {vd không render ảnh, chỉ còn cột chữ} | {vd ô giữ chỗ ảnh, bố cục giữ nguyên} |
+| {khối lấy dữ liệu qua `binding`: từng trường có thể trống, vd dịch vụ không mô tả / không ảnh / không trang chi tiết} | {…} | {…, kể cả mục `Draft`} |
 
 ### Truy cập (a11y)
 {vai trò/nhãn, thứ tự đọc, alt ảnh, tương phản trên cả 2 phong cách}
@@ -70,5 +71,8 @@ Lấy từ `packages/builder-components/src/primitives/`: `BlockShell`, `Contain
 
 ## 3. Người duyệt
 
-- **Spec:** đạt / sửa: {ghi chú} · ngày: {YYYY-MM-DD}
-- **Cổng mắt (bước 6):** đạt / sửa: {ghi chú} · ngày: {YYYY-MM-DD}
+Thay `CHƯA DUYỆT` bằng `đạt · {YYYY-MM-DD}` hoặc `sửa: {ghi chú} · {YYYY-MM-DD}`. Duyệt qua chat thì agent chép nguyên văn lời bạn vào đây.
+Spec đổi sau khi đạt ⇒ dòng Spec quay về `CHƯA DUYỆT`.
+
+- **Spec:** CHƯA DUYỆT
+- **Cổng mắt (bước 6):** CHƯA DUYỆT

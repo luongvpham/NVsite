@@ -16,9 +16,9 @@ chờ bạn duyệt rồi mới code. Quyết định gốc: #135 ([plan §4](..
 | # | Ai | Việc |
 |---|---|---|
 | 1 | Bạn | Sao chép [`_template.md`](_template.md) thành `Docs/component-refs/{tên}.md`; thả ảnh desktop/mobile vào thư mục tham chiếu; điền phần "Người điền" |
-| 2 | Agent | Đọc phiếu, xem ảnh. Chỉ có link thì chụp bằng `node apps/lab/scripts/shoot-url.mjs <url> --name <tên>` (ảnh ra thư mục tham chiếu) |
+| 2 | Agent | Đọc phiếu, xem ảnh. Chỉ có link thì chụp bằng `node apps/lab/scripts/shoot-url.mjs <url> --name <tên>` (ảnh ra thư mục tham chiếu); banner che khối thì thêm `--hide <selector>` |
 | 3 | Agent | Viết mục "Spec" ngay trong phiếu (biến thể, prop, primitive, hành vi, a11y, ca fixture) |
-| 4 | Bạn | Duyệt spec: ghi đạt/sửa + ngày ở cuối phiếu. **Chưa duyệt thì agent không code** |
+| 4 | Bạn | Duyệt spec: thay `CHƯA DUYỆT` ở cuối phiếu bằng đạt/sửa + ngày (hoặc nói trong chat, agent chép nguyên văn). **Chưa duyệt thì agent không code**; spec đổi sau khi đạt thì duyệt lại |
 | 5 | Agent | Code theo TDD, chụp lab 2 phong cách x 1440/375 (`apps/lab/scripts/shoot.mjs`), đặt cạnh ảnh tham chiếu |
 | 6 | Bạn | Duyệt bằng mắt (cổng mắt như WEBSITE-011) |
 

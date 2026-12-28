@@ -18,4 +18,12 @@ Nhánh `feature/WEBSITE-012-plan`, commit 21b5cf0..926b65e. Không chạm code s
 - Phiếu thêm mục "Khác biến thể đã có ở đâu" và "Thiếu dữ liệu thì sao" (phát hiện ở thử khô).
 - `shoot.mjs --styles` hiện chỉ chạy cùng `--pages` ⇒ sửa ở T10.
 
-**Kiểm:** `pnpm check:docs` xanh; `pnpm --filter @vsite/lab test` 60/60. S1–S3 chờ `Docs/tasks/WEBSITE-011/gate-s1.md` "đạt".
+**Sửa sau review S0 (2026-12-28)**
+- CI `fe-tests` cài Chromium trước `pnpm test` (test của `shoot-url` cần trình duyệt).
+- `shoot-url.mjs`: chờ từng ảnh tải xong (trần 5 s), cuộn `instant`, thêm `--hide <selector>` cho banner che khối.
+- `shoot.mjs`: thêm `--out <tên>` (`.shots/{tên}/`); chạy không `--out` giữ lại thư mục con.
+- `shoot-url.mjs`: từ chối `--out` rỗng/trong repo; đủ hai khung mới ghi file, ghi đè thì cảnh báo; tài nguyên treo ⇒ cảnh báo và vẫn chụp.
+- Skill, khuôn phiếu: `preview`/`since` trong diff đề xuất, trường trống của dữ liệu bind, lệnh chụp lab theo phong cách, danh sách file commit.
+- Phiếu mặc định `CHƯA DUYỆT`; skill: Spec đổi thì duyệt lại, cách ghi khi duyệt qua chat, test viết tay nào được thêm key.
+
+**Kiểm (lúc đóng S0, 2026-12-22):** `pnpm check:docs` xanh; `pnpm --filter @vsite/lab test` 60/60. S1–S3 chờ `Docs/tasks/WEBSITE-011/gate-s1.md` "đạt".

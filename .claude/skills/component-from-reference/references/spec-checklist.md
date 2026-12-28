@@ -22,8 +22,9 @@ quyết định `#N` ở `DesignIdeal/DECISIONS.md`. Cột "Máy giữ" = test s
       trỏ sang biến thể mới là được (không vào lock) — nói rõ trong Spec nếu làm.
 - [ ] `usesProps` có `background`, `paddingY`, `maxWidth` (khung chung, invariant 11).
 - [ ] Đổi Registry ⇒ `registry-diff.md` mục "Đề xuất (chưa sinh)" viết tay đủ: key, label, description, `usesProps`,
-      `requiresProps`, prop mới (kind/preset/mặc định), và lý lẽ "chỉ thêm" bằng lời. **Chưa** sửa manifest, chưa chạy
+      `requiresProps`, `preview`, `since`, prop mới (kind/preset/mặc định), và lý lẽ "chỉ thêm" bằng lời. **Chưa** sửa manifest, chưa chạy
       `gen:registry`/`registry:lock`, không file biến thể tạm — những việc đó chỉ sau duyệt (Pha 6).
+- [ ] Thêm biến thể ⇒ mục "Ảnh hưởng site đang chạy" nêu test viết tay sẽ phải thêm key (danh sách ở `SKILL.md` Pha 6 bước 4).
 
 ## 3. Bố cục và style
 

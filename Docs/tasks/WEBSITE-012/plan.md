@@ -1,6 +1,6 @@
 # WEBSITE-012 — Làm giàu biến thể: quy trình tham chiếu, Header/Footer, Hero, Gallery, trang mẫu các ngành
 
-> **Đã chốt 2026-12-22 — chưa code** (S0 làm ngay; S1–S3 chờ `Docs/tasks/WEBSITE-011/gate-s1.md` "đạt")
+> **Đã chốt 2026-12-22 — S0 xong, S1–S3 chưa code** (chờ `Docs/tasks/WEBSITE-011/gate-s1.md` "đạt")
 >
 > **Lane C.** Chạm Component Registry (biến thể mới), `builder-renderer` (Header/Footer), 3 package + lab, nhiều session.
 > Cổng: duyệt spec + Registry (T9) → cổng mắt (T17) → Gate 2. Không Gate 1 (không đổi contract API).
@@ -188,34 +188,34 @@ Docs/tasks/WEBSITE-012/registry-diff.md · gate.md · changelog.md              
 
 ### T1: Phiếu tham chiếu + khuôn spec (#135)
 
-- [ ] `Docs/component-refs/README.md`: quy trình 6 bước (F1), chỗ để ảnh (`C:\WorkSpace\MyProject\References\{tên}\`), quy tắc
+- [x] `Docs/component-refs/README.md`: quy trình 6 bước (F1), chỗ để ảnh (`C:\WorkSpace\MyProject\References\{tên}\`), quy tắc
   "làm lại theo ý tưởng, không chép code/ảnh/thương hiệu", cách gọi skill.
-- [ ] `Docs/component-refs/_template.md`: phần **người điền** (tên, nguồn link, ảnh desktop/mobile — đường dẫn ngoài repo,
+- [x] `Docs/component-refs/_template.md`: phần **người điền** (tên, nguồn link, ảnh desktop/mobile — đường dẫn ngoài repo,
   thích điểm gì, bỏ gì, hiệu ứng tả bằng lời, ngành dùng, nội dung shop nhập) và phần **agent viết** (Spec: type + key biến thể,
   label, `description` theo #122, `usesProps`, prop mới với kind trong 12 PropKind + preset trong `config/image-presets.json`,
   primitive dùng, bố cục theo container query, hành vi khi chưa JS / sau hydrate / giảm chuyển động / bàn phím, a11y, ca fixture,
   ảnh hưởng site đang chạy) và phần **người duyệt** (đạt/sửa, ngày).
-- [ ] `pnpm check:docs` xanh.
-- [ ] Commit `docs(component-refs): phiếu tham chiếu + khuôn spec (WEBSITE-012 T1, #135)`
+- [x] `pnpm check:docs` xanh.
+- [x] Commit `docs(component-refs): phiếu tham chiếu + khuôn spec (WEBSITE-012 T1, #135)`
 
 ### T2: Skill `component-from-reference`
 
-- [ ] `.claude/skills/component-from-reference/SKILL.md` (frontmatter `name`, `description` tiếng Việt có câu kích hoạt: "làm
+- [x] `.claude/skills/component-from-reference/SKILL.md` (frontmatter `name`, `description` tiếng Việt có câu kích hoạt: "làm
   component giống cái này", "tham chiếu", link/ảnh một UI muốn làm theo). Các pha: đọc phiếu (thiếu "thích/bỏ" ⇒ hỏi) → xem ảnh
   (Read) hoặc chụp link (`shoot-url.mjs`) → đối chiếu biến thể đã có (tránh trùng) → viết Spec vào phiếu → **dừng chờ duyệt**
   (đổi Registry ⇒ `registry-diff.md` đề xuất viết tay; `gen:registry` + `registry:lock` sau khi duyệt) → code theo invariant của
   `packages/builder-components/CLAUDE.md`, TDD → `shoot.mjs` 2 phong cách × 1440/375 → báo cáo đặt ảnh lab cạnh ảnh tham chiếu.
-- [ ] `references/spec-checklist.md`: checklist rà spec (isomorphic, giảm chuyển động, bàn phím, R1, preset, container query,
+- [x] `references/spec-checklist.md`: checklist rà spec (isomorphic, giảm chuyển động, bàn phím, R1, preset, container query,
   không rẽ nhánh theo phong cách, chỉ primitive đọc recipe).
-- [ ] Thử khô: chạy skill trên một phiếu mẫu (vd Hero căn giữa) tới bước Spec, không code; sửa skill theo chỗ vấp.
-- [ ] Commit `feat(skills): component-from-reference (WEBSITE-012 T2, #135)`
+- [x] Thử khô: chạy skill trên một phiếu mẫu (vd Hero căn giữa) tới bước Spec, không code; sửa skill theo chỗ vấp.
+- [x] Commit `feat(skills): component-from-reference (WEBSITE-012 T2, #135)`
 
 ### T3: Chụp link tham chiếu
 
-- [ ] Test trước `apps/lab/scripts/shoot-url.test.mjs`: chỉ nhận `http(s)://`; ra `{out}/{tên}/{tên}__1440.png`, `__375.png`; URL lỗi ⇒ thoát mã 1, báo rõ.
-- [ ] FAIL → `apps/lab/scripts/shoot-url.mjs <url> --name <tên> [--out C:/WorkSpace/MyProject/References]` (Playwright, full page) → PASS.
-- [ ] `apps/lab/CLAUDE.md`: mục "Chụp tham chiếu".
-- [ ] Commit `feat(lab): chụp trang tham chiếu cho quy trình component (WEBSITE-012 T3)`
+- [x] Test trước `apps/lab/scripts/shoot-url.test.mjs`: chỉ nhận `http(s)://`; ra `{out}/{tên}/{tên}__1440.png`, `__375.png`; URL lỗi ⇒ thoát mã 1, báo rõ.
+- [x] FAIL → `apps/lab/scripts/shoot-url.mjs <url> --name <tên> [--out C:/WorkSpace/MyProject/References]` (Playwright, full page) → PASS.
+- [x] `apps/lab/CLAUDE.md`: mục "Chụp tham chiếu".
+- [x] Commit `feat(lab): chụp trang tham chiếu cho quy trình component (WEBSITE-012 T3)`
 
 ## 10. Session S1: Nền (sau khi gate-s1 WEBSITE-011 "đạt")
 
