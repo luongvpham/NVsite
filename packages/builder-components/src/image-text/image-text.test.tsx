@@ -82,9 +82,9 @@ describe.each(VARIANTS)('%s', (_key, Component) => {
     const media = (imagePosition?: ImageTextProps['imagePosition']) =>
       renderWith(Component, { body: '<p>A</p>', image: { imageId: 'img-1' }, imagePosition }).container.querySelector('[data-media]')
         ?.className;
-    expect(media('right')).toContain('md:order-last');
-    expect(media('left')).not.toContain('md:order-last');
-    expect(media(undefined)).not.toContain('md:order-last');
+    expect(media('right')).toContain('@3xl:order-last');
+    expect(media('left')).not.toContain('@3xl:order-last');
+    expect(media(undefined)).not.toContain('@3xl:order-last');
   });
 });
 

@@ -1,11 +1,11 @@
 import { componentManifests, registryMap, type ComponentNode } from '@vsite/builder-components';
 import { fixturesFor } from '@vsite/builder-components/src/fixtures';
 import { RenderTree, SiteLayout, type PageRoot, type SiteMenuItem } from '@vsite/builder-renderer';
-import { themeStyle } from '@vsite/theme-engine';
 import type { CSSProperties, ReactNode } from 'react';
 import { LabRenderContext } from './lab-context';
 import { toHash, type Frame, type LabRoute } from './route';
-import { LAB_THEMES } from './themes';
+import { LAB_PAGES } from './pages/spa';
+import { labDesign } from './styles';
 import { Toolbar } from './toolbar';
 
 export interface LabTarget {
@@ -31,9 +31,9 @@ const SAMPLE_CHILD = {
   props: { content: '<p>Nội dung mẫu bên trong khối chứa — đoạn văn để thấy lề và bề rộng.</p>' },
 };
 
-function nodeFor(type: string, variant: string, props: Record<string, unknown>): ComponentNode {
+function nodeFor(type: string, variant: string, props: Record<string, unknown>, id = 'lab-node'): ComponentNode {
   return {
-    id: 'lab-node',
+    id,
     type,
     variant,
     props,
@@ -241,6 +241,34 @@ function SiteView() {
   );
 }
 
+/** `#/p/{page}` — trang mẫu nhiều khối trong SiteLayout thật; phong cách áp ở gốc trang (`App`), không ở đây. */
+function PageView({ route }: { route: LabRoute }) {
+  const page = Object.hasOwn(LAB_PAGES, route.page ?? '') ? LAB_PAGES[route.page ?? ''] : undefined;
+  if (!page) {
+    return (
+      <p style={LABEL_STYLE}>
+        Không có trang mẫu: {route.page} (có: {Object.keys(LAB_PAGES).join(', ')})
+      </p>
+    );
+  }
+  const tree: PageRoot = {
+    id: 'root',
+    type: 'Page',
+    children: page.blocks.map((b, i) => nodeFor(b.type, b.variant, b.props, `lab-${page.id}-${String(i)}`)),
+  };
+  return (
+    <SiteLayout
+      shop={{ name: page.shopName, logoUrl: null }}
+      homeHref="#"
+      menuItems={page.menu}
+      contact={{ address: '12 Lê Lợi, Quận 3, TP.HCM', phone: '0900 000 000' }}
+      year={2026}
+    >
+      <RenderTree tree={tree} />
+    </SiteLayout>
+  );
+}
+
 export function App({ route }: { route: LabRoute }) {
   const width = FRAME_WIDTH[route.frame];
   let body: ReactNode;
@@ -248,16 +276,16 @@ export function App({ route }: { route: LabRoute }) {
   else if (route.view === 'type') body = <TypeView route={route} />;
   else if (route.view === 'component') body = <ComponentView route={route} />;
   else if (route.view === 'site') body = <SiteView />;
+  else if (route.view === 'page') body = <PageView route={route} />;
   else body = <AllView route={route} />;
 
+  // style gốc + data-vs-* cùng MỘT phần tử (recipe CSS đọc cả hai); none ⇒ theme a/b như trước.
+  const { style, attrs } = labDesign(route.style, route.theme);
   return (
     <>
       {route.shot ? null : <Toolbar route={route} />}
       {/* Trang mang theme (nền/chữ/font); khung là phần tử được chụp. */}
-      <div
-        data-lab-page=""
-        style={{ ...(themeStyle(LAB_THEMES[route.theme]) as CSSProperties), minHeight: '100vh' }}
-      >
+      <div data-lab-page="" {...attrs} style={{ ...(style as CSSProperties), minHeight: '100vh' }}>
         <div
           data-lab-frame=""
           data-lab-route={toHash({ ...route, shot: false })}

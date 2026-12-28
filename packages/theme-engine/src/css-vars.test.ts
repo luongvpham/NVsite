@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import themeTokensConfig from '../../../config/theme-tokens.json';
+import { contrast } from './color';
 import {
+  accentOnVar,
+  accentTextOnVar,
   bodyFontVar,
   colorVar,
+  frameColorVars,
+  imageFrameColorVars,
+  inkOnVar,
+  mutedOnVar,
+  onColorVar,
   defaultThemeVars,
   headingFontVar,
   radiusVar,
@@ -30,9 +38,17 @@ describe('môi trường', () => {
 describe('tokensToCssVars — defaults của config', () => {
   const vars = tokensToCssVars(defaults);
 
-  it('đủ biến: mỗi key màu của config, font heading/body, scale, radius, shadow, section gap', () => {
+  it('đủ biến: mỗi key màu của config (+ 4 biến on-*), font heading/body, scale, radius, shadow, section gap', () => {
+    const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     const expected = [
-      ...config.colorKeys.map((key) => `--vs-color-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`),
+      ...config.colorKeys.map((key) => `--vs-color-${kebab(key)}`),
+      ...config.colorKeys.flatMap((key) => [
+        `--vs-color-on-${kebab(key)}`,
+        `--vs-color-muted-on-${kebab(key)}`,
+        `--vs-color-accent-on-${kebab(key)}`,
+        `--vs-color-accent-text-on-${kebab(key)}`,
+        `--vs-color-ink-on-${kebab(key)}`,
+      ]),
       '--vs-font-heading',
       '--vs-font-body',
       '--vs-font-scale',
@@ -115,6 +131,7 @@ describe('ánh xạ phủ HẾT tập giá trị của config (thêm giá trị 
     const stack = (headingFont: string) => tokensToCssVars(only({ headingFont }, 'typography'))['--vs-font-heading'];
     expect(stack('Playfair Display')).toMatch(/serif$/);
     expect(stack('Lora')).toMatch(/serif$/);
+    expect(stack('Lora')).toBe("'Lora', 'Times New Roman', serif");
     expect(stack('Roboto')).toMatch(/sans-serif$/);
   });
 });
@@ -203,5 +220,172 @@ describe('themeStyle — style gốc của khung chứa trang (canvas ở portal
   it('đổi theme → đổi biến', () => {
     const style = themeStyle({ ...defaults, colors: { ...defaults.colors, primary: '#112233' } });
     expect(style['--vs-color-primary']).toBe('#112233');
+  });
+});
+
+/**
+ * Màu chữ theo nền (WEBSITE-011 T3, #129). Mỗi key màu `k` có 4 biến tính sẵn ở gốc trang, `BlockShell` nền `k` đọc lại:
+ * `--vs-color-on-{k}` (chữ), `--vs-color-muted-on-{k}` (chữ phụ), `--vs-color-accent-on-{k}` (nền nút solid),
+ * `--vs-color-accent-text-on-{k}` (chữ nút). Tên chữ phụ là `muted-on-{k}` chứ không `on-{k}-muted`: với key `text` và
+ * `textMuted`, `on-text-muted` sẽ trùng tên giữa "chữ phụ trên nền text" và "chữ trên nền textMuted".
+ */
+/** Key nền "đậm/màu": nút solid và chữ nút được suy (R3). Key sáng (`background`, `surface`, `border`) giữ fallback cũ (R1). */
+const DARK_KEYS = ['primary', 'secondary', 'text', 'textMuted'] as const;
+const LIGHT_KEYS = ['background', 'surface', 'border'] as const;
+
+describe('tokensToCssVars — biến on-* (#129)', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const palettes: [string, unknown][] = [
+    ['defaults', defaults],
+    ['primary sát nền', { colors: { ...defaults.colors, primary: '#f4f0ff' } }],
+    ['text sai tông', { colors: { ...defaults.colors, text: '#dddddd', textMuted: '#eeeeee' } }],
+    ['nền tối', { colors: { ...defaults.colors, background: '#111111', surface: '#222222', text: '#f5f5f5', textMuted: '#bbbbbb' } }],
+  ];
+
+  it.each(palettes)('%s: mọi key màu có on-{key} và muted-on-{key} đạt ≥ 4.5 so với nền', (_name, tokens) => {
+    const vars = tokensToCssVars(tokens);
+    for (const key of config.colorKeys) {
+      const k = kebab(key);
+      const bg = vars[`--vs-color-${k}`] ?? '';
+      const on = vars[`--vs-color-on-${k}`] ?? '';
+      const muted = vars[`--vs-color-muted-on-${k}`] ?? '';
+      expect(on, `on-${k}`).toMatch(HEX);
+      expect(muted, `muted-on-${k}`).toMatch(HEX);
+      expect(contrast(on, bg), `on-${k}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(muted, bg), `muted-on-${k}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(palettes)('%s: khung nền đậm/màu (primary, secondary, text, textMuted): chữ nút luôn ≥ 4.5 so với nút', (_name, tokens) => {
+    const vars = tokensToCssVars(tokens);
+    for (const key of DARK_KEYS) {
+      const k = kebab(key);
+      expect(contrast(vars[`--vs-color-accent-text-on-${k}`] ?? '', vars[`--vs-color-accent-on-${k}`] ?? ''), k).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('R1: theme mặc định trên nền sáng giữ đúng màu cũ (chữ = text, chữ phụ = textMuted, nút primary chữ background)', () => {
+    const vars = tokensToCssVars(defaults);
+    for (const k of ['background', 'surface']) {
+      expect(vars[`--vs-color-on-${k}`], k).toBe(defaults.colors.text);
+      expect(vars[`--vs-color-muted-on-${k}`], k).toBe(defaults.colors.textMuted);
+      expect(vars[`--vs-color-accent-on-${k}`], k).toBe(defaults.colors.primary);
+      expect(vars[`--vs-color-accent-text-on-${k}`], k).toBe(defaults.colors.background);
+    }
+  });
+
+  it('R3: nền primary/secondary ⇒ nút solid = màu on-*, chữ nút = màu nền', () => {
+    const vars = tokensToCssVars(defaults);
+    for (const k of ['primary', 'secondary']) {
+      expect(vars[`--vs-color-accent-on-${k}`], k).toBe(vars[`--vs-color-on-${k}`]);
+      expect(vars[`--vs-color-accent-text-on-${k}`], k).toBe(vars[`--vs-color-${k}`]);
+    }
+  });
+
+  it('chữ trên nền primary mặc định đọc được (text #111827 trên #7c3aed không đạt ⇒ màu khác)', () => {
+    const vars = tokensToCssVars(defaults);
+    expect(vars['--vs-color-on-primary']).not.toBe(defaults.colors.text);
+  });
+});
+
+describe('var on-* cho component (#129)', () => {
+  it('có giá trị dự phòng = biến của theme mặc định', () => {
+    expect(onColorVar('primary')).toBe(`var(--vs-color-on-primary, ${defaultThemeVars['--vs-color-on-primary']})`);
+    expect(mutedOnVar('textMuted')).toBe(`var(--vs-color-muted-on-text-muted, ${defaultThemeVars['--vs-color-muted-on-text-muted']})`);
+    expect(accentOnVar('surface')).toBe(`var(--vs-color-accent-on-surface, ${defaultThemeVars['--vs-color-accent-on-surface']})`);
+    expect(accentTextOnVar('surface')).toBe(
+      `var(--vs-color-accent-text-on-surface, ${defaultThemeVars['--vs-color-accent-text-on-surface']})`,
+    );
+  });
+
+  it('key lạ ⇒ rơi về background (giống colorVar)', () => {
+    expect(onColorVar('muted')).toBe(onColorVar('background'));
+    expect(accentOnVar('__proto__')).toBe(accentOnVar('background'));
+  });
+
+  it('frameColorVars(key) đặt đủ bộ 5 biến cục bộ của khung; mực accent = ink-on-{key} (F2)', () => {
+    for (const key of themeColorKeys) {
+      expect(frameColorVars(key), key).toEqual({
+        '--vs-color-text': onColorVar(key),
+        '--vs-color-text-muted': mutedOnVar(key),
+        '--vs-accent': accentOnVar(key),
+        '--vs-on-accent': accentTextOnVar(key),
+        '--vs-accent-ink': inkOnVar(key),
+      });
+    }
+    expect(inkOnVar('surface')).toBe(`var(--vs-color-ink-on-surface, ${defaultThemeVars['--vs-color-ink-on-surface']})`);
+  });
+
+  it('imageFrameColorVars: khung trên ảnh tối — cùng bộ khoá; chữ + mực accent trắng; nút solid giữ primary/background (R1)', () => {
+    const v = imageFrameColorVars();
+    expect(Object.keys(v).sort()).toEqual(Object.keys(frameColorVars('primary')).sort());
+    expect(v['--vs-color-text']).toBe('#ffffff');
+    expect(v['--vs-accent-ink']).toBe('#ffffff');
+    // Không phong cách: nút solid = đúng fallback cũ của Button (primary, chữ background).
+    expect(v['--vs-accent']).toBe(colorVar('primary'));
+    expect(v['--vs-on-accent']).toBe(colorVar('background'));
+  });
+});
+
+/**
+ * S1 review F1 (R1 chặt): khung nền SÁNG (`background`, `surface`, `border` — và mọi `Card`, khung `surface`) giữ nút solid
+ * y như ngoài khung: nền = primary, chữ = màu `background` (đúng fallback `Button` khi không khung nào đặt biến). Không thì
+ * cùng một trang có nút primary (khối không nền) cạnh nút #111827 (khối nền surface) khi primary của shop < 3:1 so với nền.
+ * R5: màu shop tự chọn được phép < 3:1 trên nền sáng — vsite không đổi màu nút của shop ở khung sáng; phong cách do vsite
+ * soạn thì đạt ≥ 3 (test profile ở `resolve-design.test.ts`).
+ */
+describe('F1 — khung nền sáng: nút solid = đúng fallback ngoài khung (R1)', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  // teal, cam, xanh lá, vàng, xanh trời, hồng: đều < 3:1 trên nền trắng.
+  const SHOP_PRIMARIES = ['#14b8a6', '#f97316', '#22c55e', '#eab308', '#0ea5e9', '#ec4899', defaults.colors.primary];
+
+  it.each(SHOP_PRIMARIES)('primary %s: accent-on-{background,surface,border} = primary, chữ nút = background', (primary) => {
+    const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary } });
+    for (const key of LIGHT_KEYS) {
+      expect(vars[`--vs-color-accent-on-${kebab(key)}`], key).toBe(primary);
+      expect(vars[`--vs-color-accent-text-on-${kebab(key)}`], key).toBe(defaults.colors.background);
+    }
+  });
+
+  it('khung nền đậm/màu vẫn suy nút (R3): nền primary ⇒ nút = on-primary', () => {
+    const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary: '#14b8a6' } });
+    expect(vars['--vs-color-accent-on-primary']).toBe(vars['--vs-color-on-primary']);
+    expect(vars['--vs-color-accent-text-on-primary']).toBe('#14b8a6');
+  });
+});
+
+/** S1 review F2: mực accent (chữ/viền nút outline/underline) đạt 4.5 trên mọi key nền, mọi primary. */
+describe('F2 — ink-on-{key} ≥ 4.5', () => {
+  const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const rand = (() => {
+    let a = 2011;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
+  const hex2 = (n: number) => n.toString(16).padStart(2, '0');
+  const primaries = Array.from({ length: 500 }, () => `#${hex2(Math.floor(rand() * 256))}${hex2(Math.floor(rand() * 256))}${hex2(Math.floor(rand() * 256))}`);
+
+  it('500 primary ngẫu nhiên (seed cố định) × 7 key của bảng màu mặc định', () => {
+    const fails: string[] = [];
+    for (const primary of primaries) {
+      const vars = tokensToCssVars({ ...defaults, colors: { ...defaults.colors, primary } });
+      for (const key of config.colorKeys) {
+        const k = kebab(key);
+        const ink = vars[`--vs-color-ink-on-${k}`] ?? '';
+        if (!/^#[0-9a-fA-F]{6}$/.test(ink) || contrast(ink, vars[`--vs-color-${k}`] ?? '') < 4.5) fails.push(`${primary}/${k}→${ink}`);
+      }
+    }
+    expect(fails).toEqual([]);
+  });
+
+  it('primary vốn đạt 4.5 trên nền ⇒ mực = primary', () => {
+    const vars = tokensToCssVars(defaults);
+    expect(vars['--vs-color-ink-on-background']).toBe(defaults.colors.primary);
   });
 });

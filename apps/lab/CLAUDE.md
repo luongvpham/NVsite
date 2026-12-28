@@ -4,7 +4,7 @@
 > Quyết định `#N` → `DesignIdeal/DECISIONS.md`. Không mở `DesignIdeal/0*.md` cho việc ở đây.
 
 Vite nhỏ, **không** router, **không** API. Render qua `RenderTree` thật của `builder-renderer` + fixtures + `RenderContext`
-mock — cùng đường render với `apps/web`, nên khối đúng ở lab là đúng trên site (trừ font, xem cuối file).
+mock — cùng đường render với `apps/web`, nên khối đúng ở lab là đúng trên site.
 
 ## Chạy
 
@@ -13,6 +13,8 @@ pnpm --filter @vsite/lab dev                                  # http://localhost
 node apps/lab/scripts/shoot.mjs --only Hero,FeatureGrid       # chụp ⇒ apps/lab/.shots/
 node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --nested --site
 node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # chỉ #/site; --only tên lạ ⇒ lỗi
+node apps/lab/scripts/shoot.mjs --pages spa --styles elegant,modern --frames 1440,375   # chỉ trang mẫu × phong cách
+node apps/lab/scripts/shoot.mjs --only Hero --out hero-theme  # ⇒ .shots/hero-theme/, không xoá ảnh lượt khác
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 
@@ -21,8 +23,25 @@ xếp dọc, mỗi variant có mô tả manifest + chip "Thành phần" (mờ = 
 "Bộ dữ liệu"/"Theme"/"Khung"/"editing" ở toolbar. Ca `default` phải lấp đủ thành phần mọi variant (`fixtures.test.ts` giữ).
 
 Hash route (`src/route.ts`): `#/` (mục lục), `#/t/{Type}/{fixture}` (mọi variant của một component), `#/c/{Type}/{Variant}/{fixture}?theme=a|b&frame=375|768|1440|narrow&editing=0|1&nested=0|1`,
-`#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối). `narrow` = cột 360px giữa trang 1440px — mô phỏng
+`#/all` (mọi variant, ca `default`), `#/site` (SiteLayout + vài khối), `#/p/{page}` (trang mẫu nhiều khối trong SiteLayout, `src/pages/`; hiện có `spa`). `narrow` = cột 360px giữa trang 1440px — mô phỏng
 khối trong cột hẹp / canvas editor hẹp hơn cửa sổ (container query đổi theo khối, không theo cửa sổ).
+
+**Phong cách (WEBSITE-011):** `?style=none|elegant|modern` áp cho MỌI view; `resolveDesign` đặt style + `data-vs-*` trên cùng phần tử gốc trang (`src/styles.ts`). `none` (mặc định, cả khi thiếu/lạ) = theme a/b như cũ. Có phong cách ⇒ dùng bảng màu/phông của chính phong cách, ô Theme không có tác dụng. Link "Trang spa" ở toolbar dẫn vào với phong cách mặc định của trang (`defaultStyle`, `elegant`). Trang mẫu dùng `imageId` `spa/{vị-trí}` theo `Docs/tasks/WEBSITE-011/image-library.json`.
+
+## Nhập ảnh mẫu
+
+Ảnh thật theo bộ ngành (#132): PNG gốc nằm NGOÀI repo (`{thư-mục-gốc}/{bộ}/{vị-trí}.png`, tên theo `Docs/tasks/WEBSITE-011/image-library.json`).
+
+```bash
+pnpm lab:import-images C:/WorkSpace/MyProject/Images         # mặc định --kit spa
+pnpm lab:import-images <gốc> --kit spa --quality 82 [--out dir] [--manifest file] [--library file]
+```
+
+- Mỗi ảnh CẮT giữa (cover) về đúng tỉ lệ đích rồi mới thu nhỏ: cạnh dài ≤ 1600 (16:9, 21:9) / ≤ 1000 (còn lại), không phóng to. WebP chất lượng 82, tự hạ đến khi ≤ 250 KB/file (`lab-context.test.ts` giữ).
+- Ghi `public/samples/{bộ}/{vị-trí}.webp` + `src/sample-images.json` (id đã sắp xếp = mọi WebP đang có). `labResolveImage`: id có trong file đó ⇒ `/samples/{id}.webp`, không có ⇒ SVG theo tỉ lệ (R6).
+- In: ảnh gốc lệch tỉ lệ > 3% (kèm %), cảnh báo riêng > 20% (cắt giữa có thể mất chủ thể — xem tay), P1 còn thiếu, tổng dung lượng.
+- Tên file không có trong `image-library.json` ⇒ báo, **cả lần chạy dừng trước khi ghi gì**, thoát mã 1 (R6).
+- Chỉ commit WebP + `sample-images.json`; **không bao giờ commit PNG gốc**.
 
 ## Thêm fixture
 
@@ -46,5 +65,12 @@ chữ thường ≥ 4.5. (`MSYS_NO_PATHCONV=1` chỉ cần trong Git Bash — n�
 ## Ranh giới
 
 - Không import `@vsite/builder-core`, `@vsite/api-sdk` — ESLint chặn (block `apps/lab/**` ở `eslint.config.mjs`).
-- Ảnh mẫu là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/`), không ảnh có bản quyền.
-- Font của theme chưa được nạp ở đâu (WEBSITE-010 plan §2 phát hiện 8) — ảnh chụp ra font dự phòng của máy.
+- Ảnh mẫu mặc định là SVG tự vẽ (`scripts/gen-samples.mjs` ⇒ `public/samples/*.svg`); ảnh thật theo bộ ngành là WebP ở `public/samples/{bộ}/` (mục "Nhập ảnh mẫu"). Không ảnh có bản quyền; không commit PNG gốc.
+- Font của theme tự host qua `packages/theme-engine/src/fonts.css` (#130, WEBSITE-011 T1); `shoot.mjs` cảnh báo khi `document.fonts.check` = false.
+
+## Chụp tham chiếu
+
+`node apps/lab/scripts/shoot-url.mjs <url> --name <slug> [--out C:/WorkSpace/MyProject/References] [--hide <selector>]…` — chụp full page ở 1440 và 375
+(Playwright, cùng cách dựng với `shoot.mjs`) ⇒ `{out}/{slug}/{slug}__1440.png` và `__375.png`. Chỉ nhận `http(s)://`; `--name` là slug
+(chữ thường, số, gạch ngang). `--hide` (lặp lại được) ẩn banner cookie/quảng cáo che khối. Ảnh ở **ngoài repo** (mặc định `References\`; `--out` trong repo ⇒ lỗi), không commit. Quy trình tham chiếu → phiếu component:
+[`Docs/component-refs/README.md`](../../Docs/component-refs/README.md). Test chạy offline (server `127.0.0.1` dựng trong test).

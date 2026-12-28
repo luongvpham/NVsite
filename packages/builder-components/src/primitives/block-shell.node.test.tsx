@@ -1,8 +1,10 @@
 // @vitest-environment node
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { accentOnVar, accentTextOnVar, imageFrameColorVars, mutedOnVar, onColorVar, tokensToCssVars } from '@vsite/theme-engine';
 import { describe, expect, it } from 'vitest';
 import { BlockShell, type BlockShellProps } from './block-shell';
+import { Card } from './card';
 
 /**
  * `BlockShell` — khung chung của mọi khối (WEBSITE-010 T2, #124). Render ở Node (`renderToStaticMarkup`): chứng minh SSR
@@ -217,5 +219,131 @@ describe('BlockShell — lớp media + overlay, tone, minHeight', () => {
     const root = rootTag(shell({ minHeight: 'hero' }));
     expect(root).toMatch(/min-h-/);
     expect(root).toContain('justify-center');
+  });
+});
+
+/**
+ * Màu chữ theo nền (WEBSITE-011 T3, #129): khung có `background` đặt bộ biến màu cục bộ theo `on-{key}` — chữ, chữ phụ,
+ * nút solid (`--vs-accent`), chữ nút (`--vs-on-accent`) — và `color` để chữ kế thừa đổi theo.
+ */
+describe('BlockShell — màu chữ theo nền (#129)', () => {
+  const FRAME_VARS = ['--vs-color-text', '--vs-color-text-muted', '--vs-accent', '--vs-on-accent', '--vs-accent-ink'];
+  const innerRoot = (html: string): string => [...html.matchAll(/<[^>]*data-vs-shell[^>]*>/g)][1]?.[0] ?? '';
+
+  it('background="primary" ⇒ style khung đặt text/muted/accent/on-accent theo on-primary', () => {
+    const root = rootTag(shell({ background: 'primary' }));
+    expect(root).toContain(`--vs-color-text:${onColorVar('primary')}`);
+    expect(root).toContain(`--vs-color-text-muted:${mutedOnVar('primary')}`);
+    expect(root).toContain(`--vs-accent:${accentOnVar('primary')}`);
+    expect(root).toContain(`--vs-on-accent:${accentTextOnVar('primary')}`);
+    expect(root).toContain('color:var(--vs-color-text)');
+  });
+
+  it('background="secondary" ⇒ theo on-secondary', () => {
+    const root = rootTag(shell({ background: 'secondary' }));
+    expect(root).toContain(`--vs-color-text:${onColorVar('secondary')}`);
+    expect(root).toContain(`--vs-accent:${accentOnVar('secondary')}`);
+  });
+
+  it('R4: khung lồng nền background trong khung primary đặt lại ĐỦ bộ theo on-background', () => {
+    const html = shell(
+      { background: 'primary' },
+      <BlockShell background="background">
+        <p>con</p>
+      </BlockShell>,
+    );
+    const inner = innerRoot(html);
+    expect(inner).toContain(`--vs-color-text:${onColorVar('background')}`);
+    expect(inner).toContain(`--vs-color-text-muted:${mutedOnVar('background')}`);
+    expect(inner).toContain(`--vs-accent:${accentOnVar('background')}`);
+    expect(inner).toContain(`--vs-on-accent:${accentTextOnVar('background')}`);
+    expect(inner).toContain('color:var(--vs-color-text)');
+    expect(inner).not.toContain('on-primary');
+  });
+
+  it('R1: không background ⇒ không đặt biến màu nào, không đặt color', () => {
+    for (const html of [shell(), shell({ background: 'muted' }), shell({ background: '#ff0000' })]) {
+      const root = rootTag(html);
+      for (const v of FRAME_VARS) expect(root).not.toContain(`${v}:`);
+      expect(root).not.toMatch(/[;"]color:/);
+    }
+  });
+
+  it('R1: khung lồng không background ⇒ không đặt gì (kế thừa khung cha)', () => {
+    const inner = innerRoot(shell({ background: 'primary' }, <BlockShell><p>con</p></BlockShell>));
+    for (const v of FRAME_VARS) expect(inner).not.toContain(`${v}:`);
+  });
+
+  it('tone="inverse" có background ⇒ khung trên ảnh thắng khung nền (chữ nằm trên ảnh/lớp phủ), KHÔNG đè color (text-white thắng)', () => {
+    const root = rootTag(shell({ background: 'primary', tone: 'inverse' }));
+    for (const [k, v] of Object.entries(imageFrameColorVars())) expect(root).toContain(`${k}:${v}`);
+    expect(root).not.toContain('on-primary');
+    expect(root).not.toMatch(/[;"]color:/);
+    expect(root).toContain('text-white');
+  });
+
+  it('tone="inverse" (chữ sáng trên ảnh/nền tối) ⇒ đặt đủ bộ biến của khung trên ảnh: mực accent trắng cho nút outline/underline', () => {
+    const root = rootTag(shell({ tone: 'inverse', media: <i />, overlay: <i /> }));
+    for (const v of FRAME_VARS) expect(root).toContain(`${v}:`);
+    expect(root).toContain('--vs-accent-ink:#ffffff');
+    // Nút solid giữ đúng fallback cũ (primary/background) — không phong cách thì y như trước (R1).
+    expect(root).toContain('--vs-accent:var(--vs-color-primary');
+    expect(root).toContain('--vs-on-accent:var(--vs-color-background');
+  });
+});
+
+/**
+ * S1 review F1 (R1 chặt): primary của shop < 3:1 trên nền trắng (teal #14b8a6). Nút solid trong khung nền
+ * background/surface/border và trong `Card` phải ra ĐÚNG màu như nút ngoài mọi khung — tính giá trị cuối bằng cách thay
+ * `var()` như trình duyệt (biến khung tính tại khung, trên biến gốc trang).
+ */
+describe('BlockShell/Card — nút solid trong khung nền sáng = ngoài khung (F1)', () => {
+  /** Thay `var(--x, fallback)` theo `scope`, lồng nhau được. */
+  const resolve = (expr: string, scope: Record<string, string>): string => {
+    const start = expr.indexOf('var(');
+    if (start < 0) return expr.trim();
+    let depth = 0;
+    let end = start + 3;
+    for (; end < expr.length; end++) {
+      if (expr[end] === '(') depth++;
+      else if (expr[end] === ')' && --depth === 0) break;
+    }
+    const inner = expr.slice(start + 4, end);
+    const comma = inner.indexOf(',');
+    const name = (comma < 0 ? inner : inner.slice(0, comma)).trim();
+    const fallback = comma < 0 ? '' : inner.slice(comma + 1);
+    const value = scope[name] !== undefined ? scope[name] : resolve(fallback, scope);
+    return resolve(expr.slice(0, start) + value + expr.slice(end + 1), scope);
+  };
+  /** Biến `--*` trong thuộc tính style của thẻ mở đầu tiên khớp `re`, đã tính trên `scope`. */
+  const frameScope = (html: string, re: RegExp, scope: Record<string, string>): Record<string, string> => {
+    const style = /style="([^"]*)"/.exec(re.exec(html)?.[0] ?? '')?.[1] ?? '';
+    const own: Record<string, string> = {};
+    for (const decl of style.split(';')) {
+      const i = decl.indexOf(':');
+      const name = decl.slice(0, i).trim();
+      if (name.startsWith('--')) own[name] = resolve(decl.slice(i + 1), scope);
+    }
+    return { ...scope, ...own };
+  };
+  // Đúng biểu thức nền/chữ của Button solid (primitives/button.tsx).
+  const SOLID_BG = 'var(--vs-btn-bg,var(--vs-accent,var(--vs-color-primary,#7c3aed)))';
+  const SOLID_FG = 'var(--vs-btn-fg,var(--vs-on-accent,var(--vs-color-background,#ffffff)))';
+  const root = tokensToCssVars({ colors: { primary: '#14b8a6' } }) as unknown as Record<string, string>;
+  const outside = [resolve(SOLID_BG, root), resolve(SOLID_FG, root)];
+
+  it('ngoài khung: teal, chữ background', () => {
+    expect(outside).toEqual(['#14b8a6', root['--vs-color-background']]);
+  });
+
+  it.each(['background', 'surface', 'border'])('khung nền %s ⇒ nút solid y như ngoài khung', (bg) => {
+    const scope = frameScope(shell({ background: bg }), /<[^>]*data-vs-shell[^>]*>/, root);
+    expect([resolve(SOLID_BG, scope), resolve(SOLID_FG, scope)]).toEqual(outside);
+  });
+
+  it('Card (khung surface) ⇒ nút solid y như ngoài khung', () => {
+    const scope = frameScope(renderToStaticMarkup(<Card>x</Card>), /<div[^>]*>/, root);
+    expect(scope['--vs-accent']).toBeDefined();
+    expect([resolve(SOLID_BG, scope), resolve(SOLID_FG, scope)]).toEqual(outside);
   });
 });

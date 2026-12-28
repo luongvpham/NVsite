@@ -42,8 +42,10 @@ const firstChildTag = (html: string) =>
   /<div data-vs-container=""[^>]*>(<[a-z][^>]*>)/.exec(html)?.[1] ?? '';
 /** Lề/bề rộng riêng kiểu khối cũ — trong khung thì chồng lên gutter/maxWidth (lệch mép với header/footer). */
 const OWN_FRAME = /class="[^"]*\b(px-\d+|py-1\d|max-w-(4xl|6xl))\b/;
-/** Ngoại lệ có lý do: dải CtaBand là thẻ màu bên trong khung, cần lề trong để chữ không dính mép màu (ruling T4). */
-const OWN_FRAME_OK = new Set(['CtaBand/CtaBand01', 'CtaBand/CtaBand02']);
+/**
+ * Không còn ngoại lệ: dải màu của CtaBand (thẻ bên trong khung, ruling T4) vẫn có đệm trong để chữ không dính mép màu, nhưng
+ * từ WEBSITE-011 T5 đệm đó là token khung `--vs-stack-md` × `--vs-density`, không phải lề cứng kiểu khối cũ.
+ */
 
 /** Khối mặc định tràn viền (data-needs §1). Section02 luôn tràn viền. */
 const FULL_BY_DEFAULT = /^(Hero|CtaBand)\/|^Section\/Section02$/;
@@ -83,7 +85,7 @@ describe('mọi variant: gốc là BlockShell', () => {
     if (key !== 'Section/Section02') expect(containerTag(html)).toContain('max-w-(--vs-content-md)');
   });
 
-  it.each(KEYS.filter((key) => !OWN_FRAME_OK.has(key)))(
+  it.each(KEYS)(
     '%s: phần tử đầu trong khung không tự đặt lề/bề rộng (px-*, py-1x, max-w-4xl/6xl)',
     (key) => {
       for (const editing of [false, true]) {
@@ -94,10 +96,6 @@ describe('mọi variant: gốc là BlockShell', () => {
       }
     },
   );
-
-  it.each([...OWN_FRAME_OK])('%s (ngoại lệ): vẫn có lề trong — hết lý do thì gỡ khỏi OWN_FRAME_OK', (key) => {
-    expect(firstChildTag(render(key))).toMatch(OWN_FRAME);
-  });
 });
 
 describe('R1 — khối rỗng: site không có vỏ khung, editor có khung gợi ý trong vỏ', () => {
@@ -131,8 +129,6 @@ describe('R1 — khối rỗng: site không có vỏ khung, editor có khung g�
  * sửa xong một khối mà còn để tên ở đây ⇒ đỏ, buộc gỡ.
  */
 const VIEWPORT_DEBT = new Set([
-  'ImageText/ImageText01',
-  'ImageText/ImageText02',
   'ServiceHighlight/ServiceHighlight01',
   'Steps/Steps02',
   'Testimonials/Testimonials01',

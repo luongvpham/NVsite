@@ -1,7 +1,8 @@
 import { componentManifests, registryMap } from '@vsite/builder-components';
 import { fixturesFor } from '@vsite/builder-components/src/fixtures';
 import type { CSSProperties } from 'react';
-import { FRAMES, THEMES, toHash, type LabRoute } from './route';
+import { LAB_PAGES } from './pages/spa';
+import { FRAMES, STYLE_CHOICES, THEMES, toHash, type LabRoute } from './route';
 
 const BAR: CSSProperties = {
   position: 'sticky',
@@ -55,6 +56,15 @@ export function Toolbar({ route }: { route: LabRoute }) {
       <a style={{ color: '#93c5fd' }} href={toHash({ ...route, view: 'site' })}>
         Site
       </a>
+      {Object.values(LAB_PAGES).map((p) => (
+        <a
+          key={p.id}
+          style={{ color: '#93c5fd' }}
+          href={toHash({ ...route, view: 'page', page: p.id, style: p.defaultStyle })}
+        >
+          Trang {p.id}
+        </a>
+      ))}
       <label>
         Variant{' '}
         <select
@@ -100,6 +110,21 @@ export function Toolbar({ route }: { route: LabRoute }) {
           {THEMES.map((t) => (
             <option key={t} value={t}>
               {t}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Phong cách{' '}
+        <select
+          value={route.style}
+          onChange={(e) => {
+            go({ ...route, style: e.target.value as LabRoute['style'] });
+          }}
+        >
+          {STYLE_CHOICES.map((st) => (
+            <option key={st} value={st}>
+              {st}
             </option>
           ))}
         </select>

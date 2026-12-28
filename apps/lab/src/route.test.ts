@@ -22,6 +22,7 @@ describe('route — hash của lab (#126)', () => {
       editing: true,
       nested: true,
       shot: true,
+      style: 'none',
     } satisfies LabRoute);
   });
 
@@ -96,7 +97,10 @@ describe('route — hash của lab (#126)', () => {
         editing: true,
         nested: true,
         shot: true,
+        style: 'modern',
       },
+      { ...DEFAULT_ROUTE, view: 'page', page: 'spa', style: 'elegant' },
+      { ...DEFAULT_ROUTE, view: 'type', type: 'Hero', fixture: 'default', style: 'modern' },
     ];
     for (const route of routes) expect(parseHash(toHash(route))).toEqual(route);
   });
@@ -113,5 +117,33 @@ describe('route — hash của lab (#126)', () => {
     ).toBe('#/c/Hero/Hero01/default');
     expect(toHash({ ...DEFAULT_ROUTE, frame: '375' })).toBe('#/?frame=375');
     expect(toHash({ ...DEFAULT_ROUTE, view: 'type', type: 'Faq', fixture: 'default' })).toBe('#/t/Faq/default');
+  });
+
+  it('#/p/{page}?style=… ⇒ view page (WEBSITE-011 T6)', () => {
+    expect(parseHash('#/p/spa?style=modern')).toEqual({
+      ...DEFAULT_ROUTE,
+      view: 'page',
+      page: 'spa',
+      style: 'modern',
+    });
+    expect(parseHash('#/p/spa?style=elegant&frame=375')).toMatchObject({ page: 'spa', style: 'elegant', frame: '375' });
+  });
+
+  it('style lạ hoặc thiếu ⇒ none (R7); trang lạ vẫn parse được, không ném', () => {
+    expect(parseHash('#/p/spa').style).toBe('none');
+    expect(parseHash('#/p/spa?style=khong-co').style).toBe('none');
+    expect(parseHash('#/p/spa?style=__proto__').style).toBe('none');
+    expect(parseHash('#/c/Hero/Hero01/default').style).toBe('none');
+    expect(parseHash('#/p/khong-co')).toMatchObject({ view: 'page', page: 'khong-co', style: 'none' });
+    expect(parseHash('#/p/')).toEqual(DEFAULT_ROUTE);
+    expect(parseHash('#/p/a/b')).toEqual(DEFAULT_ROUTE);
+  });
+
+  it('style áp cho mọi view, toHash bỏ style=none', () => {
+    expect(parseHash('#/all?style=modern')).toMatchObject({ view: 'all', style: 'modern' });
+    expect(parseHash('#/site?style=elegant')).toMatchObject({ view: 'site', style: 'elegant' });
+    expect(parseHash('#/t/Hero/default?style=modern')).toMatchObject({ view: 'type', style: 'modern' });
+    expect(toHash({ ...DEFAULT_ROUTE, view: 'page', page: 'spa' })).toBe('#/p/spa');
+    expect(toHash({ ...DEFAULT_ROUTE, view: 'page', page: 'spa', style: 'modern' })).toBe('#/p/spa?style=modern');
   });
 });

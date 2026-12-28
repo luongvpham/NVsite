@@ -2,7 +2,12 @@ import type { ReactNode } from 'react';
 import { sanitizeRichText } from '../sanitize-html';
 import { cx } from './cx';
 
-const TONE = { default: '', muted: 'text-vs-text-muted', inverse: 'text-white' } as const;
+/** `muted` qua biến recipe `--vs-muted-color` (chiều `contrast`, WEBSITE-011 T4); không phong cách ⇒ đúng `text-vs-text-muted` cũ (R1). */
+const TONE = {
+  default: '',
+  muted: 'text-[var(--vs-muted-color,var(--vs-color-text-muted,#6b7280))]',
+  inverse: 'text-white',
+} as const;
 export type Tone = keyof typeof TONE;
 const toneClass = (t: Tone | undefined): string => (t && Object.hasOwn(TONE, t) ? TONE[t] : '');
 
@@ -41,6 +46,13 @@ export interface HeadingProps {
 }
 
 /**
+ * Đậm/hoa/khoảng chữ theo recipe (`--vs-heading-weight`/`-case`/`-tracking`, WEBSITE-011 T4); fallback = `font-semibold`, không
+ * đổi hoa, tracking thường như trước (R1).
+ */
+const HEADING_RECIPE =
+  '[font-weight:var(--vs-heading-weight,600)] [text-transform:var(--vs-heading-case,none)] [letter-spacing:var(--vs-heading-tracking,normal)]';
+
+/**
  * Tiêu đề: font heading của theme, cỡ chữ `text-vs-*` (co theo khối, nhân `--vs-font-scale`). Chuỗi dài không dấu cách
  * xuống dòng được (`overflow-wrap:anywhere`); không `overflow-hidden` để dấu chồng (Ở Ặ Ỷ) không bị cắt (R4).
  * `tone` mặc định kế thừa màu chữ của khung.
@@ -52,7 +64,8 @@ export function Heading({ level = 2, size, tone, children }: HeadingProps) {
   return (
     <Tag
       className={cx(
-        'font-vs-heading font-semibold text-balance wrap-anywhere',
+        'font-vs-heading text-balance wrap-anywhere',
+        HEADING_RECIPE,
         HEADING_SIZE[s],
         toneClass(tone),
       )}
@@ -120,10 +133,17 @@ export interface EyebrowProps {
   children?: string;
 }
 
-/** Dòng chữ nhỏ trên tiêu đề; trống hoặc chỉ khoảng trắng ⇒ không render. */
+/**
+ * Dòng chữ nhỏ trên tiêu đề; trống hoặc chỉ khoảng trắng ⇒ không render. Gạch trang trí phía trước (`aria-hidden`) chỉ hiện khi
+ * recipe `ornament='line'` đặt `--vs-ornament-line` — mặc định `display:none` nên không phong cách thì y như trước (R1).
+ */
 export function Eyebrow({ tone, children }: EyebrowProps) {
   return children?.trim() ? (
     <p className={cx('text-vs-small font-medium tracking-wide uppercase', toneClass(tone))}>
+      <span
+        aria-hidden="true"
+        className="me-2 h-px w-6 bg-current align-middle [display:var(--vs-ornament-line,none)]"
+      />
       {children}
     </p>
   ) : null;

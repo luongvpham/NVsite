@@ -17,6 +17,7 @@
     "check:registry-additive": "pnpm --filter @vsite/builder-components run check-additive",
     "registry:lock": "pnpm --filter @vsite/builder-components run registry:lock",
     "new:block": "pnpm --filter @vsite/builder-components run new:block",
+    "lab:import-images": "pnpm --filter @vsite/lab import-images",
     "gen:doc-index": "node tools/docs/gen-doc-index.mjs",
     "check:docs": "node tools/docs/check-docs.mjs && node tools/docs/gen-doc-index.mjs --check",
     "contract:export": "node tools/contract-sync/export.mjs",

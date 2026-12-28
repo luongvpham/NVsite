@@ -115,6 +115,8 @@ jobs:
         run: pnpm lint
       - name: check-additive (registry.lock.json tồn tại, phủ đủ registry, không vi phạm additive-only)
         run: pnpm check:registry-additive
+      - name: Cài Chromium cho Playwright (apps/lab scripts/shoot-url.test.mjs chụp trang thật)
+        run: pnpm --filter @vsite/lab exec playwright install --with-deps chromium
       - name: pnpm test
         run: pnpm test
       - name: generated đã commit khớp với contract/manifest (không quên gen:api, kể cả file MỚI chưa track)

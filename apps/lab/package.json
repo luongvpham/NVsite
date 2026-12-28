@@ -7,6 +7,7 @@
     "dev": "vite --port 5180",
     "build": "vite build",
     "shoot": "node scripts/shoot.mjs",
+    "import-images": "node scripts/import-images.mjs",
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p ."
@@ -25,6 +26,7 @@
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^6.1.1",
     "playwright": "1.65.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.3",
     "vite": "^8.2.2",

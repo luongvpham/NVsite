@@ -1,8 +1,6 @@
-import { colorVar, headingFontVar, radiusVar } from '@vsite/theme-engine';
 import type { ImageTextProps } from '../../generated/component-types';
-import { useRenderContext } from '../context';
 import { sanitizeRichText } from '../sanitize-html';
-import { BlockShell, PROSE } from '../primitives';
+import { BlockShell, ButtonGroup, Heading, Media, RichText, Stack } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
@@ -13,11 +11,12 @@ const BLOCK_LABEL = 'Ảnh và chữ';
 const IMAGE_PRESET = '1200x1200,inside';
 
 /**
- * Khung chung của ImageText01/02. `fill`: ảnh phủ kín nửa khối (`object-cover`, ImageText02); không thì giữ tỉ lệ ảnh
- * (ImageText01). Không có tiêu đề, nội dung (sau sanitize) lẫn ảnh ⇒ khối rỗng (R1). Thiếu ảnh ⇒ chữ chiếm cả khối.
+ * Khung chung của ImageText01/02, dựng bằng primitives (WEBSITE-011 T5). `fill`: ảnh phủ kín nửa khối, cao theo cột chữ
+ * (`Media ratio="stretch"`, ImageText02); không thì giữ tỉ lệ ảnh (`ratio="auto"`, ImageText01). Không có tiêu đề, nội dung
+ * (sau sanitize) lẫn ảnh ⇒ khối rỗng (R1). Thiếu ảnh ⇒ chữ chiếm cả khối.
+ * Chia đôi từ khối `@3xl` (48rem) — theo bề rộng KHỐI, không theo cửa sổ (R5); trên site mốc này trùng `md:` cũ.
  */
 export function ImageTextBlock({ heading, body, image, cta, imagePosition, fill, ...props }: ImageTextProps & { fill: boolean }) {
-  const ctx = useRenderContext();
   const shell = shellOf(props);
   const safeBody = body ? sanitizeRichText(body, 'basic').trim() : '';
   if (!heading && !safeBody && !image) {
@@ -28,44 +27,33 @@ export function ImageTextBlock({ heading, body, image, cta, imagePosition, fill,
     );
   }
 
-  const imageUrl = image ? ctx.resolveImage(image.imageId, IMAGE_PRESET) : null;
-  const ctaHref = cta?.target ? ctx.resolveUrl(cta.target) : undefined;
-  const mediaOrder = imagePosition === 'right' ? 'md:order-last' : '';
+  const hasImage = Boolean(image?.imageId);
+  const mediaOrder = imagePosition === 'right' ? '@3xl:order-last' : '';
 
   return (
     <BlockShell {...shell}>
-      <div className={`grid items-center gap-6 ${imageUrl ? 'md:grid-cols-2' : ''}`} style={{ color: colorVar('text') }}>
-        {imageUrl ? (
-          <div data-media className={`${fill ? 'relative min-h-[320px] self-stretch' : ''} ${mediaOrder}`.trim()}>
-            <img
-              src={imageUrl}
-              alt={image?.alt ?? heading ?? ''}
-              className={fill ? 'absolute inset-0 h-full w-full object-cover' : 'h-auto w-full'}
-              style={{ borderRadius: radiusVar }}
-              loading="lazy"
+      <div
+        data-grid=""
+        className={`grid grid-cols-1 items-center gap-(--vs-stack-md) ${hasImage ? '@3xl:grid-cols-2' : ''}`.trim()}
+      >
+        {hasImage ? (
+          // `stretch`: ô lưới tự kéo cao theo cột chữ, ảnh phủ kín ô.
+          <div data-media className={`${fill ? 'grid self-stretch' : ''} ${mediaOrder}`.trim()}>
+            <Media
+              image={{ imageId: image?.imageId ?? '', alt: image?.alt ?? heading ?? '' }}
+              preset={IMAGE_PRESET}
+              ratio={fill ? 'stretch' : 'auto'}
             />
           </div>
         ) : null}
-        <div>
-          {heading ? (
-            <h2 className="mb-4 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-              {heading}
-            </h2>
-          ) : null}
-          {safeBody ? (
-            // HTML đã sanitize theo profile 'basic' (khớp manifest `body.profile`).
-            <div {...PROSE} dangerouslySetInnerHTML={{ __html: safeBody }} />
-          ) : null}
-          {cta?.label ? (
-            <a
-              href={ctaHref ?? '#'}
-              className="mt-6 inline-block px-4 py-2"
-              style={{ backgroundColor: colorVar('primary'), color: colorVar('background'), borderRadius: radiusVar }}
-            >
-              {cta.label}
-            </a>
-          ) : null}
-        </div>
+        <Stack gap="md">
+          <Stack gap="sm">
+            {heading ? <Heading level={2}>{heading}</Heading> : null}
+            {/* richText profile 'basic' (khớp manifest `body.profile`) — primitive sanitize + bọc PROSE trước khi chèn. */}
+            <RichText html={body} profile="basic" />
+          </Stack>
+          <ButtonGroup buttons={[cta]} />
+        </Stack>
       </div>
     </BlockShell>
   );
