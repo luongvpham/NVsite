@@ -1,4 +1,12 @@
 [
+  "logo/bep-nha-may",
+  "logo/gom-tia",
+  "logo/la-sen",
+  "logo/moc-an",
+  "logo/nang-som",
+  "logo/suoi-da",
+  "logo/tra-doi-gio",
+  "logo/vai-uom",
   "spa/cta-01-dark",
   "spa/cta-02-light",
   "spa/feature-01",
@@ -23,5 +31,9 @@
   "spa/item-04",
   "spa/item-05",
   "spa/item-06",
-  "spa/person-01"
+  "spa/person-01",
+  "template/icon/475",
+  "template/icon/477",
+  "template/icon/483",
+  "template/icon/488"
 ]

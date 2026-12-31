@@ -2,6 +2,7 @@ import c1Blocks from '../../../builder-components/tests/fixtures/tree/valid-c1-b
 import emptyHome from '../../../builder-components/tests/fixtures/tree/valid-empty-home.json';
 import home from '../../../builder-components/tests/fixtures/tree/valid-home.json';
 import linkUrls from '../../../builder-components/tests/fixtures/tree/valid-link-urls.json';
+import logoStrip from '../../../builder-components/tests/fixtures/tree/valid-logo-strip.json';
 import richText from '../../../builder-components/tests/fixtures/tree/valid-richtext-reformatted.json';
 import systemContact from '../../../builder-components/tests/fixtures/tree/valid-system-contact.json';
 import type { ComponentNode, ServiceBindingData } from '@vsite/builder-components';
@@ -23,6 +24,7 @@ const fixtures: Record<string, TreeFixture> = {
   'valid-richtext-reformatted.json': richText as TreeFixture,
   'valid-system-contact.json': systemContact as TreeFixture,
   'valid-c1-blocks.json': c1Blocks as TreeFixture,
+  'valid-logo-strip.json': logoStrip as TreeFixture,
 };
 
 export function loadValidTrees(): { name: string; tree: ComponentNode | PageRoot }[] {

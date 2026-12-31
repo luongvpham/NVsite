@@ -19,9 +19,9 @@ describe('op-rules.ts (§1, §14 2.10) — data cho Operations Engine (Bước 5
 });
 
 describe('ai-tool-schema.json (§12) — enum không thể bịa (#17)', () => {
-  it('componentType enum khớp đúng 13 type đã đăng ký', () => {
+  it('componentType enum khớp đúng 14 type đã đăng ký', () => {
     expect(aiToolSchema.add_component.componentType.enum.sort()).toEqual(
-      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'].sort(),
+      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'LogoStrip', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'].sort(),
     );
   });
 
@@ -32,7 +32,7 @@ describe('ai-tool-schema.json (§12) — enum không thể bịa (#17)', () => {
 
   it('aiSummaryTemplates có template cho mọi type', () => {
     expect(Object.keys(aiToolSchema.aiSummaryTemplates).sort()).toEqual(
-      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'].sort(),
+      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'LogoStrip', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'].sort(),
     );
   });
 });

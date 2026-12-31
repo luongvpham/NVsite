@@ -9,9 +9,9 @@ describe('componentManifests (nguồn nhãn cho palette)', () => {
     expect(componentManifests.map((m) => m.type).sort()).toEqual(Object.keys(rules).sort());
   });
 
-  it('đủ 13 type sau WEBSITE-009 R3 (6 cũ + 7 khối C1)', () => {
+  it('đủ 14 type (6 cũ + 7 khối C1 + LogoStrip)', () => {
     expect(componentManifests.map((m) => m.type).sort()).toEqual(
-      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'],
+      ['CtaBand', 'Faq', 'FeatureGrid', 'Gallery', 'Hero', 'ImageText', 'LogoStrip', 'RichText', 'Section', 'ServiceGrid', 'ServiceHighlight', 'Stats', 'Steps', 'Testimonials'],
     );
   });
 

@@ -35,6 +35,7 @@ const REQUIRED_FILES = [
   'valid-system-edit-content.json',
   'valid-c1-blocks.json',
   'valid-shell-props.json',
+  'valid-logo-strip.json',
   'invalid-library-image-id.json',
   'invalid-other-shop-image-id.json',
   'invalid-deleted-image-id.json',

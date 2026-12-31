@@ -6,6 +6,7 @@ import { featureGridFixtures } from './feature-grid/feature-grid.fixtures';
 import { galleryFixtures } from './gallery/gallery.fixtures';
 import { heroFixtures } from './hero/hero.fixtures';
 import { imageTextFixtures } from './image-text/image-text.fixtures';
+import { logoStripFixtures } from './logo-strip/logo-strip.fixtures';
 import { richTextFixtures } from './rich-text/rich-text.fixtures';
 import { sectionFixtures } from './section/section.fixtures';
 import { serviceGridFixtures } from './service-grid/service-grid.fixtures';
@@ -22,7 +23,7 @@ import { testimonialsFixtures } from './testimonials/testimonials.fixtures';
  * KHÔNG export từ `src/index.ts` (A14) — fixture không được lọt vào bundle `apps/web`; lab import theo đường dẫn file.
  *
  * Mỗi type một bộ, áp cho mọi variant của type; bắt buộc có ca `default`. Thêm component ⇒ thêm `<comp>.fixtures.ts` và
- * một dòng ở `FIXTURES` (TypeScript buộc đủ 13 type qua `Record<ComponentType, …>`).
+ * một dòng ở `FIXTURES` (TypeScript buộc đủ 14 type qua `Record<ComponentType, …>`).
  */
 export type Fixtures<P> = { default: P } & Record<string, P>;
 
@@ -33,6 +34,7 @@ export const FIXTURES: Record<ComponentType, Fixtures<Record<string, unknown>>> 
   Gallery: galleryFixtures,
   Hero: heroFixtures,
   ImageText: imageTextFixtures,
+  LogoStrip: logoStripFixtures,
   RichText: richTextFixtures,
   Section: sectionFixtures,
   ServiceGrid: serviceGridFixtures,

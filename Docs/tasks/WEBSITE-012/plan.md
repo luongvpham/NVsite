@@ -233,6 +233,8 @@ Docs/tasks/WEBSITE-012/registry-diff.md · gate.md · changelog.md              
 - [ ] Commit `refactor(builder-components): Testimonials dựng bằng primitive (WEBSITE-012 T5)`
 
 ### T6: Primitive `Carousel` (#133)
+> ✅ Đã làm sớm ở WEBSITE-013 (2026-12-31) — xem [`changelog.md`](../WEBSITE-013/changelog.md). Không làm lại.
+
 - [ ] Test trước `primitives/carousel.node.test.tsx` (SSR, không window): dải `role="region"` + `aria-roledescription="carousel"`,
   mỗi ô `role="group"`, class scroll-snap; **không** render nút điều hướng ở SSR (R2).
 - [ ] Test trước `primitives/carousel.test.tsx` (jsdom): sau mount hiện nút trước/sau + chấm; phím ←/→ chuyển; `autoplay` chạy theo

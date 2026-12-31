@@ -481,6 +481,81 @@
     "acceptsChildren": false,
     "allowedChildTypes": null
   },
+  "LogoStrip": {
+    "variants": {
+      "LogoStrip01": {
+        "requiresProps": [
+          "items"
+        ]
+      }
+    },
+    "props": {
+      "heading": {
+        "kind": "text",
+        "maxLength": 120
+      },
+      "intro": {
+        "kind": "richText",
+        "maxLength": 300
+      },
+      "items": {
+        "kind": "list",
+        "minItems": 1,
+        "itemProps": {
+          "image": {
+            "kind": "image",
+            "preset": "320x96,inside"
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 80
+          },
+          "link": {
+            "kind": "link",
+            "allowKinds": [
+              "anchor",
+              "external",
+              "page",
+              "systemPage"
+            ]
+          }
+        }
+      },
+      "rows": {
+        "kind": "select",
+        "options": [
+          "1",
+          "2"
+        ]
+      },
+      "autoplay": {
+        "kind": "boolean"
+      },
+      "background": {
+        "kind": "color"
+      },
+      "paddingY": {
+        "kind": "select",
+        "options": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "maxWidth": {
+        "kind": "select",
+        "options": [
+          "md",
+          "lg",
+          "xl",
+          "full"
+        ]
+      }
+    },
+    "acceptsChildren": false,
+    "allowedChildTypes": null
+  },
   "RichText": {
     "variants": {
       "RichText01": {
