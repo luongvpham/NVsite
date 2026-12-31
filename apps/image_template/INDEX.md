@@ -52,7 +52,8 @@ const sharp=require("sharp"),fs=require("fs"),path=require("path"),J="src/sample
 (async()=>{const ids=new Set(JSON.parse(fs.readFileSync(J,"utf8")));
 for(const f of process.argv.slice(1)){const id="template/"+f.replace(/\.\w+$/,""),out="public/samples/"+id+".webp";
 fs.mkdirSync(path.dirname(out),{recursive:true});let s=sharp("../image_template/"+f);
-s=f.startsWith("icon/")?s.resize(200,200,{fit:"contain",background:"#0000"}).extend({top:44,bottom:44,left:44,right:44,background:"#0000"}):s.resize(1600,1600,{fit:"inside",withoutEnlargement:true});
+const pad=+(process.env.PAD??44);
+s=f.startsWith("icon/")?s.resize(200,200,{fit:"contain",background:"#0000"}).extend({top:pad,bottom:pad,left:pad,right:pad,background:"#0000"}):s.resize(1600,1600,{fit:"inside",withoutEnlargement:true});
 await s.webp({quality:82}).toFile(out);ids.add(id);console.log(id,fs.statSync(out).size)}
 fs.writeFileSync(J,JSON.stringify([...ids].sort(),null,2)+"\n")})()' icon/441_1.png background-full/19690.jpg
 ```
@@ -60,6 +61,8 @@ fs.writeFileSync(J,JSON.stringify([...ids].sort(),null,2)+"\n")})()' icon/441_1.
 Sau đó dùng như mọi ảnh mẫu: `image: { imageId: 'template/icon/441_1', alt: 'Bác sĩ' }`.
 
 - **Icon** đã được chừa lề để không bị cắt trong khung tròn ⇒ hợp nhất với `FeatureGrid03`. Ảnh gốc chỉ ~200px, đừng phóng to.
+- **Ảnh đại diện** (`Testimonials`, bộ "Chân dung nhân vật, nền tròn") ⇒ chạy lệnh trên với `PAD=0 node -e …`: hình đã có nền tròn sẵn,
+  chừa lề nữa thì mặt bị nhỏ.
 - **Nền lớn** ⇒ prop `image` của `Hero01`, `CtaBand02`.
 - **Nền lặp chưa dùng được trong khối nào**: khung chung chưa có prop ảnh nền (đang lập plan ở
   [`WEBSITE-015`](../../Docs/tasks/WEBSITE-015/plan.md)). Đừng tự chèn CSS `background-image` vào component để lách.

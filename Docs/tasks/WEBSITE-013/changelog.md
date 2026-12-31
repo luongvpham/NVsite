@@ -35,3 +35,13 @@ Mới làm 1 trong 6 khối của WEBSITE-013.
 - Tên khối thành "Dải logo, banner". `Carousel` thêm `slide="half"` và tính khe; `Media` thêm `ratio="3/1"`.
 - Kiểm chứng: `builder-components` 1440 test, `builder-renderer` 53, `builder-core` 141, `lab` 71, `web` 282, `portal` 466; BE 186 + 139. Lab 78 + 26 ảnh,
   0 ô lỗi. Chromium: mũi tên tới và lui đúng ở 1440 và 375.
+
+## 2026-12-31 — Demo của lab dùng ảnh thật và kho `apps/image_template`
+
+- Fixture của Hero, CtaBand, FeatureGrid, Gallery, ImageText, Testimonials và dữ liệu dịch vụ mẫu bỏ ảnh giữ chỗ `sample-*`. Ô ảnh chụp dùng `spa/…`
+  có sẵn; nền, icon, ảnh đại diện lấy từ `apps/image_template` (18 ảnh mới nhập). Chú thích sửa cho khớp ảnh.
+- FeatureGrid thêm ca `team` (đội ngũ phòng khám); ca `many` dùng tám icon cùng một bộ.
+- Giữ `sample-light` ở hai ca `lightImage*` của Hero: ảnh xấu nhất có chủ đích để đo tương phản (R8).
+- Test mới ở `lab-context.test.ts`: fixture trỏ ảnh không có trong lab ⇒ đỏ.
+- `apps/image_template/INDEX.md`: lệnh nhập nhận `PAD=0` cho ảnh đại diện đã có nền tròn.
+- Không đổi component, manifest, contract. Kiểm chứng: test + typecheck + lint `builder-components`, `lab`; lab chụp 1440 và 375, 0 ô lỗi.

@@ -50,11 +50,11 @@ export function fixturesFor(registryKey: string): Fixtures<Record<string, unknow
   return Object.hasOwn(FIXTURES, type) ? FIXTURES[type as ComponentType] : undefined;
 }
 
-/** Ảnh bind mẫu: một phái sinh đúng preset dịch vụ (`800x600,cover`) — lab trả ảnh mẫu theo tỉ lệ. */
-const bindImage = (id: string, alt: string): BindingImage => ({
+/** Ảnh bind mẫu: một phái sinh đúng preset dịch vụ (`800x600,cover`); `slot` = ảnh `spa/{slot}` của lab, là id phái sinh (#88). */
+const bindImage = (id: string, slot: string, alt: string): BindingImage => ({
   assetId: `asset-${id}`,
   altText: alt,
-  derivatives: [{ id: `sample-service-${id}`, preset: '800x600,cover', storageKey: `lab/${id}.webp`, width: 800, height: 600 }],
+  derivatives: [{ id: `spa/${slot}`, preset: '800x600,cover', storageKey: `lab/${id}.webp`, width: 800, height: 600 }],
 });
 
 const service = (
@@ -87,8 +87,8 @@ const service = (
  */
 export const FIXTURE_BINDING_DATA: ServiceBindingData = {
   groups: [
-    { id: 1, name: 'Massage', slug: 'massage', description: 'Thư giãn toàn thân', image: bindImage('g1', 'Massage'), sortOrder: 0 },
-    { id: 2, name: 'Chăm sóc da', slug: 'cham-soc-da', description: 'Làm sạch, cấp ẩm, trẻ hoá', image: bindImage('g2', 'Chăm sóc da'), sortOrder: 1 },
+    { id: 1, name: 'Massage', slug: 'massage', description: 'Thư giãn toàn thân', image: bindImage('g1', 'feature-04', 'Massage'), sortOrder: 0 },
+    { id: 2, name: 'Chăm sóc da', slug: 'cham-soc-da', description: 'Làm sạch, cấp ẩm, trẻ hoá', image: bindImage('g2', 'gallery-05', 'Chăm sóc da'), sortOrder: 1 },
     { id: 3, name: 'Gội đầu dưỡng sinh', slug: 'goi-dau', description: null, image: null, sortOrder: 2 },
   ],
   services: [
@@ -97,7 +97,7 @@ export const FIXTURE_BINDING_DATA: ServiceBindingData = {
       description: '<p>Liệu trình kết hợp ấn huyệt và tinh dầu tự chưng cất.</p>',
       priceFrom: 450000,
       durationMinutes: 90,
-      image: bindImage('s1', 'Massage thảo mộc'),
+      image: bindImage('s1', 'item-02', 'Massage thảo mộc'),
       isFeatured: true,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000002', 'Massage đá nóng', {
@@ -105,7 +105,7 @@ export const FIXTURE_BINDING_DATA: ServiceBindingData = {
       priceFrom: 550000,
       priceTo: 750000,
       durationMinutes: 120,
-      image: bindImage('s2', 'Massage đá nóng'),
+      image: bindImage('s2', 'feature-04', 'Massage đá nóng'),
       sortOrder: 1,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000003', 'Chăm sóc da cơ bản', {
@@ -113,7 +113,7 @@ export const FIXTURE_BINDING_DATA: ServiceBindingData = {
       shortDescription: 'Làm sạch sâu, tẩy tế bào chết, đắp mặt nạ.',
       priceFrom: 350000,
       durationMinutes: 60,
-      image: bindImage('s3', 'Chăm sóc da'),
+      image: bindImage('s3', 'item-01', 'Chăm sóc da'),
       sortOrder: 2,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000004', 'Trị mụn chuyên sâu', {
@@ -122,7 +122,7 @@ export const FIXTURE_BINDING_DATA: ServiceBindingData = {
       priceFrom: 400000,
       priceNote: 'tuỳ tình trạng da',
       durationMinutes: 75,
-      image: bindImage('s4', 'Trị mụn'),
+      image: bindImage('s4', 'item-05', 'Trị mụn'),
       sortOrder: 3,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000005', 'Gội đầu dưỡng sinh', {
@@ -130,13 +130,13 @@ export const FIXTURE_BINDING_DATA: ServiceBindingData = {
       shortDescription: 'Bồ kết, hương nhu, massage đầu cổ vai gáy.',
       priceFrom: 150000,
       durationMinutes: 45,
+      image: bindImage('s5', 'item-03', 'Gội đầu dưỡng sinh'),
       sortOrder: 4,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000006', 'Xông hơi thảo mộc', {
       groupId: 1,
       priceNote: 'Liên hệ',
       durationMinutes: 30,
-      image: bindImage('s6', 'Xông hơi'),
       sortOrder: 5,
     }),
     service('a1b2c3d4-0000-4000-8000-000000000007', 'Liệu trình mới (nháp)', {

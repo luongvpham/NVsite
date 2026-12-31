@@ -3,20 +3,20 @@ import type { Fixtures } from '../fixtures';
 
 type Item = NonNullable<GalleryProps['items']>[number];
 
-const photo = (n: number, caption: string): Item => ({
-  image: { imageId: `sample-gallery-${String(n)}`, alt: caption },
+const photo = (slot: string, caption: string): Item => ({
+  image: { imageId: `spa/${slot}`, alt: caption },
   caption,
 });
 
 const PHOTOS: Item[] = [
-  photo(1, 'Phòng trị liệu đôi'),
-  photo(2, 'Khu gội đầu dưỡng sinh'),
-  photo(3, 'Tinh dầu tự chưng cất'),
-  photo(4, 'Quầy lễ tân'),
-  photo(5, 'Phòng xông hơi thảo mộc'),
-  photo(6, 'Góc trà sau liệu trình'),
-  photo(7, 'Sân vườn'),
-  photo(8, 'Phòng chăm sóc da'),
+  photo('gallery-01', 'Sảnh chờ'),
+  photo('gallery-02', 'Quầy lễ tân'),
+  photo('gallery-03', 'Phòng trị liệu'),
+  photo('gallery-04', 'Kệ tinh dầu và mỹ phẩm'),
+  photo('gallery-05', 'Chăm sóc da mặt'),
+  photo('gallery-06', 'Mặt tiền'),
+  photo('item-03', 'Khu gội đầu dưỡng sinh'),
+  photo('item-06', 'Muối tắm hoa hồng'),
 ];
 
 /** Dữ liệu mẫu (#126) — test + `apps/lab` cùng đọc qua `src/fixtures.ts`. */
@@ -38,8 +38,8 @@ export const galleryFixtures = {
     heading: 'Hình ảnh thực tế tại cơ sở chính của chúng tôi ở trung tâm thành phố, chụp vào buổi sáng ngày thường',
     columns: 3,
     items: [
-      photo(1, 'Phòng trị liệu đôi dành cho các cặp đôi muốn thư giãn cùng nhau với không gian riêng tư hoàn toàn'),
-      ...PHOTOS.slice(1, 3),
+      photo('gallery-03', 'Phòng trị liệu dành cho khách muốn thư giãn trọn buổi chiều cuối tuần với không gian riêng tư hoàn toàn'),
+      ...PHOTOS.slice(3, 5),
     ],
   },
 } satisfies Fixtures<GalleryProps>;

@@ -13,14 +13,14 @@ export const imageTextFixtures = {
   default: {
     heading: 'Mười năm chăm sóc bằng thảo mộc',
     body: BODY,
-    image: { imageId: 'sample-about', alt: 'Chuyên viên pha tinh dầu' },
+    image: { imageId: 'spa/imagetext-02', alt: 'Chuyên viên chăm sóc da cho khách' },
     imagePosition: 'left',
     cta: CTA,
   },
   withImage: {
     heading: 'Về chúng tôi',
     body: '<p>Spa nhỏ giữa phố, mười năm chăm sóc da bằng thảo mộc.</p>',
-    image: { imageId: 'sample-about', alt: 'Không gian spa' },
+    image: { imageId: 'spa/imagetext-01', alt: 'Không gian spa' },
     imagePosition: 'right',
   },
   noImage: {
@@ -33,7 +33,7 @@ export const imageTextFixtures = {
     heading:
       'Câu chuyện về một tiệm spa nhỏ bắt đầu từ công thức thảo dược gia truyền của bà ngoại ở miền quê',
     body: `${BODY}${BODY}`,
-    image: { imageId: 'sample-about', alt: '' },
+    image: { imageId: 'spa/imagetext-03', alt: '' },
     imagePosition: 'right',
     cta: { ...CTA, label: 'Đọc toàn bộ câu chuyện và gặp gỡ đội ngũ chuyên viên của chúng tôi' },
   },
