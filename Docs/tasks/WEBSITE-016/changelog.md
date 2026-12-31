@@ -103,9 +103,22 @@ phím cách trong câu hỏi, Xem trước khi đang gõ dở, bôi đen quá m�
 - Khác: kéo-thả chữ mất chữ; header/footer tải muộn cắt ngang lúc gõ; phím tắt khi thư viện đang mở; focus sau khi đóng ô; link chỉ có `https:`; trạng thái
   "Đã lưu" khi còn đang gõ.
 
+## Thêm / xoá mục ngay trên trang (2027-01-01, góp ý của người dùng khi xem S3)
+
+Áp cho mọi khối có danh sách: Lưới điểm nổi bật, Thư viện ảnh, Hỏi đáp, Các bước, Chỉ số, Lời chứng thực, Dải logo.
+
+- Thanh nổi của khối có nút "Thêm ảnh / câu hỏi / thẻ…". Mục mới vào cuối danh sách, có sẵn chữ mẫu (`apps/portal/src/lib/new-list-item.ts`), trang cuộn tới và
+  nháy viền. Đủ `maxItems` thì nút tắt. Nút "+ Thêm" trong Cài đặt dùng chung nội dung mẫu.
+- Rê vào một mục ⇒ khung quanh mục và nút xoá riêng mục đó. Mỗi lần thêm/xoá là một bước hoàn tác (`builder-core`: op trỏ vào cả một mục không gộp với op trước).
+- Mục chưa có ảnh hiện ô "Bấm để chọn ảnh" (trước đây ảnh trống bị ẩn trong editor). Site khách xem không đổi: Thư viện ảnh và Dải logo bỏ mục trống, thẻ có ảnh
+  thì chỉ hiện chữ.
+- Khối gắn `data-vs-item` ở gốc mỗi mục, chỉ khi `inlineEdit`. `inline-edit.node.test.tsx` quét mọi khối có danh sách.
+- **Lưu ý:** chữ mẫu là nội dung thật; quên sửa mà xuất bản thì khách sẽ thấy.
+- Chưa có: đổi thứ tự mục và chú thích cho ảnh chưa có chú thích ngay trên trang, cả hai vẫn ở Cài đặt.
+
 ## Chưa làm xong / theo dõi
 
-1. **Cần người thử:** gõ tiếng Việt bằng Unikey/Telex ngay trên trang (R1). Máy mới giả lập được sự kiện ghép chữ.
+1. ~~Gõ tiếng Việt bằng bộ gõ ngay trên trang (R1)~~ — người dùng đã thử, đạt (2027-01-01).
 2. Chưa thử Firefox, Safari, và tải ảnh thật lên từ khung nổi.
 3. Bàn phím: Enter ở khung khối chỉ chọn khối, chưa mở được sửa tại chỗ. Đường thay thế là Cài đặt.
 4. Ô liên kết chưa chọn được trang trong website, chỉ nhập đường dẫn (có từ trước).
