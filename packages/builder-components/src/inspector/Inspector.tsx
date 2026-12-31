@@ -70,9 +70,9 @@ export function Inspector({
   return (
     <div className="space-y-4">
       {Array.from(groups.entries()).map(([group, groupFields]) => (
-        <fieldset key={group} className="rounded border border-border p-3">
+        <fieldset key={group} className={group === '_' ? 'min-w-0' : 'min-w-0 rounded border border-border p-3'}>
           {group !== '_' ? <legend className="px-1 text-sm font-medium">{group}</legend> : null}
-          <div className="space-y-3">
+          <div className="flex flex-col gap-4">
             {groupFields
               .slice()
               .sort((a, b) => a.order - b.order)

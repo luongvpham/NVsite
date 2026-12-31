@@ -95,7 +95,7 @@ export function BlockLibrary({ store, target, onClose, onAdded }: BlockLibraryPr
                       <VariantCard
                         blockLabel={manifest.label}
                         label={variant.label}
-                        description={variant.description}
+                        description={friendlyDescription(manifest.variants, variant.description)}
                         previewUrl={blockPreviewUrl(variant.preview)}
                         source={{ kind: 'palette', type: manifest.type, variant: variant.key }}
                         blockedReason={check.ok ? null : check.message}
@@ -216,10 +216,15 @@ function VariantCard({
   );
 }
 
+/** Mô tả trong manifest viết cho cả AI nên gọi kiểu khác bằng `key` ("chọn FeatureGrid01") ⇒ đổi sang tên người dùng thấy. */
+function friendlyDescription(variants: readonly { key: string; label: string }[], description: string): string {
+  return variants.reduce((text, v) => text.replaceAll(v.key, `“${v.label}”`), description);
+}
+
 /** Ảnh chỉ để nhận mặt khối; tên và mô tả đã có chữ nên `alt` để trống. */
 function PreviewImage({ url, className }: { url: string | undefined; className: string }) {
   if (!url) {
     return <span className={cn('flex items-center justify-center bg-muted text-xs text-muted-foreground', className)}>Chưa có ảnh</span>;
   }
-  return <img src={url} alt="" draggable={false} loading="lazy" className={cn('block w-full bg-muted object-cover object-top', className)} />;
+  return <img src={url} alt="" draggable={false} loading="lazy" className={cn('block w-full bg-white object-contain', className)} />;
 }
