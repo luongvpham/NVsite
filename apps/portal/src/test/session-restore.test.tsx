@@ -90,6 +90,11 @@ describe('Đăng xuất', () => {
     await screen.findByText('Spa ABC');
   }
 
+  function clickLogout() {
+    fireEvent.click(screen.getByRole('button', { name: 'Tài khoản' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+  }
+
   it('clear state + về /login NGAY, rồi gọi POST /api/auth/logout đúng một lần', async () => {
     let logoutCalls = 0;
     server.use(
@@ -100,7 +105,7 @@ describe('Đăng xuất', () => {
     );
     await signedInAtShops();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    clickLogout();
 
     await screen.findByRole('heading', { name: 'Đăng nhập' });
     expect(useSessionStore.getState().isAuthenticated).toBe(false);
@@ -113,7 +118,7 @@ describe('Đăng xuất', () => {
     server.use(http.post('/api/auth/logout', () => HttpResponse.error()));
     await signedInAtShops();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    clickLogout();
 
     await screen.findByRole('heading', { name: 'Đăng nhập' });
     expect(useSessionStore.getState().isAuthenticated).toBe(false);
@@ -123,7 +128,7 @@ describe('Đăng xuất', () => {
     server.use(http.post('/api/auth/logout', () => new Promise<never>(() => undefined)));
     await signedInAtShops();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    clickLogout();
 
     await screen.findByRole('heading', { name: 'Đăng nhập' });
     expect(useSessionStore.getState().isAuthenticated).toBe(false);

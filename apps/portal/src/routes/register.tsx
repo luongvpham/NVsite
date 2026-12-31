@@ -6,6 +6,7 @@ import { Button } from '@vsite/ui';
 import { registerBody, useRegister, type RegisterRequest } from '@vsite/api-sdk';
 import { getErrorCode } from '@vsite/shared';
 import { FormField } from '../components/form-field';
+import { AuthLayout } from '../components/shell/auth-layout';
 import { getErrorMessage } from '../lib/error-messages';
 
 export const Route = createFileRoute('/register')({
@@ -41,8 +42,7 @@ function RegisterPage() {
 
   if (submitted) {
     return (
-      <main className="mx-auto mt-16 max-w-sm p-6 text-center">
-        <h1 className="text-xl font-semibold text-foreground">Kiểm tra email để xác minh</h1>
+      <AuthLayout title="Kiểm tra email để xác minh">
         <p className="mt-2 text-muted-foreground">
           Chúng tôi đã gửi link xác minh tới email của bạn. Sau khi xác minh xong, hãy{' '}
           <Link to="/login" className="text-primary underline">
@@ -50,13 +50,22 @@ function RegisterPage() {
           </Link>
           .
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   return (
-    <main className="mx-auto mt-16 max-w-sm p-6">
-      <h1 className="text-xl font-semibold text-foreground">Đăng ký</h1>
+    <AuthLayout
+      title="Đăng ký"
+      footer={
+        <p>
+          Đã có tài khoản?{' '}
+          <Link to="/login" className="font-semibold text-primary underline">
+            Đăng nhập
+          </Link>
+        </p>
+      }
+    >
       <form
         className="mt-6 space-y-4"
         onSubmit={(event) => {
@@ -90,12 +99,6 @@ function RegisterPage() {
           {isSubmitting ? 'Đang gửi...' : 'Đăng ký'}
         </Button>
       </form>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Đã có tài khoản?{' '}
-        <Link to="/login" className="text-primary underline">
-          Đăng nhập
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

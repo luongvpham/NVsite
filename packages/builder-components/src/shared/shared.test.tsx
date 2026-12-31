@@ -25,12 +25,12 @@ describe('EmptyBlockHint', () => {
     expect(render(<EmptyBlockHint label="Khối" />).container.innerHTML).toBe('');
   });
 
-  it('editor ⇒ khung gợi ý "{nhãn} — thêm nội dung ở bảng bên phải"', () => {
+  it('editor ⇒ khung gợi ý "{nhãn} — bấm Cài đặt để thêm nội dung"', () => {
     const { getByRole } = render(
       <RenderContextProvider value={{ editing: true }}>
         <EmptyBlockHint label="Ảnh và chữ" />
       </RenderContextProvider>,
     );
-    expect(getByRole('note').textContent).toBe('Ảnh và chữ — thêm nội dung ở bảng bên phải');
+    expect(getByRole('note').textContent).toBe('Ảnh và chữ — bấm Cài đặt để thêm nội dung');
   });
 });

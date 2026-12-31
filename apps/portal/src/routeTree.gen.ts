@@ -19,6 +19,7 @@ import { Route as AuthenticatedShopsNewRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedShopsShopIdIndexRouteImport } from './routes/_authenticated.shops.$shopId.index'
 import { Route as AuthenticatedShopsShopIdServicesRouteImport } from './routes/_authenticated.shops.$shopId.services'
 import { Route as AuthenticatedShopsShopIdWebsiteIndexRouteImport } from './routes/_authenticated.shops.$shopId.website.index'
+import { Route as AuthenticatedShopsShopIdWebsiteHistoryRouteImport } from './routes/_authenticated.shops.$shopId.website.history'
 import { Route as AuthenticatedShopsShopIdWebsiteMenuRouteImport } from './routes/_authenticated.shops.$shopId.website.menu'
 import { Route as AuthenticatedShopsShopIdWebsitePagesPageIdRouteImport } from './routes/_authenticated.shops.$shopId.website.pages.$pageId'
 
@@ -75,6 +76,12 @@ const AuthenticatedShopsShopIdWebsiteIndexRoute =
     path: '/website/',
     getParentRoute: () => AuthenticatedShopsShopIdRoute,
   } as any)
+const AuthenticatedShopsShopIdWebsiteHistoryRoute =
+  AuthenticatedShopsShopIdWebsiteHistoryRouteImport.update({
+    id: '/website/history',
+    path: '/website/history',
+    getParentRoute: () => AuthenticatedShopsShopIdRoute,
+  } as any)
 const AuthenticatedShopsShopIdWebsiteMenuRoute =
   AuthenticatedShopsShopIdWebsiteMenuRouteImport.update({
     id: '/website/menu',
@@ -97,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/shops/': typeof AuthenticatedShopsIndexRoute
   '/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/shops/$shopId/': typeof AuthenticatedShopsShopIdIndexRoute
+  '/shops/$shopId/website/history': typeof AuthenticatedShopsShopIdWebsiteHistoryRoute
   '/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/shops/$shopId/website/': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
   '/shops/$shopId/website/pages/$pageId': typeof AuthenticatedShopsShopIdWebsitePagesPageIdRoute
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/shops': typeof AuthenticatedShopsIndexRoute
   '/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/shops/$shopId': typeof AuthenticatedShopsShopIdIndexRoute
+  '/shops/$shopId/website/history': typeof AuthenticatedShopsShopIdWebsiteHistoryRoute
   '/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/shops/$shopId/website': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
   '/shops/$shopId/website/pages/$pageId': typeof AuthenticatedShopsShopIdWebsitePagesPageIdRoute
@@ -124,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/shops/': typeof AuthenticatedShopsIndexRoute
   '/_authenticated/shops/$shopId/services': typeof AuthenticatedShopsShopIdServicesRoute
   '/_authenticated/shops/$shopId/': typeof AuthenticatedShopsShopIdIndexRoute
+  '/_authenticated/shops/$shopId/website/history': typeof AuthenticatedShopsShopIdWebsiteHistoryRoute
   '/_authenticated/shops/$shopId/website/menu': typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   '/_authenticated/shops/$shopId/website/': typeof AuthenticatedShopsShopIdWebsiteIndexRoute
   '/_authenticated/shops/$shopId/website/pages/$pageId': typeof AuthenticatedShopsShopIdWebsitePagesPageIdRoute
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/shops/'
     | '/shops/$shopId/services'
     | '/shops/$shopId/'
+    | '/shops/$shopId/website/history'
     | '/shops/$shopId/website/menu'
     | '/shops/$shopId/website/'
     | '/shops/$shopId/website/pages/$pageId'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/shops'
     | '/shops/$shopId/services'
     | '/shops/$shopId'
+    | '/shops/$shopId/website/history'
     | '/shops/$shopId/website/menu'
     | '/shops/$shopId/website'
     | '/shops/$shopId/website/pages/$pageId'
@@ -165,6 +177,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shops/'
     | '/_authenticated/shops/$shopId/services'
     | '/_authenticated/shops/$shopId/'
+    | '/_authenticated/shops/$shopId/website/history'
     | '/_authenticated/shops/$shopId/website/menu'
     | '/_authenticated/shops/$shopId/website/'
     | '/_authenticated/shops/$shopId/website/pages/$pageId'
@@ -249,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopsShopIdWebsiteIndexRouteImport
       parentRoute: typeof AuthenticatedShopsShopIdRoute
     }
+    '/_authenticated/shops/$shopId/website/history': {
+      id: '/_authenticated/shops/$shopId/website/history'
+      path: '/website/history'
+      fullPath: '/shops/$shopId/website/history'
+      preLoaderRoute: typeof AuthenticatedShopsShopIdWebsiteHistoryRouteImport
+      parentRoute: typeof AuthenticatedShopsShopIdRoute
+    }
     '/_authenticated/shops/$shopId/website/menu': {
       id: '/_authenticated/shops/$shopId/website/menu'
       path: '/website/menu'
@@ -269,6 +289,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedShopsShopIdRouteChildren {
   AuthenticatedShopsShopIdServicesRoute: typeof AuthenticatedShopsShopIdServicesRoute
   AuthenticatedShopsShopIdIndexRoute: typeof AuthenticatedShopsShopIdIndexRoute
+  AuthenticatedShopsShopIdWebsiteHistoryRoute: typeof AuthenticatedShopsShopIdWebsiteHistoryRoute
   AuthenticatedShopsShopIdWebsiteMenuRoute: typeof AuthenticatedShopsShopIdWebsiteMenuRoute
   AuthenticatedShopsShopIdWebsiteIndexRoute: typeof AuthenticatedShopsShopIdWebsiteIndexRoute
   AuthenticatedShopsShopIdWebsitePagesPageIdRoute: typeof AuthenticatedShopsShopIdWebsitePagesPageIdRoute
@@ -279,6 +300,8 @@ const AuthenticatedShopsShopIdRouteChildren: AuthenticatedShopsShopIdRouteChildr
     AuthenticatedShopsShopIdServicesRoute:
       AuthenticatedShopsShopIdServicesRoute,
     AuthenticatedShopsShopIdIndexRoute: AuthenticatedShopsShopIdIndexRoute,
+    AuthenticatedShopsShopIdWebsiteHistoryRoute:
+      AuthenticatedShopsShopIdWebsiteHistoryRoute,
     AuthenticatedShopsShopIdWebsiteMenuRoute:
       AuthenticatedShopsShopIdWebsiteMenuRoute,
     AuthenticatedShopsShopIdWebsiteIndexRoute:

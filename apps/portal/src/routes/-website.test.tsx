@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getListShopsQueryKey, type PageDto, type ShopSummaryDto, type WebsiteDto } from '@vsite/api-sdk';
@@ -66,20 +66,20 @@ const notFound = () =>
   HttpResponse.json({ status: 404, title: 'x', error_code: 'WEBSITE_NOT_FOUND' }, { status: 404 });
 
 describe('Website — quyền (R4)', () => {
-  it('Owner thấy link Website ở màn shop', async () => {
+  it('Owner thấy mục Trang (website) ở menu trái', async () => {
     asRole('Owner');
     renderApp('/shops/shop-1');
-    expect(await screen.findByRole('link', { name: 'Website' })).toHaveAttribute('href', '/shops/shop-1/website');
+    expect(await screen.findByRole('link', { name: 'Trang' })).toHaveAttribute('href', '/shops/shop-1/website');
   });
 
-  it('Manager không thấy link Website', async () => {
+  it('Manager không thấy mục Trang (website)', async () => {
     asRole('Manager');
     const { queryClient } = renderApp('/shops/shop-1');
     // Link phụ thuộc roleCode từ listShops — chờ query đó về rồi mới khẳng định vắng mặt.
     await waitFor(() => {
       expect(queryClient.getQueryState(getListShopsQueryKey())?.status).toBe('success');
     });
-    expect(screen.queryByRole('link', { name: 'Website' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Trang' })).not.toBeInTheDocument();
   });
 
   it('Manager mở thẳng URL → "Chỉ chủ shop", không gọi API website', async () => {
@@ -103,7 +103,7 @@ describe('Website — quyền (R4)', () => {
 });
 
 describe('Website — lối vào màn Menu (WEBSITE-007 F4)', () => {
-  it('Owner: tổng quan có link "Sắp menu" → mở màn Menu', async () => {
+  it('Owner: menu trái có mục Menu → mở màn Menu', async () => {
     asRole('Owner');
     server.use(
       http.get('*/api/shops/:shopId/website', () => HttpResponse.json(website)),
@@ -119,7 +119,7 @@ describe('Website — lối vào màn Menu (WEBSITE-007 F4)', () => {
     );
     renderApp('/shops/shop-1/website');
 
-    const link = await screen.findByRole('link', { name: 'Sắp menu' });
+    const link = await screen.findByRole('link', { name: 'Menu' });
     expect(link).toHaveAttribute('href', '/shops/shop-1/website/menu');
     fireEvent.click(link);
 
@@ -141,7 +141,7 @@ describe('Website — lối vào màn Menu (WEBSITE-007 F4)', () => {
     unmount();
     dirty = false;
     renderApp('/shops/shop-1/website');
-    await screen.findByRole('link', { name: 'Sắp menu' });
+    await screen.findByRole('link', { name: 'Menu' });
     await waitFor(() => { expect(screen.queryByText('Menu có thay đổi chưa publish')).not.toBeInTheDocument(); });
   });
 
@@ -296,12 +296,11 @@ describe('Website — trạng thái xuất bản', () => {
     );
   }
 
-  it('Draft chưa xuất bản → "Chưa xuất bản", không có link Mở site, có nút Xuất bản + "Chưa có bản nào"', async () => {
+  it('Draft chưa xuất bản → "Chưa xuất bản", không có link Mở site, có nút Xuất bản', async () => {
     serve(website, []);
     renderApp('/shops/shop-1/website');
     expect(await screen.findByText('Chưa xuất bản')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeInTheDocument();
-    expect(await screen.findByText('Chưa có bản nào')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mở site' })).not.toBeInTheDocument();
   });
 
@@ -309,7 +308,7 @@ describe('Website — trạng thái xuất bản', () => {
     serve({ ...website, status: 'Published', currentPublicationId: 'pub-2' });
     renderApp('/shops/shop-1/website');
     expect(await screen.findByText('Đang chạy bản v2')).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: 'Mở site' });
+    const link = await screen.findByRole('link', { name: 'Mở site' });
     expect(link).toHaveAttribute('href', 'http://spa-abc.vsite.local:3000');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
@@ -388,8 +387,11 @@ describe('Website — trạng thái xuất bản', () => {
     );
     renderApp('/shops/shop-1/website');
     expect(await screen.findByText('Đang chạy bản v2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Lịch sử xuất bản' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Quay về bản này' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận quay về' }));
+    await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+    fireEvent.click(screen.getByRole('link', { name: 'Trang' }));
     expect(await screen.findByText('Đang chạy bản v1')).toBeInTheDocument();
   });
 
@@ -410,13 +412,49 @@ describe('Website — trạng thái xuất bản', () => {
         return HttpResponse.json(publications[1]);
       }),
     );
-    renderApp('/shops/shop-1/website');
-    expect(await screen.findByText('Đang chạy bản v2')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeEnabled();
+    const { router } = renderApp('/shops/shop-1/website/history');
     fireEvent.click(await screen.findByRole('button', { name: 'Quay về bản này' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận quay về' }));
-    await waitFor(() => { expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeDisabled(); });
+    await screen.findByRole('button', { name: 'Đang quay về...' });
+    // Dialog không đóng được khi đang chạy, nhưng nút Back của trình duyệt vẫn rời được màn.
+    act(() => { void router.navigate({ to: '/shops/$shopId/website', params: { shopId: 'shop-1' } }); });
+    expect(await screen.findByText('Đang chạy bản v2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeDisabled();
     release();
     await waitFor(() => { expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeEnabled(); });
+  });
+});
+
+describe('Website — màn Lịch sử xuất bản (WEBSITE-016 T4)', () => {
+  it('Owner thấy danh sách bản', async () => {
+    asRole('Owner');
+    server.use(
+      http.get('*/api/shops/:shopId/website', () => HttpResponse.json(website)),
+      http.get('*/api/shops/:shopId/website/publications', () =>
+        HttpResponse.json([
+          { id: 'pub-1', version: 1, publishedAt: '2026-10-20T10:00:00Z', publishedByUserId: null, note: 'Bản đầu', isCurrent: true },
+        ]),
+      ),
+    );
+    renderApp('/shops/shop-1/website/history');
+    expect(await screen.findByRole('heading', { name: 'Lịch sử xuất bản' })).toBeInTheDocument();
+    expect(await screen.findByText('Bản đầu')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lịch sử xuất bản' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('Manager mở thẳng URL → "Chỉ chủ shop", không gọi API website', async () => {
+    asRole('Manager');
+    let calls = 0;
+    const count = () => {
+      calls += 1;
+      return HttpResponse.json([]);
+    };
+    server.use(
+      http.get('*/api/shops/:shopId/website/publications', count),
+      http.get('*/api/shops/:shopId/website', count),
+    );
+    renderApp('/shops/shop-1/website/history');
+    expect(await screen.findByText(/Chỉ chủ shop/)).toBeInTheDocument();
+    expect(calls).toBe(0);
   });
 });

@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { Button } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
-import { useGetNavigation, useGetShop, useGetWebsite, useListPages } from '@vsite/api-sdk';
-import { createResolveUrl, matchSiteUrl, resolveNavigation, type NavigationInputItem, type SitePageRef, type SiteUrlOptions } from '@vsite/builder-components';
+import { matchSiteUrl, type SiteUrlOptions } from '@vsite/builder-components';
 import {
   decorateWithAnchor,
   RenderContextProvider,
@@ -16,9 +15,7 @@ import { themeStyle } from '@vsite/theme-engine';
 import { getErrorMessage } from '../../lib/error-messages';
 import { usePreviewPage } from '../../hooks/use-preview-page';
 import { useOwnerBindingData } from '../../hooks/use-owner-binding-data';
-
-/** G5 — chuỗi ảo, không phải route thật của Portal: lớp phủ không đổi URL trình duyệt. */
-export const PREVIEW_BASE = '/__preview';
+import { useSiteChrome } from '../../hooks/use-site-chrome';
 
 type Notice = 'disabled' | 'systemMissing' | 'deleted';
 
@@ -27,24 +24,6 @@ const NOTICE_TEXT: Record<Notice, string> = {
   systemMissing: 'Trang hệ thống này chưa được tạo — khách sẽ thấy trang 404',
   deleted: 'Liên kết trỏ tới trang đã xoá',
 };
-
-/** DTO nháp dùng `null` cho label/url; `NavigationInputItem` dùng thiếu-field. */
-interface DraftNavItem {
-  key: string;
-  label: string | null;
-  url: string | null;
-  hidden: boolean;
-  children?: readonly DraftNavItem[];
-}
-function toInput(item: DraftNavItem): NavigationInputItem {
-  return {
-    key: item.key,
-    label: item.label,
-    ...(item.url !== null && { url: item.url }),
-    hidden: item.hidden,
-    children: (item.children ?? []).map(toInput),
-  };
-}
 
 /** Một "màn" đang xem: trang nào + (nếu là NotFound do link hỏng) lý do. */
 interface View {
@@ -68,17 +47,11 @@ export function SitePreview({
   store: EditorStore;
   onClose: () => void;
 }) {
-  const websiteQuery = useGetWebsite(shopId, { query: { retry: false, staleTime: 0 } });
-  const pagesQuery = useListPages(shopId, { query: { retry: false, staleTime: 0 } });
-  const shopQuery = useGetShop(shopId);
-  // Menu chỉ trang trí khung: lỗi/chưa tải ⇒ không có menu, không chặn preview.
-  const navigationQuery = useGetNavigation(shopId, { query: { retry: false, staleTime: 0 } });
+  const { chrome, pages, urlOptions, error: loadError, refetch } = useSiteChrome(shopId);
   const themeDraft = useStore(store, (s) => s.themeDraft);
 
   const [history, setHistory] = useState<View[]>([]);
   const [view, setView] = useState<View>({ pageId });
-  // Năm © tính một lần ở client (G6) — không đọc đồng hồ trong lúc render renderer.
-  const [year] = useState(() => new Date().getFullYear());
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -90,32 +63,6 @@ export function SitePreview({
     };
   }, [onClose]);
 
-  const pages = pagesQuery.data;
-  const website = websiteQuery.data;
-  const refs = useMemo<SitePageRef[]>(
-    () => (pages ?? []).map((p) => ({ id: p.id, slug: p.slug, systemType: p.systemType, isEnabled: p.isEnabled })),
-    [pages],
-  );
-  const urlOptions = useMemo<SiteUrlOptions | null>(
-    () =>
-      website
-        ? { basePath: PREVIEW_BASE, locale: website.defaultLocale, defaultLocale: website.defaultLocale, pages: refs }
-        : null,
-    [website, refs],
-  );
-  // R-c: menu nháp (có `hidden`) + chỉ trang đang BẬT ⇒ mục ẩn / mục trỏ trang tắt bị bỏ y như site thật.
-  const navItems = navigationQuery.data?.items;
-  const menuItems = useMemo(
-    () =>
-      urlOptions && navItems
-        ? resolveNavigation(
-            navItems.map(toInput),
-            (pages ?? []).filter((p) => p.isEnabled),
-            createResolveUrl(urlOptions),
-          )
-        : [],
-    [urlOptions, navItems, pages],
-  );
   const notFoundId = pages?.find((p) => p.systemType === 'NotFound')?.id ?? null;
 
   const navigate = (next: View) => {
@@ -166,10 +113,6 @@ export function SitePreview({
     });
   }, []);
 
-  const loadError = websiteQuery.error ?? pagesQuery.error ?? shopQuery.error;
-  const loading = websiteQuery.isPending || pagesQuery.isPending || shopQuery.isPending;
-  const shop = shopQuery.data;
-
   let body: ReactNode;
   if (loadError) {
     body = (
@@ -181,24 +124,18 @@ export function SitePreview({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => {
-            void websiteQuery.refetch();
-            void pagesQuery.refetch();
-            void shopQuery.refetch();
-          }}
+          onClick={refetch}
         >
           Thử lại
         </Button>
       </div>
     );
-  } else if (loading || !urlOptions || !shop) {
+  } else if (!urlOptions || !chrome) {
     body = <p className="p-6 text-muted-foreground">Đang tải trang</p>;
   } else {
-    const homeId = pages?.find((p) => p.isHomePage)?.id ?? website?.homePageId;
-    const homeHref = homeId ? createResolveUrl(urlOptions)({ kind: 'page', pageId: homeId }) : '#';
     body = (
       <div style={themeStyle(themeDraft)}>
-        <SiteLayout shop={{ name: shop.name, logoUrl: shop.logoUrl }} homeHref={homeHref} year={year} menuItems={menuItems}>
+        <SiteLayout {...chrome}>
           <PreviewBody
             key={view.pageId ?? 'none'}
             shopId={shopId}

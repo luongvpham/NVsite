@@ -127,7 +127,7 @@ export function ServiceFormDialog({
   });
 
   return (
-    <Dialog open onClose={onClose} title={service ? 'Sửa dịch vụ' : 'Thêm dịch vụ'} className="max-h-[90vh] w-full max-w-xl overflow-y-auto">
+    <Dialog open onClose={onClose} title={service ? 'Sửa dịch vụ' : 'Thêm dịch vụ'} className="max-w-xl">
       <form
         className="space-y-4"
         noValidate

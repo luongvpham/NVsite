@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Button } from '@vsite/ui';
+import { Globe } from 'lucide-react';
+import { Button, buttonVariants, Card, EmptyState, cn } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
 import {
   getGetWebsiteQueryKey,
@@ -18,7 +19,6 @@ import { useIsRollingBack } from '../../hooks/use-publication-mutations';
 import { getErrorMessage } from '../../lib/error-messages';
 import { shopSiteUrl } from '../../lib/site-url';
 import { PageList } from './page-list';
-import { PublicationHistory } from './publication-history';
 import { PublishDialog } from './publish-dialog';
 
 /**
@@ -49,37 +49,23 @@ export function WebsiteOverview({ shopId }: { shopId: string }) {
   return (
     <div className="space-y-6">
       <PublishStatus shopId={shopId} website={websiteQuery.data} />
-      <div className="flex items-center justify-between gap-3 rounded-md border border-border px-4 py-3">
-        <div>
-          <p className="font-medium text-foreground">Menu</p>
-          <p className="text-sm text-muted-foreground">Sắp xếp các mục trên thanh menu của website (tối đa 3 cấp).</p>
-        </div>
-        <Link
-          to="/shops/$shopId/website/menu"
-          params={{ shopId }}
-          className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
-        >
-          Sắp menu
-        </Link>
-      </div>
       <PageList
         shopId={shopId}
         renderOpenEditor={(page) => (
           <Link
             to="/shops/$shopId/website/pages/$pageId"
             params={{ shopId, pageId: page.id }}
-            className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             Soạn nội dung
           </Link>
         )}
       />
-      <PublicationHistory shopId={shopId} />
     </div>
   );
 }
 
-/** Khối trạng thái xuất bản: nhãn, nút Xuất bản (dialog F3), link "Mở site". */
+/** Khối trạng thái xuất bản: nhãn, nút Xuất bản (dialog F3), còn link "Mở site" nằm ở thanh trên (`OpenSiteLink`). */
 function PublishStatus({ shopId, website }: { shopId: string; website: WebsiteDto }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const shopQuery = useGetShop(shopId);
@@ -92,43 +78,34 @@ function PublishStatus({ shopId, website }: { shopId: string; website: WebsiteDt
   const currentVersion = publicationsQuery.data?.find((p) => p.id === website.currentPublicationId)?.version;
 
   let label: string;
+  let dotColor = 'bg-muted-foreground';
   if (website.status === WebsiteStatus.Suspended) {
     // R8: vẫn xuất bản được, nhưng phải nói rõ site công khai đang không hiển thị.
     label = 'Đang bị đình chỉ — site công khai không hiển thị nội dung';
+    dotColor = 'bg-destructive';
   } else if (website.status === WebsiteStatus.Published && hasPublication) {
     label = currentVersion === undefined ? 'Đã xuất bản' : `Đang chạy bản v${String(currentVersion)}`;
+    dotColor = 'bg-success';
   } else {
     label = 'Chưa xuất bản';
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-border px-4 py-3">
-      <div>
-        <p className="font-medium text-foreground">{label}</p>
+    <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5">
+      <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', dotColor)} />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-foreground">{label}</p>
         {menuDirty && <p className="text-sm text-muted-foreground">Menu có thay đổi chưa publish</p>}
       </div>
-      <div className="flex items-center gap-2">
-        {siteUrl && hasPublication && (
-          <a
-            href={siteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
-          >
-            Mở site
-          </a>
-        )}
-        <Button
-          type="button"
-          size="sm"
-          disabled={isRollingBack}
-          onClick={() => {
-            setDialogOpen(true);
-          }}
-        >
-          Xuất bản
-        </Button>
-      </div>
+      <Button
+        type="button"
+        disabled={isRollingBack}
+        onClick={() => {
+          setDialogOpen(true);
+        }}
+      >
+        Xuất bản
+      </Button>
       <PublishDialog
         shopId={shopId}
         open={dialogOpen}
@@ -137,7 +114,7 @@ function PublishStatus({ shopId, website }: { shopId: string; website: WebsiteDt
         // "Mở site" ngay, không chờ getWebsite refetch (S6).
         siteUrl={siteUrl}
       />
-    </div>
+    </Card>
   );
 }
 
@@ -164,21 +141,28 @@ function CreateWebsitePanel({ shopId }: { shopId: string }) {
   const showError = createMutation.isError && errorCode !== 'WEBSITE_ALREADY_EXISTS';
 
   return (
-    <div className="space-y-3 rounded-md border border-dashed border-border p-6 text-center">
-      <p className="text-foreground">Shop này chưa có website.</p>
-      <p className="text-sm text-muted-foreground">
-        Tạo website để có trang chủ, trang Liên hệ và trang Không tìm thấy dựng sẵn, rồi bắt đầu thêm nội dung.
-      </p>
-      {showError && (
-        <p role="alert" className="text-sm text-destructive">
-          {getErrorMessage(errorCode)}
-        </p>
-      )}
-      <Button type="button" disabled={createMutation.isPending} onClick={() => {
-          createMutation.mutate({ shopId });
-        }}>
-        {createMutation.isPending ? 'Đang tạo...' : 'Tạo website'}
-      </Button>
-    </div>
+    <EmptyState
+      icon={<Globe />}
+      title="Shop này chưa có website."
+      description="Tạo website để có trang chủ, trang Liên hệ và trang Không tìm thấy dựng sẵn, rồi bắt đầu thêm nội dung."
+      action={
+        <div className="space-y-3">
+          {showError && (
+            <p role="alert" className="text-sm text-destructive">
+              {getErrorMessage(errorCode)}
+            </p>
+          )}
+          <Button
+            type="button"
+            disabled={createMutation.isPending}
+            onClick={() => {
+              createMutation.mutate({ shopId });
+            }}
+          >
+            {createMutation.isPending ? 'Đang tạo...' : 'Tạo website'}
+          </Button>
+        </div>
+      }
+    />
   );
 }

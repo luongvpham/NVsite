@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import type { LogoStripProps } from '../../generated/component-types';
 import { useRenderContext } from '../context';
 import { BlockHeader, BlockShell, Carousel, cx, Media, SURFACE_FRAME, Text } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText, useInlineEdit, useItemAttrs } from '../shared/editable';
 
 type Item = NonNullable<LogoStripProps['items']>[number];
 
@@ -19,9 +21,11 @@ export default function LogoStrip01({ heading, intro, items, imageSize, rows, au
   const ctx = useRenderContext();
   const shell = shellOf(props);
   const header = <BlockHeader heading={heading} intro={intro} />;
-  const all = items ?? [];
+  const visible = (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => ctx.editing || hasContent(item));
 
-  if (!all.some(hasContent)) {
+  if (visible.length === 0) {
     return (
       <EditorOnlyShell shell={shell}>
         {header}
@@ -31,7 +35,6 @@ export default function LogoStrip01({ heading, intro, items, imageSize, rows, au
   }
 
   const large = imageSize === 'large';
-  const visible = ctx.editing ? all : all.filter(hasContent);
   return (
     <BlockShell {...shell}>
       {header}
@@ -41,8 +44,8 @@ export default function LogoStrip01({ heading, intro, items, imageSize, rows, au
         rows={rows === '2' ? 2 : 1}
         autoplay={autoplay}
       >
-        {visible.map((item, i) => (
-          <Cell key={i} item={item} position={i + 1} large={large} />
+        {visible.map(({ item, index }, i) => (
+          <Cell key={i} item={item} index={index} position={i + 1} large={large} />
         ))}
       </Carousel>
     </BlockShell>
@@ -53,22 +56,30 @@ export default function LogoStrip01({ heading, intro, items, imageSize, rows, au
 const LOGO_CELL =
   'flex h-28 items-center justify-center bg-vs-surface p-(--vs-stack-sm) [box-shadow:0_0_0_1px_var(--vs-color-border,#e5e7eb)] @3xl:h-32 @3xl:p-(--vs-stack-md)';
 
-function Cell({ item, position, large }: { item: Item; position: number; large: boolean }) {
+function Cell({ item, index, position, large }: { item: Item; index: number; position: number; large: boolean }) {
   const ctx = useRenderContext();
+  const inline = useInlineEdit();
+  const itemAttrs = useItemAttrs();
+  const path = `items.${String(index)}`;
   const alt = item.name?.trim() || item.image?.alt?.trim() || '';
   const image = item.image?.imageId ? { ...item.image, alt } : undefined;
   const cell = large ? 'block' : LOGO_CELL;
-  const body = large ? <BannerBody image={image} name={alt} /> : <LogoBody image={image} name={alt} />;
+  // Tên hiện thành chữ chỉ khi chưa có ảnh; chữ lấy từ `image.alt` thì không phải `name` nên không gắn chỗ sửa.
+  const label =
+    inline && item.name?.trim() ? <EditableText path={`${path}.name`} value={item.name} /> : alt;
+  const bodyProps = { image, name: alt, label, edit: `${path}.image` };
+  const body = large ? <BannerBody {...bodyProps} /> : <LogoBody {...bodyProps} />;
 
   if (!item.link) {
     return (
-      <div className={cell} style={SURFACE_FRAME}>
+      <div {...itemAttrs(index)} className={cell} style={SURFACE_FRAME}>
         {body}
       </div>
     );
   }
   return (
     <a
+      {...itemAttrs(index)}
       href={ctx.resolveUrl(item.link)}
       aria-label={alt ? undefined : `Liên kết ${String(position)}`}
       className={cx(
@@ -85,30 +96,33 @@ function Cell({ item, position, large }: { item: Item; position: number; large: 
 interface BodyProps {
   image: Item['image'];
   name: string;
+  /** `name` để hiện (có thể mang chỗ sửa). */
+  label: ReactNode;
+  edit: string;
 }
 
 /** Không ảnh, không tên chỉ xảy ra trong editor ⇒ `Media` vẽ ô giữ chỗ. */
-function LogoBody({ image, name }: BodyProps) {
-  if (!image && name) return <CellName>{name}</CellName>;
+function LogoBody({ image, name, label, edit }: BodyProps) {
+  if (!image && name) return <CellName>{label}</CellName>;
   return (
     <div className="relative h-full w-full">
-      <Media image={image} preset={PRESET} ratio="fill" fit="contain" />
+      <Media image={image} preset={PRESET} ratio="fill" fit="contain" edit={edit} />
     </div>
   );
 }
 
-function BannerBody({ image, name }: BodyProps) {
+function BannerBody({ image, name, label, edit }: BodyProps) {
   if (!image && name) {
     return (
       <div className="flex aspect-3/1 items-center justify-center rounded-vs bg-vs-surface p-(--vs-stack-md)">
-        <CellName>{name}</CellName>
+        <CellName>{label}</CellName>
       </div>
     );
   }
-  return <Media image={image} preset={PRESET} ratio="3/1" />;
+  return <Media image={image} preset={PRESET} ratio="3/1" edit={edit} />;
 }
 
-function CellName({ children }: { children: string }) {
+function CellName({ children }: { children: ReactNode }) {
   return (
     <div className="line-clamp-3 text-center font-medium wrap-anywhere">
       <Text as="span" size="small">

@@ -238,15 +238,17 @@ describe('bấm nút', () => {
 });
 
 describe('layout _authenticated', () => {
-  it('header có nút "Job nền" khi token có role PlatformAdmin, và không có khi thiếu', async () => {
+  it('menu tài khoản có nút "Job nền" khi token có role PlatformAdmin, và không có khi thiếu', async () => {
     useSessionStore.getState().setSession({ accessToken: adminToken() });
     server.use(http.get('/api/shops', () => HttpResponse.json([])));
     const { unmount } = renderApp('/shops');
+    fireEvent.click(await screen.findByRole('button', { name: 'Tài khoản' }));
     expect(await screen.findByRole('button', BUTTON)).toBeInTheDocument();
     unmount();
 
     useSessionStore.getState().setSession({ accessToken: jwt({}) });
     renderApp('/shops');
+    fireEvent.click(await screen.findByRole('button', { name: 'Tài khoản' }));
     await screen.findByRole('button', { name: 'Đăng xuất' });
     expect(screen.queryByRole('button', BUTTON)).not.toBeInTheDocument();
   });

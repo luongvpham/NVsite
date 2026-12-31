@@ -12,3 +12,76 @@
    có CSS tương ứng). */
 @source '../../../../packages/ui/src';
 @source '../../../../packages/builder-components/src';
+
+/*
+ * Màu, phông, bóng riêng của chrome Portal (WEBSITE-016, phương án A). Chỉ ghi đè ở đây — `colorTokens` của theme-engine
+ * dùng chung với apps/web nên không sửa ở đó. Khối trong canvas editor dùng biến `--vs-*` của shop, không ăn bảng này.
+ */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --color-canvas: #f5f7f7; /* nền sau các tấm trắng */
+  --color-background: #ffffff;
+  --color-foreground: #14211f;
+  --color-muted: #eef2f1;
+  --color-muted-foreground: #566461;
+  --color-border: #dfe5e4;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #e3f1ef; /* mục đang mở trong menu, vùng được chọn */
+  --color-accent-foreground: #0f5f59;
+  --color-destructive: #b91c1c;
+  --color-success: #14603a;
+  --color-success-soft: #dff3e6;
+  --color-warning: #7c4a03;
+  --color-warning-soft: #fdf0d5;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+  }
+}
+
+/*
+ * Chỗ sửa trực tiếp trên trang đang dựng (#136). Ở đây chứ không ở component: `data-vs-edit` chỉ có trong editor, và viền là
+ * của Portal chứ không phải của trang. `outline` không đẩy bố cục.
+ */
+@layer components {
+  [data-canvas-surface] [data-vs-edit] {
+    cursor: text;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  /* Ảnh, icon, nút: bấm để thay chứ không gõ. */
+  [data-canvas-surface] :is(img, svg, a, div:not([data-vs-prose]), span:empty:not([data-vs-placeholder]))[data-vs-edit] {
+    cursor: pointer;
+  }
+  /* Ô icon còn trống: luôn thấy viền, không thì không biết có chỗ để bấm. */
+  [data-canvas-surface] span:empty:not([data-vs-placeholder])[data-vs-edit] {
+    outline: 1px dashed color-mix(in srgb, var(--color-primary) 50%, transparent);
+  }
+  /* Ô ảnh còn trống. Chữ ở đây chứ không ở khối: nó là của Portal. */
+  [data-canvas-surface] [data-vs-media-placeholder][data-vs-edit] {
+    display: grid;
+    place-items: center;
+    outline: 1px dashed color-mix(in srgb, var(--color-primary) 50%, transparent);
+    outline-offset: -1px;
+  }
+  [data-canvas-surface] [data-vs-media-placeholder][data-vs-edit]::after {
+    content: 'Bấm để chọn ảnh';
+    padding: 0.5rem;
+    text-align: center;
+    font: 500 0.8125rem/1.3 var(--font-sans, system-ui);
+    color: var(--color-muted-foreground);
+  }
+  [data-canvas-surface] [data-vs-edit]:hover {
+    outline: 2px dashed color-mix(in srgb, var(--color-primary) 65%, transparent);
+  }
+  [data-canvas-surface] [data-vs-edit][contenteditable],
+  [data-inline-host] {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}

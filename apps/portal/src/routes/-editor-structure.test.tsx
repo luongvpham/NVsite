@@ -1,11 +1,14 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { componentManifests } from '@vsite/builder-components';
+import { friendlyDescription } from '../lib/block-label';
 import { useSessionStore } from '../stores/session-store';
 import {
   canvasNodeIds,
   nodeEl,
   openFixture,
+  openLibrary,
+  openPanel,
   topLevelIds,
   validEmptyHome,
   validHome,
@@ -16,7 +19,11 @@ afterEach(() => {
   useSessionStore.getState().clearSession();
 });
 
-const palette = () => screen.getByRole('region', { name: 'Thêm khối' });
+/** Thư viện khối — đóng mặc định và tự đóng sau khi thêm (WEBSITE-016), nên mở lại khi cần. */
+function palette() {
+  if (screen.queryByRole('region', { name: 'Thêm khối' }) === null) openLibrary();
+  return screen.getByRole('region', { name: 'Thêm khối' });
+}
 const addButton = (name: string) => within(palette()).getByRole('button', { name: `Thêm ${name}` });
 
 /** Id node xuất hiện trên canvas sau `act` mà trước đó chưa có. */
@@ -42,13 +49,13 @@ describe('Palette + thêm khối (F7)', () => {
     for (const manifest of componentManifests.filter((m) => (m.allowedInPageKinds as readonly string[]).includes('Composable'))) {
       for (const variant of manifest.variants) {
         const button = addButton(`${manifest.label} — ${variant.label}`);
-        expect(button).toHaveAccessibleDescription(variant.description);
-        expect(within(palette()).getByText(variant.description)).toBeVisible();
+        const description = friendlyDescription(manifest.type, variant.description);
+        expect(button).toHaveAccessibleDescription(description);
       }
     }
   });
 
-  it('trang rỗng: thêm Hero → xuất hiện trên canvas, được chọn, Inspector mở', async () => {
+  it('trang rỗng: thêm Hero → xuất hiện trên canvas, được chọn, bảng thuộc tính trỏ đúng khối', async () => {
     openFixture(validEmptyHome);
     await screen.findByText(/Trang trống/);
 
@@ -58,8 +65,9 @@ describe('Palette + thêm khối (F7)', () => {
     expect(id).toMatch(/^c_[A-Za-z0-9_-]{8}$/);
     expect(nodeEl(id as string)).toHaveAttribute('data-selected', 'true');
     expect(screen.queryByText(/Trang trống/)).not.toBeInTheDocument();
+    openPanel();
     expect(
-      within(screen.getByRole('complementary', { name: 'Thuộc tính khối' })).getByRole('heading', { name: /Hero/ }),
+      within(screen.getByRole('complementary', { name: 'Thuộc tính khối' })).getByRole('heading', { name: 'Banner đầu trang' }),
     ).toBeInTheDocument();
   });
 
@@ -121,6 +129,7 @@ describe('Palette + thêm khối (F7)', () => {
 
     expect(topLevelIds()).toHaveLength(0);
     expect(screen.getByText(/Trang trống/)).toBeInTheDocument();
+    openPanel();
     expect(screen.getByText(/Chọn một khối trên trang/)).toBeInTheDocument();
   });
 
@@ -129,6 +138,9 @@ describe('Palette + thêm khối (F7)', () => {
     await screen.findByText('Liên hệ với chúng tôi');
 
     expect(screen.queryByRole('region', { name: 'Thêm khối' })).not.toBeInTheDocument();
+    // Không có đường nào mở thư viện: nút ở thanh trên lẫn dấu + ở mép khối.
+    fireEvent.click(nodeEl('c_cont1'));
+    expect(screen.queryByRole('button', { name: /Thêm khối/ })).not.toBeInTheDocument();
   });
 });
 
@@ -202,6 +214,7 @@ describe('Xoá khối (F7)', () => {
     fireEvent.click(action('Xoá khối'));
 
     expect(topLevelIds()).toEqual(['c_hero1', 'c_sect1', 'c_gall1']);
+    openPanel();
     expect(screen.getByText(/Chọn một khối trên trang/)).toBeInTheDocument();
   });
 
@@ -232,6 +245,7 @@ describe('Xoá khối (F7)', () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
     const input = screen.getByDisplayValue('Chào mừng');
     input.focus();
 
@@ -265,7 +279,7 @@ describe('Xoá khối (F7)', () => {
     expect(nodeEl(id as string)).not.toHaveAttribute('data-selected');
 
     const hint = within(nodeEl(id as string)).getByRole('note');
-    expect(hint).toHaveTextContent(`${label} — thêm nội dung ở bảng bên phải`);
+    expect(hint).toHaveTextContent(`${label} — bấm Cài đặt để thêm nội dung`);
     fireEvent.click(hint);
     expect(nodeEl(id as string)).toHaveAttribute('data-selected', 'true');
 

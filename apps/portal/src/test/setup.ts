@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import '@vsite/ui/src/testing/jsdom-radix';
 import { configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './msw-server';
@@ -27,6 +28,9 @@ if (typeof window.PointerEvent === 'undefined') {
   }
   window.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
 }
+
+// jsdom không đo được vùng chọn — Lexical đo con trỏ để cuộn tới chỗ đang gõ (sửa chữ ngay trên trang, WEBSITE-016).
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' });

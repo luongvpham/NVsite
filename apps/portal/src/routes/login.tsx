@@ -5,6 +5,7 @@ import { Button } from '@vsite/ui';
 import { loginBody, useLogin, type LoginRequest } from '@vsite/api-sdk';
 import { getErrorCode } from '@vsite/shared';
 import { FormField } from '../components/form-field';
+import { AuthLayout } from '../components/shell/auth-layout';
 import { getErrorMessage } from '../lib/error-messages';
 import { useSessionStore } from '../stores/session-store';
 
@@ -42,8 +43,17 @@ function LoginPage() {
   });
 
   return (
-    <main className="mx-auto mt-16 max-w-sm p-6">
-      <h1 className="text-xl font-semibold text-foreground">Đăng nhập</h1>
+    <AuthLayout
+      title="Đăng nhập"
+      footer={
+        <p>
+          Chưa có tài khoản?{' '}
+          <Link to="/register" className="font-semibold text-primary underline">
+            Đăng ký
+          </Link>
+        </p>
+      }
+    >
       <form
         className="mt-6 space-y-4"
         onSubmit={(event) => {
@@ -76,12 +86,6 @@ function LoginPage() {
           {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </Button>
       </form>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Chưa có tài khoản?{' '}
-        <Link to="/register" className="text-primary underline">
-          Đăng ký
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

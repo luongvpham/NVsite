@@ -1,8 +1,6 @@
-import { createFileRoute, Link, Outlet, redirect, useNavigate } from '@tanstack/react-router';
-import { Button } from '@vsite/ui';
-import { logout, waitForPendingRefresh } from '@vsite/api-sdk';
-import { JobsDashboardButton } from '../components/jobs-dashboard-button';
-import { ensureSession, useSessionStore } from '../stores/session-store';
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { AppShell } from '../components/shell/app-shell';
+import { ensureSession } from '../stores/session-store';
 
 /**
  * Layout route dùng chung + route guard cho toàn bộ Portal sau đăng nhập
@@ -22,38 +20,9 @@ export const Route = createFileRoute('/_authenticated')({
 });
 
 function AuthenticatedLayout() {
-  const navigate = useNavigate();
-  const clearSession = useSessionStore((state) => state.clearSession);
-
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <div className="flex items-center gap-4">
-          <Link to="/shops" className="font-semibold text-foreground">
-            vsite portal
-          </Link>
-        </div>
-        <div className="flex items-center gap-3">
-          <JobsDashboardButton />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              // Thoát phía FE NGAY — không chờ mạng, nên server treo cũng không kẹt nút (I3).
-              clearSession();
-              void navigate({ to: '/login' });
-              // Rồi thu hồi refresh token + xoá cookie ở BE (#101), SAU khi refresh đang bay (nếu có) xong
-              // (I1). Lỗi mạng/500 chỉ để cookie sống tới hết hạn — chấp nhận, FE đã thoát.
-              void waitForPendingRefresh()
-                .then(() => logout())
-                .catch(() => undefined);
-            }}
-          >
-            Đăng xuất
-          </Button>
-        </div>
-      </header>
+    <AppShell>
       <Outlet />
-    </div>
+    </AppShell>
   );
 }

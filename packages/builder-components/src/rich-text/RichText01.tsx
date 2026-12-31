@@ -3,6 +3,7 @@ import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { useEditAttrs } from '../shared/editable';
 
 /** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
 const BLOCK_LABEL = 'Đoạn văn bản';
@@ -27,6 +28,7 @@ function hasVisibleText(safeHtml: string): boolean {
  */
 export default function RichText01({ content, align, ...props }: RichTextProps) {
   const shell = shellOf(props);
+  const editAttrs = useEditAttrs();
   const safeHtml = content ? sanitizeRichText(content, 'basic') : '';
   if (!hasVisibleText(safeHtml)) {
     return (
@@ -39,7 +41,7 @@ export default function RichText01({ content, align, ...props }: RichTextProps) 
   return (
     <BlockShell {...shell}>
       {/* HTML đã sanitize theo whitelist profile 'basic' (sanitizeRichText) trước khi tới đây. */}
-      <div {...PROSE} className={`${align === 'justify' ? 'text-justify' : 'text-left'} ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      <div {...PROSE} {...editAttrs('content')} className={`${align === 'justify' ? 'text-justify' : 'text-left'} ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeHtml }} />
     </BlockShell>
   );
 }

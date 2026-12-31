@@ -7,7 +7,7 @@ import { RenderContextProvider } from '../context';
 import { logoStripFixtures as fx } from './logo-strip.fixtures';
 import LogoStrip01 from './LogoStrip01';
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 const show = (props: LogoStripProps, editing = false) =>
   render(
@@ -79,14 +79,17 @@ describe('LogoStrip01', () => {
     expect(editor.container.querySelectorAll('[data-vs-media-placeholder]')).toHaveLength(1);
   });
 
-  it.each([
-    ['items trống', fx.empty],
-    ['không mục nào có ảnh hay tên', { heading: 'Không có logo', items: [{}, { name: '  ' }] }],
-  ])('%s: site không render; editor giữ tiêu đề + gợi ý', (_n, props) => {
-    expect(show(props).container.innerHTML).toBe('');
-    const { getByRole } = show(props, true);
+  it('items trống: site không render; editor giữ tiêu đề + gợi ý', () => {
+    expect(show(fx.empty).container.innerHTML).toBe('');
+    const { getByRole } = show(fx.empty, true);
     getByRole('heading', { name: 'Không có logo' });
     expect(getByRole('note').textContent).toBe(HINT);
+  });
+
+  it('không mục nào có ảnh hay tên: site không render; editor vẽ ô giữ chỗ cho từng mục', () => {
+    const props = { heading: 'Không có logo', items: [{}, { name: '  ' }] };
+    expect(show(props).container.innerHTML).toBe('');
+    expect(show(props, true).container.querySelectorAll('[data-vs-media-placeholder]')).toHaveLength(2);
   });
 
   it.each([undefined, 'logo'] as const)('imageSize=%s ⇒ dáng logo', (imageSize) => {

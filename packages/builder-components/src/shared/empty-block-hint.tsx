@@ -16,11 +16,11 @@ export function HintFrame({ children }: { children: ReactNode }) {
 }
 
 /**
- * Khối rỗng (R1): editor (`ctx.editing`) hiện khung gợi ý "{label} — thêm nội dung ở bảng bên phải" để khối có chiều cao,
+ * Khối rỗng (R1): editor (`ctx.editing`) hiện khung gợi ý "{label} — bấm Cài đặt để thêm nội dung" để khối có chiều cao,
  * chọn và xoá được; site công khai trả `null`, không để lại khoảng trống. `label` là nhãn khối người dùng thấy ở palette
  * (`manifest.label`).
  */
 export function EmptyBlockHint({ label }: { label: string }) {
   const ctx = useRenderContext();
-  return ctx.editing ? <HintFrame>{label} — thêm nội dung ở bảng bên phải</HintFrame> : null;
+  return ctx.editing ? <HintFrame>{label} — bấm Cài đặt để thêm nội dung</HintFrame> : null;
 }

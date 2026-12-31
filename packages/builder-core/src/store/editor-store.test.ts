@@ -289,6 +289,19 @@ describe('gộp op update liên tiếp vào một bước undo', () => {
     expect(title(store)).toBe('abc');
   });
 
+  it('thêm/xoá cả một mục của danh sách → mỗi lần một bước, kể cả cùng vị trí', () => {
+    const { store } = setup();
+    const faq = { id: 'c_faq01', type: 'Faq', variant: 'Faq01', props: { items: [{ question: 'A' }, { question: 'B' }, { question: 'C' }] } };
+    store.getState().loadDraft(envelope([faq]), PageKind.Composable);
+    const removeFirst = () => store.getState().dispatch({ type: 'update', nodeId: 'c_faq01', path: ['items', 0], value: undefined });
+    const items = () => store.getState().tree?.children[0]?.props?.items;
+
+    expect([removeFirst(), removeFirst()]).toEqual([{ ok: true }, { ok: true }]);
+    expect(items()).toEqual([{ question: 'C' }]);
+    store.getState().undo();
+    expect(items()).toEqual([{ question: 'B' }, { question: 'C' }]);
+  });
+
   it('khác node hoặc khác path → bước riêng', () => {
     const { store, type } = setup();
     type('c_hero1', ['title'], 'x');

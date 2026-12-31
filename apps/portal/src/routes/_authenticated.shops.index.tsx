@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useListShops } from '@vsite/api-sdk';
+import { ChevronRight, Plus, Store } from 'lucide-react';
+import { ShopStatus, useListShops } from '@vsite/api-sdk';
 import { getErrorCode } from '@vsite/shared';
+import { Badge, buttonVariants, cardClass, cn, EmptyState } from '@vsite/ui';
+import { PageLayout } from '../components/shell/page-layout';
+import { ShopLogo } from '../components/shell/shop-logo';
 import { getErrorMessage } from '../lib/error-messages';
 
 export const Route = createFileRoute('/_authenticated/shops/')({
@@ -19,74 +23,65 @@ const STATUS_LABEL: Record<string, string> = {
   Closed: 'Đã đóng',
 };
 
+/** `roleCode` là chuỗi tự do trong contract — mã lạ thì hiện nguyên. */
+const ROLE_LABEL: Record<string, string> = {
+  Owner: 'Chủ shop',
+  Manager: 'Quản lý',
+};
+
 function ShopListPage() {
   const shopsQuery = useListShops();
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-foreground">Shop của tôi</h1>
-        <Link
-          to="/shops/new"
-          className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-        >
+    <PageLayout
+      title="Shop của tôi"
+      width="list"
+      actions={
+        <Link to="/shops/new" className={buttonVariants()}>
+          <Plus aria-hidden="true" />
           Tạo shop
         </Link>
-      </div>
-
-      {shopsQuery.isPending && <p className="mt-6 text-muted-foreground">Đang tải...</p>}
+      }
+    >
+      {shopsQuery.isPending && <p className="text-muted-foreground">Đang tải...</p>}
 
       {shopsQuery.isError && (
-        <p className="mt-6 text-destructive" role="alert">
+        <p className="text-destructive" role="alert">
           {getErrorMessage(getErrorCode(shopsQuery.error))}
         </p>
       )}
 
       {shopsQuery.isSuccess && shopsQuery.data.length === 0 && (
-        <p className="mt-6 text-muted-foreground">Bạn chưa có shop nào. Tạo shop đầu tiên để bắt đầu.</p>
+        <EmptyState icon={<Store />} title="Bạn chưa có shop nào. Tạo shop đầu tiên để bắt đầu." />
       )}
 
       {shopsQuery.isSuccess && shopsQuery.data.length > 0 && (
-        <ul className="mt-6 divide-y divide-border rounded-md border border-border">
+        <ul className={cn(cardClass, 'divide-y divide-border overflow-hidden')}>
           {shopsQuery.data.map((shop) => (
             <li key={shop.id}>
               <Link
                 to="/shops/$shopId"
                 params={{ shopId: shop.id }}
-                className="flex items-center justify-between px-4 py-3 hover:bg-muted"
+                className="flex items-center gap-4 px-4 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5"
               >
-                <div className="flex items-center gap-3">
-                  {shop.logoUrl ? (
-                    <img
-                      src={shop.logoUrl}
-                      alt={shop.name}
-                      className="h-10 w-10 rounded border border-border bg-background object-contain"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      data-testid="shop-logo-fallback"
-                      className="flex h-10 w-10 items-center justify-center rounded border border-border bg-muted text-sm font-semibold text-muted-foreground"
-                    >
-                      {shop.name.trim().charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                  <div>
-                    <p className="font-medium text-foreground">{shop.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {shop.slug} · {KIND_LABEL[shop.kind] ?? shop.kind}
-                    </p>
-                  </div>
+                <ShopLogo name={shop.name} logoUrl={shop.logoUrl} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-foreground">{shop.name}</p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {shop.slug}
+                    <span className="max-sm:hidden"> · {KIND_LABEL[shop.kind] ?? shop.kind}</span>
+                  </p>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span>{shop.roleCode}</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5">{STATUS_LABEL[shop.status] ?? shop.status}</span>
-                </div>
+                <span className="text-sm text-muted-foreground max-sm:hidden">{ROLE_LABEL[shop.roleCode] ?? shop.roleCode}</span>
+                <Badge tone={shop.status === ShopStatus.Active ? 'success' : 'neutral'}>
+                  {STATUS_LABEL[shop.status] ?? shop.status}
+                </Badge>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground max-sm:hidden" />
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </main>
+    </PageLayout>
   );
 }

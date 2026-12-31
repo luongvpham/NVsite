@@ -5,7 +5,7 @@ import manifest from '../../registry/rich-text.manifest';
 import { RenderContextProvider, type RenderContextValue } from '../context';
 import RichText01 from './RichText01';
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 function renderWith(props: RichTextProps, ctx: Partial<RenderContextValue> = {}) {
   return render(

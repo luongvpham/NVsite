@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { draftBody, nodeEl, openFixture, validHome } from '../test/editor-helpers';
+import { draftBody, nodeEl, openFixture, openPanel, openThemePanel, validHome } from '../test/editor-helpers';
 
 /**
  * F5 (WEBSITE-006): nút Xuất bản trong toolbar editor — phối hợp autosave (R9) với dialog xuất bản dùng chung.
@@ -80,15 +80,16 @@ function fakeBackend(opts: BackendOpts = {}) {
   return { log, reqs, puts, db };
 }
 
-const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối' });
+// `hidden: true`: dialog modal ẩn phần nền khỏi cây trợ năng, mà vài ca vẫn cần thao tác/đọc phần nền lúc dialog mở.
+const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối', hidden: true });
 const statusText = () => screen.getByTestId('autosave-status').textContent;
-const toolbar = () => screen.getByRole('toolbar', { name: 'Công cụ soạn trang' });
-const publishButton = () => within(toolbar()).getByRole('button', { name: 'Xuất bản' });
+const toolbar = () => screen.getByRole('toolbar', { name: 'Công cụ soạn trang', hidden: true });
+const publishButton = () => within(toolbar()).getByRole('button', { name: 'Xuất bản', hidden: true });
 const dialog = () => screen.findByRole('dialog', { name: 'Xuất bản website' });
 const elapse = (ms = 2100) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 function typeTitle(value: string) {
-  const [input] = within(panel()).getAllByRole('textbox');
+  const [input] = within(panel()).getAllByRole('textbox', { hidden: true });
   fireEvent.change(input as HTMLElement, { target: { value } });
 }
 
@@ -105,6 +106,7 @@ async function selectHero() {
     expect(document.querySelector('[data-node-id="c_hero1"]')).not.toBeNull();
   });
   fireEvent.click(nodeEl('c_hero1'));
+  openPanel();
 }
 
 async function openAndSelectHero(opts: BackendOpts = {}) {
@@ -133,7 +135,7 @@ afterEach(() => {
 describe('Xuất bản từ editor (F5)', () => {
   it('theme còn thay đổi chưa lưu ⇒ báo chặn, không mở dialog, không PUT/POST', async () => {
     const be = await openWithBackend();
-    fireEvent.click(screen.getByRole('tab', { name: /Giao diện/ }));
+    openThemePanel();
     const color = await screen.findByLabelText('Màu chính', { selector: 'input[type="text"]' });
     fireEvent.change(color, { target: { value: '#112233' } });
     await waitFor(() => {
@@ -407,7 +409,7 @@ describe('Xuất bản từ editor (F5)', () => {
       fireEvent.click(publishButton());
       expect(publishButton()).toBeDisabled();
       fireEvent.keyDown(document, { key: 'z', ctrlKey: true });
-      expect(within(panel()).getAllByRole('textbox')[0]).toHaveValue('Không hoàn tác');
+      expect(within(panel()).getAllByRole('textbox', { hidden: true })[0]).toHaveValue('Không hoàn tác');
       await dialog();
     });
 
@@ -415,7 +417,7 @@ describe('Xuất bản từ editor (F5)', () => {
       const be = await openAndSelectHero({ putDelayMs: 300 });
       typeTitle('Trước theme');
       fireEvent.click(publishButton());
-      fireEvent.click(screen.getByRole('tab', { name: /Giao diện/ }));
+      openThemePanel();
       const color = await screen.findByLabelText('Màu chính', { selector: 'input[type="text"]' });
       fireEvent.change(color, { target: { value: '#112233' } });
 

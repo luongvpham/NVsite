@@ -26,6 +26,7 @@ describe('Lexical chỉ vào qua import động', () => {
       expect(text, f).not.toMatch(/^\s*export\s[^;]*from\s+['"][^'"]*rich-text-editor\/(?:RichTextEditor|lexical-html)['"]/m);
     }
     const inspector = files.find((x) => x.f === 'inspector/Inspector.tsx')?.text ?? '';
-    expect(inspector).toMatch(/lazy\(\(\)\s*=>\s*import\(['"]\.\.\/rich-text-editor\/RichTextEditor['"]\)\)/);
+    // Thiếu `@__PURE__` thì bundler giữ chunk Lexical trong bản build của apps/web (đã xảy ra, WEBSITE-016).
+    expect(inspector).toMatch(/@__PURE__ \*\/ lazy\(\(\)\s*=>\s*import\(['"]\.\.\/rich-text-editor\/RichTextEditor['"]\)\)/);
   });
 });

@@ -5,7 +5,7 @@ import manifest from '../../registry/stats.manifest';
 import { RenderContextProvider, type RenderContextValue } from '../context';
 import Stats01 from './Stats01';
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 function renderWith(props: StatsProps, ctx: Partial<RenderContextValue> = {}) {
   return render(

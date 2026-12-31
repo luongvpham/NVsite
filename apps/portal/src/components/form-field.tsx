@@ -1,6 +1,9 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes } from 'react';
 import { cn } from '@vsite/ui';
 
+const CONTROL =
+  'mt-1.5 h-10 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary aria-[invalid=true]:border-destructive';
+
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
@@ -14,7 +17,7 @@ export function FormField({ label, error, id, className, ...props }: FormFieldPr
       </label>
       <input
         id={id}
-        className={cn('mt-1 w-full rounded-md border border-border px-3 py-2', className)}
+        className={cn(CONTROL, className)}
         aria-invalid={Boolean(error)}
         {...props}
       />
@@ -41,7 +44,7 @@ export function FormSelect({ label, error, id, options, className, ...props }: F
       </label>
       <select
         id={id}
-        className={cn('mt-1 w-full rounded-md border border-border bg-background px-3 py-2', className)}
+        className={cn(CONTROL, className)}
         aria-invalid={Boolean(error)}
         {...props}
       >

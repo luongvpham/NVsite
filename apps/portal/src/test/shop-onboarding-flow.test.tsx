@@ -90,7 +90,7 @@ describe('SHOP-001 onboarding flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tạo shop' }));
 
     // 5. Sau khi tạo, điều hướng sang màn sửa — form load đúng dữ liệu vừa tạo
-    await screen.findByRole('heading', { name: 'Sửa shop' });
+    await screen.findByRole('heading', { name: 'Hồ sơ shop' });
     await waitFor(() => {
       expect(screen.getByLabelText('Tên shop')).toHaveValue('Spa Demo');
     });

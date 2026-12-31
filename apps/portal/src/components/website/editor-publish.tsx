@@ -3,6 +3,7 @@ import { Button } from '@vsite/ui';
 import { useGetShop } from '@vsite/api-sdk';
 import type { AutosaveController, AutosaveState, PrepareForPublishResult } from '../../lib/autosave/autosave-controller';
 import { useIsPublishing, useIsRollingBack } from '../../hooks/use-publication-mutations';
+import type { InlineEdit } from '../../lib/inline-edit/inline-edit';
 import { shopSiteUrl } from '../../lib/site-url';
 import type { EditorStore } from '@vsite/builder-core';
 import { PublishDialog } from './publish-dialog';
@@ -37,17 +38,23 @@ export function useEditorPublish({
   pageId,
   controller,
   store,
+  inlineEdit,
   themeDirty,
   autosaveStatus,
+  onSelectBlock,
 }: {
   shopId: string;
   pageId: string;
   controller: AutosaveController;
-  /** Store của editor: nguồn cây hiện tại và nơi chọn khối khi bấm "Chọn khối" ở lỗi publish. */
+  /** Store của editor: nguồn cây hiện tại. */
   store: EditorStore;
+  /** Chữ đang gõ dở trên trang phải vào cây trước khi lưu để xuất bản. */
+  inlineEdit: InlineEdit;
   themeDirty: boolean;
   /** Trạng thái autosave hiện tại — thông báo chặn (trừ theme) chỉ đúng khi trạng thái chưa đổi kể từ lúc chặn. */
   autosaveStatus: AutosaveState['status'];
+  /** Bấm "Chọn khối" ở lỗi xuất bản: chọn khối và mở bảng thuộc tính. */
+  onSelectBlock: (nodeId: string) => void;
 }): { button: ReactNode; dialog: ReactNode; busy: boolean } {
   const [phase, setPhase] = useState<'idle' | 'preparing' | 'open'>('idle');
   /** Lý do chặn gần nhất + trạng thái autosave lúc chặn (để tự ẩn khi trạng thái đổi — S2). */
@@ -86,6 +93,7 @@ export function useEditorPublish({
 
   const start = async () => {
     setBlocked(null);
+    inlineEdit.commit();
     if (isThemeDirty()) {
       block('theme');
       return;
@@ -136,7 +144,10 @@ export function useEditorPublish({
         Xuất bản
       </Button>
       {message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="absolute right-3 top-full mt-2 max-w-sm rounded-lg border border-destructive/40 bg-background p-3 text-sm text-destructive shadow-lg"
+        >
           {message}
         </p>
       )}
@@ -146,11 +157,9 @@ export function useEditorPublish({
   const blockTarget = useMemo<PublishBlockTarget>(
     () => ({
       getTree: () => store.getState().tree,
-      onSelect: (nodeId) => {
-        store.getState().select(nodeId);
-      },
+      onSelect: onSelectBlock,
     }),
-    [store],
+    [store, onSelectBlock],
   );
 
   const dialog = (

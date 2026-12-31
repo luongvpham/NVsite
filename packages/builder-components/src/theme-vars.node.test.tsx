@@ -60,7 +60,7 @@ describe('khối C1 (WEBSITE-009) — khối mới thả không có props', () =
   it.each(C1)('%s: props rỗng {} ⇒ editor hiện khung gợi ý dùng biến --vs-* (R1)', (key) => {
     const html = render(key, {}, { editing: true });
     expect(html).toContain('role="note"');
-    expect(html).toContain('thêm nội dung ở bảng bên phải');
+    expect(html).toContain('bấm Cài đặt để thêm nội dung');
     expect(html).toContain('var(--vs-');
   });
 });

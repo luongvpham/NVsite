@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { themeColorKeys } from '@vsite/theme-engine';
+import { isSafeLinkUrl } from '../link-url';
 import { setAtPath, type PathSegment } from './path-utils';
 import { BindingBuilder, type BindingOptions } from './BindingBuilder';
 import { IconPicker } from './IconPicker';
@@ -7,7 +8,11 @@ import type { PropertyPanelField } from './types';
 
 export type { BindingOptions } from './BindingBuilder';
 
-const RichTextEditor = lazy(() => import('../rich-text-editor/RichTextEditor'));
+/**
+ * Bản tải lười dùng chung với chỗ sửa trực tiếp trên trang (apps/portal) — cách DUY NHẤT để lấy trình soạn Lexical.
+ * `@__PURE__`: `apps/web` import package này mà không dùng Inspector; thiếu nó bundler giữ lại lời gọi ⇒ chunk Lexical lọt vào bản build cho khách.
+ */
+export const RichTextEditor = /* @__PURE__ */ lazy(() => import('../rich-text-editor/RichTextEditor'));
 
 /**
  * Bước 2 (§10): chứng minh property-panel.ts đủ metadata để sinh form dùng được. Control cho
@@ -41,6 +46,8 @@ export interface InspectorProps {
   renderMediaPicker?: RenderMediaPicker;
   /** Danh sách nhóm/dịch vụ cho control `binding-builder` (CATALOG-001). Không có ⇒ chỉ chọn được nguồn/sắp xếp/số lượng. */
   bindingOptions?: BindingOptions;
+  /** Nội dung của mục vừa thêm vào danh sách; không có ⇒ mục trống. */
+  newItem?: (field: PropertyPanelField) => Record<string, unknown>;
   /** Khoá field (vd. prop không thuộc `editableInSystemPageProps` ở trang System). Chỉ là UI — Engine vẫn từ chối op. */
   isFieldDisabled?: (field: PropertyPanelField) => boolean;
   /**
@@ -57,6 +64,7 @@ export function Inspector({
   pathPrefix = [],
   renderMediaPicker,
   bindingOptions,
+  newItem,
   isFieldDisabled,
   invalidPaths,
 }: InspectorProps) {
@@ -70,9 +78,9 @@ export function Inspector({
   return (
     <div className="space-y-4">
       {Array.from(groups.entries()).map(([group, groupFields]) => (
-        <fieldset key={group} className="rounded border border-border p-3">
+        <fieldset key={group} className={group === '_' ? 'min-w-0' : 'min-w-0 rounded border border-border p-3'}>
           {group !== '_' ? <legend className="px-1 text-sm font-medium">{group}</legend> : null}
-          <div className="space-y-3">
+          <div className="flex flex-col gap-4">
             {groupFields
               .slice()
               .sort((a, b) => a.order - b.order)
@@ -91,6 +99,7 @@ export function Inspector({
                     }}
                     renderMediaPicker={renderMediaPicker}
                     bindingOptions={bindingOptions}
+                    newItem={newItem}
                     disabled={isFieldDisabled?.(field) ?? false}
                     invalidPaths={invalidPathsUnder(invalidPaths, [...pathPrefix, field.name])}
                   />
@@ -132,6 +141,7 @@ function FieldControl({
   onChange,
   renderMediaPicker,
   bindingOptions,
+  newItem,
   disabled,
   invalidPaths,
 }: {
@@ -140,6 +150,7 @@ function FieldControl({
   onChange: (value: unknown) => void;
   renderMediaPicker?: RenderMediaPicker;
   bindingOptions?: BindingOptions;
+  newItem?: InspectorProps['newItem'];
   /** `<fieldset disabled>` khoá được input/button nhưng KHÔNG khoá `contenteditable` — control Lexical phải tự tắt. */
   disabled?: boolean;
   /** Đường dẫn lỗi tính từ giá trị của chính field này (`[2, 'question']` với field `items`). Hiện chỉ repeater dùng. */
@@ -312,24 +323,8 @@ function FieldControl({
         />
       );
 
-    case 'link-picker': {
-      // STUB đơn giản — chỉ hỗ trợ 'external' (đủ để test pipeline). page/systemPage/productCategory
-      // cần Page/Product tồn tại (Bước 5+).
-      const linkValue = (value as { kind?: string; url?: string } | undefined) ?? {};
-      return (
-        <div>
-          {label}
-          <input
-            className="mt-1 w-full rounded border border-border px-2 py-1"
-            placeholder="https://..."
-            value={linkValue.kind === 'external' ? (linkValue.url ?? '') : ''}
-            onChange={(e) => {
-              onChange({ kind: 'external', url: e.target.value });
-            }}
-          />
-        </div>
-      );
-    }
+    case 'link-picker':
+      return <LinkInput label={field.label} labelNode={label} value={value} onChange={onChange} />;
 
     case 'repeater': {
       const items: unknown[] = Array.isArray(value) ? value : [];
@@ -417,7 +412,7 @@ function FieldControl({
             disabled={atMax}
             title={atMax ? `Tối đa ${String(field.maxItems)} ${itemLabel.toLowerCase()}` : undefined}
             onClick={() => {
-              onChange([...items, {}]);
+              onChange([...items, newItem?.(field) ?? {}]);
             }}
           >
             + Thêm {itemLabel}
@@ -448,4 +443,77 @@ function FieldControl({
     default:
       return null;
   }
+}
+
+/** An toàn VÀ đã gõ xong phần sau scheme — `https:` hay `tel:` đứng một mình cũng "an toàn" nhưng bấm vào không đi đâu. */
+const isCompleteLink = (url: string): boolean => isSafeLinkUrl(url) && !/^(?:https?:\/{0,2}|tel:|mailto:|#)$/i.test(url);
+
+/**
+ * Ô đường dẫn. Mới hỗ trợ `external`; `page`/`systemPage`/`anchor` chỉ báo là đang có, gõ đường dẫn thì thay.
+ * Giữ chữ đang gõ ở đây chứ không đọc thẳng từ cây: Engine từ chối link chưa đủ (`h`, `https`), đọc từ cây thì không gõ
+ * tay được chữ nào. Chỉ gửi khi link dùng được hoặc ô trống (= bỏ liên kết).
+ */
+function LinkInput({
+  label,
+  labelNode,
+  value,
+  onChange,
+}: {
+  label: string;
+  labelNode: ReactNode;
+  value: unknown;
+  onChange: (value: unknown) => void;
+}) {
+  const link = (value as { kind?: string; url?: string } | undefined) ?? {};
+  const saved = link.kind === 'external' ? (link.url ?? '') : '';
+  const [draft, setDraft] = useState({ text: saved, saved });
+  // Giá trị đổi từ bên ngoài (hoàn tác, đổi chỗ item) ⇒ bỏ chữ đang gõ.
+  if (draft.saved !== saved) setDraft({ text: saved, saved });
+
+  const text = draft.text.trim();
+  const unusable = text !== '' && !isCompleteLink(text);
+  const internal = link.kind !== undefined && link.kind !== 'external';
+
+  return (
+    <div>
+      {labelNode}
+      <input
+        aria-label={label}
+        aria-invalid={unusable || undefined}
+        className="mt-1 w-full rounded border border-border px-2 py-1"
+        placeholder="https://..."
+        value={draft.text}
+        onChange={(e) => {
+          const next = e.target.value.trim();
+          const usable = isCompleteLink(next);
+          // `saved` mới = giá trị sắp gửi, để lần render sau không coi là "đổi từ bên ngoài".
+          setDraft({ text: e.target.value, saved: usable ? next : next === '' ? '' : saved });
+          if (usable) onChange({ kind: 'external', url: next });
+          // Ô trống = bỏ liên kết, nhưng chỉ khi liên kết đó hiện ở ô này: link nội bộ không hiện ở đây nên gõ thử rồi xoá không
+          // được làm mất nó.
+          else if (next === '' && link.kind === 'external') onChange(undefined);
+        }}
+      />
+      {unusable && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Chưa dùng được: cần địa chỉ đầy đủ, vd. https://zalo.me/09…, tel:09…, mailto:…, /gia hoặc #lien-he.
+        </p>
+      )}
+      {internal && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Đang trỏ tới một trang hoặc mục trong website. Nhập đường dẫn để thay, hoặc{' '}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              onChange(undefined);
+            }}
+          >
+            bỏ liên kết
+          </button>
+          .
+        </p>
+      )}
+    </div>
+  );
 }

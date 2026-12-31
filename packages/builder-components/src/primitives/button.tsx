@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { LinkValue } from '../../meta/value-shapes';
 import { useRenderContext } from '../context';
+import { useEditAttrs } from '../shared/editable';
 import { cx } from './cx';
 
 /**
@@ -41,14 +42,17 @@ const button = cva(
 export interface ButtonProps extends VariantProps<typeof button> {
   label?: string;
   target?: LinkValue;
+  /** #136 — tên prop nhóm nút (`cta`), không phải `cta.label`. */
+  edit?: string;
 }
 
 /** Nút-liên kết: `href` chỉ qua `ctx.resolveUrl` (#11), thiếu target ⇒ `#`. Không có `label` ⇒ không render. */
-export function Button({ label, target, variant, size }: ButtonProps) {
+export function Button({ label, target, variant, size, edit }: ButtonProps) {
   const ctx = useRenderContext();
+  const editAttrs = useEditAttrs();
   if (!label?.trim()) return null;
   return (
-    <a href={target ? ctx.resolveUrl(target) : '#'} className={button({ variant, size })}>
+    <a {...editAttrs(edit)} href={target ? ctx.resolveUrl(target) : '#'} className={button({ variant, size })}>
       {label}
     </a>
   );
@@ -64,10 +68,12 @@ export interface ButtonGroupProps {
   inverse?: boolean;
   /** `center`: hàng nút căn giữa, kể cả các dòng sau khi xuống dòng (khối chữ căn giữa). */
   align?: 'start' | 'center';
+  /** #136 — đường dẫn theo từng phần tử của `buttons`, ghép TRƯỚC khi lọc nút trống. */
+  edit?: ReadonlyArray<string>;
 }
 
-export function ButtonGroup({ buttons, size, inverse = false, align = 'start' }: ButtonGroupProps) {
-  const visible = buttons.filter((b): b is ButtonValue => Boolean(b?.label?.trim()));
+export function ButtonGroup({ buttons, size, inverse = false, align = 'start', edit }: ButtonGroupProps) {
+  const visible = buttons.flatMap((b, i) => (b?.label?.trim() ? [{ ...b, edit: edit?.[i] }] : []));
   if (visible.length === 0) return null;
   return (
     <div className={cx('flex flex-wrap items-center gap-3', align === 'center' && 'justify-center')}>
@@ -76,6 +82,7 @@ export function ButtonGroup({ buttons, size, inverse = false, align = 'start' }:
           key={i}
           label={b.label}
           target={b.target}
+          edit={b.edit}
           size={size}
           variant={i === 0 ? (inverse ? 'inverse' : 'solid') : 'outline'}
         />

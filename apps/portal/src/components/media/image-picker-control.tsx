@@ -46,7 +46,7 @@ export function ImagePickerControl({
             className="max-h-32 rounded border border-border object-contain"
           />
         ) : (
-          <p className="text-xs text-muted-foreground">imageId: {value.imageId} (chưa tra được storageKey)</p>
+          <p className="text-xs text-muted-foreground">Chưa xem trước được ảnh này.</p>
         )
       ) : (
         <p className="text-xs text-muted-foreground">Chưa chọn ảnh.</p>
@@ -77,7 +77,7 @@ export function ImagePickerControl({
 
       <input
         className="w-full rounded border border-border px-2 py-1 text-xs"
-        placeholder="Alt text (tuỳ chọn)"
+        placeholder="Mô tả ảnh (tuỳ chọn)"
         value={value.alt ?? ''}
         onChange={(e) => {
           onChange({ ...value, alt: e.target.value });

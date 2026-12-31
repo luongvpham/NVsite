@@ -10,6 +10,7 @@ import {
 } from '../../generated/property-panel';
 import iconSet from '../../../../config/icon-set.json';
 import { Inspector } from './Inspector';
+import type { PropertyPanelField } from './types';
 
 describe('Inspector (§10 — property-panel.ts đủ metadata để sinh form dùng được)', () => {
   it('renders a control for every Hero field, grouped by field.group', () => {
@@ -278,5 +279,63 @@ describe('IconPicker (WEBSITE-009 F5, #123)', () => {
     render(<Inspector fields={featureGridPropertyPanel} values={{ items: [{ icon: 'NotARealIcon' }] }} onChange={vi.fn()} />);
     const grid = screen.getByRole('radiogroup', { name: 'Biểu tượng' });
     expect(within(grid).queryAllByRole('radio', { checked: true })).toHaveLength(0);
+  });
+});
+
+describe('Ô liên kết (WEBSITE-016)', () => {
+  const cta = (heroPropertyPanel as unknown as PropertyPanelField[]).filter((f) => f.name === 'cta');
+  const linkBox = () => screen.getByRole('textbox', { name: 'Liên kết tới' });
+  /** Như Engine: từ chối link không an toàn ⇒ giá trị không đổi. */
+  function Host({ initial, onSend }: { initial: unknown; onSend: (v: unknown) => void }) {
+    const [value, setValue] = useState<unknown>(initial);
+    return <Inspector fields={cta} values={{ cta: value }} onChange={(_path, v) => { onSend(v); setValue(v); }} />;
+  }
+
+  it('gõ từng ký tự được; chỉ gửi khi link dùng được, còn dở thì báo cách sửa', () => {
+    const onSend = vi.fn();
+    render(<Host initial={{ label: 'Đặt' }} onSend={onSend} />);
+    for (const text of ['h', 'https', 'https:']) fireEvent.change(linkBox(), { target: { value: text } });
+    expect(linkBox()).toHaveValue('https:');
+    fireEvent.change(linkBox(), { target: { value: 'a.vn' } });
+    expect(screen.getByText(/Chưa dùng được/)).toBeInTheDocument();
+    onSend.mockClear();
+
+    fireEvent.change(linkBox(), { target: { value: 'https://a.vn' } });
+    expect(onSend).toHaveBeenLastCalledWith({ label: 'Đặt', target: { kind: 'external', url: 'https://a.vn' } });
+    expect(linkBox()).toHaveValue('https://a.vn');
+
+    fireEvent.change(linkBox(), { target: { value: '' } });
+    expect(onSend).toHaveBeenLastCalledWith({ label: 'Đặt', target: undefined });
+  });
+
+  it('đang trỏ tới trang trong website ⇒ nói rõ, không hiện như chưa có liên kết', () => {
+    render(<Host initial={{ target: { kind: 'systemPage', systemType: 'Booking' } }} onSend={vi.fn()} />);
+    expect(screen.getByText(/Đang trỏ tới một trang/)).toBeInTheDocument();
+  });
+
+  it('link nội bộ: gõ thử rồi xoá không làm mất; chỉ nút "bỏ liên kết" mới bỏ', () => {
+    const onSend = vi.fn();
+    render(<Host initial={{ label: 'Đặt', target: { kind: 'systemPage', systemType: 'Booking' } }} onSend={onSend} />);
+    for (const text of ['h', '', ' ', '']) fireEvent.change(linkBox(), { target: { value: text } });
+    expect(onSend).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'bỏ liên kết' }));
+    expect(onSend).toHaveBeenLastCalledWith({ label: 'Đặt', target: undefined });
+  });
+
+  it('mới gõ tới scheme (`https:`, `https://`, `tel:`) ⇒ chưa gửi', () => {
+    const onSend = vi.fn();
+    render(<Host initial={{}} onSend={onSend} />);
+    for (const text of ['https:', 'https://', 'tel:', 'mailto:', '#']) fireEvent.change(linkBox(), { target: { value: text } });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByText(/Chưa dùng được/)).toBeInTheDocument();
+  });
+
+  it('giá trị đổi từ bên ngoài (hoàn tác) ⇒ ô nhận giá trị mới', () => {
+    const link = (url: string) => ({ cta: { target: { kind: 'external', url } } });
+    const { rerender } = render(<Inspector fields={cta} values={link('https://a.vn')} onChange={vi.fn()} />);
+    fireEvent.change(linkBox(), { target: { value: 'dở' } });
+    rerender(<Inspector fields={cta} values={link('https://b.vn')} onChange={vi.fn()} />);
+    expect(linkBox()).toHaveValue('https://b.vn');
   });
 });

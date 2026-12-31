@@ -1,4 +1,5 @@
 import { sanitizeRichText } from '../sanitize-html';
+import { EditableText } from '../shared/editable';
 import { cx } from './cx';
 import { Eyebrow, hasVisibleText, Heading, RichText, type Tone } from './typography';
 
@@ -10,6 +11,8 @@ export interface BlockHeaderProps {
   align?: 'start' | 'center';
   level?: 1 | 2;
   tone?: Tone;
+  /** #136 — đường dẫn prop; mặc định đúng tên `eyebrow`/`heading`/`intro`, khối đặt tên prop khác thì đổi ở đây. */
+  edit?: { eyebrow?: string; heading?: string; intro?: string };
 }
 
 /**
@@ -30,7 +33,9 @@ export function BlockHeader({
   align = 'start',
   level = 2,
   tone,
+  edit,
 }: BlockHeaderProps) {
+  const paths = { eyebrow: 'eyebrow', heading: 'heading', intro: 'intro', ...edit };
   const hasHeading = Boolean(heading?.trim());
   const hasIntro = Boolean(intro && hasVisibleText(sanitizeRichText(intro, 'inline')));
   if (!eyebrow?.trim() && !hasHeading && !hasIntro) return null;
@@ -42,14 +47,16 @@ export function BlockHeader({
         align === 'center' && 'mx-auto max-w-(--vs-content-md) items-center text-center',
       )}
     >
-      <Eyebrow tone={sub}>{eyebrow}</Eyebrow>
+      <Eyebrow tone={sub} edit={paths.eyebrow}>
+        {eyebrow}
+      </Eyebrow>
       {hasHeading ? (
         <Heading level={level} tone={tone}>
-          {heading}
+          <EditableText path={paths.heading} value={heading} />
         </Heading>
       ) : null}
       <span aria-hidden="true" data-vs-heading-deco="" className={HEADING_DECO} />
-      <RichText html={intro} profile="inline" tone={sub} />
+      <RichText html={intro} profile="inline" tone={sub} edit={paths.intro} />
     </div>
   );
 }

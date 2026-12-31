@@ -14,7 +14,7 @@ const VARIANTS: [string, ComponentType<FeatureGridProps>][] = [
   ['FeatureGrid03', FeatureGrid03],
 ];
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 function renderWith(Component: ComponentType<FeatureGridProps>, props: FeatureGridProps, ctx: Partial<RenderContextValue> = {}) {
   return render(

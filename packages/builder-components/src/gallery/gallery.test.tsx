@@ -12,7 +12,7 @@ const VARIANTS: [string, ComponentType<GalleryProps>][] = [
   ['Gallery02', Gallery02],
 ];
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 function renderWith(Component: ComponentType<GalleryProps>, props: GalleryProps, ctx: Partial<RenderContextValue> = {}) {
   return render(
@@ -47,6 +47,12 @@ describe.each(VARIANTS)('%s — khối rỗng (WEBSITE-007 #2, R1)', (_key, Comp
       { editing: true, resolveImage: (id) => `/img/${id}` },
     );
     expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(container.querySelector('[role="note"]')).toBeNull();
+  });
+
+  it('item trống: editor vẽ ô giữ chỗ thay vì khung gợi ý', () => {
+    const { container } = renderWith(Component, { items: [{}] }, { editing: true });
+    expect(container.querySelectorAll('[data-vs-media-placeholder]')).toHaveLength(1);
     expect(container.querySelector('[role="note"]')).toBeNull();
   });
 

@@ -67,6 +67,27 @@ contracts/openapi/*.json  ──pnpm gen:api (Orval)──→  packages/api-sdk/
 
 ---
 
+## Khung màn hình (WEBSITE-016)
+
+- Mọi màn sau đăng nhập nằm trong `src/components/shell/app-shell.tsx`. Route khai `staticData.crumbs` (đường dẫn ở thanh trên);
+  màn tự chiếm cả cửa sổ (editor) khai `staticData.fullscreen: true`.
+- Thân màn dùng `PageLayout` (tiêu đề, nút chính, độ rộng) — đừng tự dựng `<main>` + `<h1>`. Màn mới trong shop thì thêm mục ở
+  `shop-sidebar.tsx`; màn chỉ Owner vẫn phải bọc `OwnerOnlyGate`.
+- Màu và phông của Portal ở `src/styles/app.css` (`@theme`), không sửa `packages/theme-engine/src/tokens.ts` (dùng chung `apps/web`).
+  Nút, thẻ, menu, popover, dialog lấy từ `@vsite/ui`; không import `radix-ui` thẳng vào portal (#138).
+
+## Editor và sửa trực tiếp trên trang (WEBSITE-016)
+
+- `editor-shell.tsx` giữ trạng thái phiên; canvas là `builder-renderer` thật; mọi công cụ vẽ ở `canvas-overlay.tsx`, **ngoài** cây render để không
+  thừa hưởng phông/màu của shop. Đừng đặt nút hay nhãn của Portal vào trong khối.
+- Sửa tại chỗ đi qua `InlineEdit` (`src/lib/inline-edit/`): khối khai chỗ sửa bằng `data-vs-edit` (#136, luật 15 ở `packages/builder-components/CLAUDE.md`),
+  loại control lấy từ `propertyPanel`. Khối mới khai đúng là sửa được ngay, **không** viết code riêng theo loại khối ở portal.
+- Thêm/xoá mục của danh sách ngay trên trang: khối khai gốc từng mục bằng `data-vs-item`; nội dung mẫu ở `src/lib/new-list-item.ts` (khối mới có danh sách
+  mà quên khai ⇒ test đỏ).
+- Code nào cần cây mới nhất (xuất bản, xem trước, rời trang) phải gọi `inlineEdit.commit()` trước — chữ đang gõ chưa nằm trong cây.
+- Không `dispatch` khi đang gõ chữ thường: React vẽ lại sẽ làm nhảy con trỏ.
+- **Máy giữ:** `-editor-layout`, `-editor-inline`, `src/lib/inline-edit/*.test.ts`. Con trỏ, focus và Lexical thì jsdom không kiểm được — mở trình duyệt thật.
+
 ## Quy ước
 
 - TypeScript **strict**. Enum dùng `const object + union type`, không dùng `enum` của TS (#19).

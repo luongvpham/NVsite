@@ -3,6 +3,7 @@
 // renderer và dnd-kit rơi vào thân test đầu tiên của mỗi file. Chạy riêng mất khoảng 2,7 s, chạy `pnpm test` song song
 // thì vượt timeout 5 s. Pha import của file không bị timeout từng test, và chunk route sau đó dùng lại đúng module này.
 import '../components/website/editor-shell';
+import { fireEvent, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import type { ShopSummaryDto } from '@vsite/api-sdk';
 import { useSessionStore } from '../stores/session-store';
@@ -30,6 +31,8 @@ export const defaultTheme = themeConfig.defaults;
 export function themeBody(tokens: unknown = defaultTheme, presetKey: string | null = 'classic') {
   return { presetKey, tokens, updatedAt: '2026-11-08T00:00:00Z' };
 }
+
+const notFound = () => HttpResponse.json({ status: 404, error_code: 'WEBSITE_NOT_FOUND', title: 'x' }, { status: 404 });
 
 export const EDITOR_PATH = '/shops/shop-1/website/pages/p-1';
 
@@ -60,6 +63,10 @@ export function openEditor(
     http.get('*/api/shops/:shopId/website/theme', theme),
     // Ảnh trong fixture: không có asset thật → rỗng (canvas rơi về placeholder).
     http.get('*/api/shops/:shopId/media/assets', () => HttpResponse.json([])),
+    // Khung website (header/footer) quanh canvas: mặc định không có ⇒ canvas chỉ có nội dung trang. Test khung tự `server.use` đè.
+    http.get('*/api/shops/:shopId/website', notFound),
+    http.get('*/api/shops/:shopId/website/pages', notFound),
+    http.get('*/api/shops/:shopId/website/navigation', notFound),
   );
   return renderApp(EDITOR_PATH);
 }
@@ -109,3 +116,24 @@ export const variantFilterFixture: Fixture = {
     ],
   },
 };
+
+/**
+ * Mở bảng bên phải (đóng mặc định từ WEBSITE-016) ở tab "Thuộc tính", không cần chọn khối trước. `hidden: true` vì vài ca
+ * thao tác phần nền lúc một dialog đang mở.
+ */
+export function openPanel() {
+  if (screen.queryByRole('complementary', { name: 'Thuộc tính khối', hidden: true }) === null) {
+    fireEvent.click(screen.getByRole('button', { name: /Giao diện/, hidden: true }));
+  }
+  fireEvent.click(screen.getByRole('tab', { name: 'Thuộc tính', hidden: true }));
+}
+
+/** Mở bảng ở tab "Giao diện" từ thanh trên. */
+export function openThemePanel() {
+  fireEvent.click(screen.getByRole('button', { name: /Giao diện/ }));
+}
+
+/** Mở thư viện khối từ thanh trên. */
+export function openLibrary() {
+  fireEvent.click(screen.getByRole('button', { name: 'Thêm khối' }));
+}

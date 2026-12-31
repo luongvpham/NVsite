@@ -11,8 +11,8 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { componentManifests } from '@vsite/builder-components';
 import { collectIds, findNode, generateNodeId, type EditorStore } from '@vsite/builder-core';
+import { blockLabel } from '../../lib/block-label';
 import {
   evaluateDrop,
   isDragSource,
@@ -24,23 +24,32 @@ import {
 /** Mô tả ngắn thứ đang kéo, cho lớp phủ theo con trỏ. */
 function describeSource(store: EditorStore, source: DragSource): string {
   if (source.kind === 'palette') {
-    const manifest = componentManifests.find((m) => m.type === source.type);
-    const variant = manifest?.variants.find((v) => v.key === source.variant);
-    return `Thêm ${manifest?.label ?? source.type}${variant ? ` — ${variant.label}` : ''}`;
+    const label = blockLabel(source.type, source.variant);
+    return `Thêm ${label.block} — ${label.variant}`;
   }
   const tree = store.getState().tree;
   const type = tree ? findNode(tree, source.nodeId)?.node.type : undefined;
-  return `Di chuyển ${type ?? 'khối'}`;
+  return `Di chuyển ${type ? blockLabel(type).block : 'khối'}`;
 }
 
 /**
  * Bối cảnh kéo-thả của editor. Kéo từ palette → op `add`; kéo node → op `move`. Mọi thay đổi vẫn qua
  * `store.dispatch` (Engine kiểm luật), và vùng thả kiểm bằng cùng `evaluateDrop` TRƯỚC khi thả nên báo được lý do.
  *
+ * Khối trên canvas chỉ kéo được từ tay cầm ở thanh nổi (`canvas-overlay.tsx`).
  * Chỉ dùng chuột/cảm ứng (PointerSensor, phải kéo ≥ 8px nên bấm để chọn vẫn bình thường). Đường bàn phím là nút
  * Thêm / Lên / Xuống / Xoá — cùng các op này — nên không cần KeyboardSensor (nó tranh Enter/Space của việc chọn khối).
  */
-export function EditorDnd({ store, children }: { store: EditorStore; children: ReactNode }) {
+export function EditorDnd({
+  store,
+  onAdded,
+  children,
+}: {
+  store: EditorStore;
+  /** Vừa thả một khối MỚI vào trang (kéo từ thư viện). */
+  onAdded?: (nodeId: string) => void;
+  children: ReactNode;
+}) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
   const [source, setSource] = useState<DragSource | null>(null);
   const [dropError, setDropError] = useState<string | null>(null);
@@ -75,7 +84,10 @@ export function EditorDnd({ store, children }: { store: EditorStore; children: R
       return;
     }
     setDropError(null);
-    if (evaluation.op.type === 'add') store.getState().select(evaluation.op.node.id);
+    if (evaluation.op.type === 'add') {
+      store.getState().select(evaluation.op.node.id);
+      onAdded?.(evaluation.op.node.id);
+    }
   };
 
   return (
@@ -97,13 +109,20 @@ export function EditorDnd({ store, children }: { store: EditorStore; children: R
       {children}
       <DragOverlay dropAnimation={null}>
         {source ? (
-          <div className="rounded border border-border bg-background px-2 py-1 text-sm shadow-md">
+          // Rộng theo chữ, không theo tay cầm nhỏ xíu đang được kéo.
+          <div className="w-max rounded-md border border-border bg-background px-2.5 py-1.5 text-sm shadow-lg">
             {describeSource(store, source)}
           </div>
         ) : null}
       </DragOverlay>
     </DndContext>
   );
+}
+
+/** Id khối đang được kéo trên canvas (`null` khi không kéo, hoặc đang kéo khối mới từ thư viện). */
+export function useDraggedNodeId(): string | null {
+  const data: unknown = useDndContext().active?.data.current;
+  return isDragSource(data) && data.kind === 'node' ? data.nodeId : null;
 }
 
 /** Đang có thứ được kéo hay không — vùng thả chỉ hiện trong lúc kéo (không chiếm chỗ ở canvas lúc bình thường). */
