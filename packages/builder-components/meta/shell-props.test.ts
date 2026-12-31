@@ -50,11 +50,11 @@ describe('shellProps()', () => {
   });
 });
 
-describe('13 manifest dùng chung 3 prop khung', () => {
+describe('14 manifest dùng chung 3 prop khung', () => {
   const reference = shellProps({ maxWidthDefault: 'xl' });
 
-  it('đủ 13 type', () => {
-    expect(componentManifests).toHaveLength(13);
+  it('đủ 14 type', () => {
+    expect(componentManifests).toHaveLength(14);
   });
 
   it.each(componentManifests.map((m) => [m.type, m] as const))('%s: 3 prop giống hệt (so sâu, trừ default)', (_type, m) => {

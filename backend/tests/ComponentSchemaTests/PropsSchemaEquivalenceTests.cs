@@ -180,7 +180,7 @@ public sealed class PropsSchemaEquivalenceTests
         string[] types =
         [
             "Hero", "Section", "RichText", "Gallery", "ServiceGrid", "ServiceHighlight", "FeatureGrid",
-            "ImageText", "Steps", "CtaBand", "Testimonials", "Stats", "Faq",
+            "ImageText", "Steps", "CtaBand", "Testimonials", "Stats", "Faq", "LogoStrip",
         ];
         (string Name, string Json, bool Valid)[] cases =
         [

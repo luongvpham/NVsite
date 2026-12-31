@@ -145,3 +145,17 @@ describe('khối không rẽ nhánh theo tên phong cách (WEBSITE-011 T4, #128)
     expect(hit).toEqual([]);
   });
 });
+
+describe('hook tương tác chỉ nằm trong primitive (#133)', () => {
+  // Hook sau hydrate sống ở `primitives/` (vd. Carousel). Khối tự viết `useEffect` ⇒ mỗi khối một bản cuộn/tự chạy.
+  // `inspector/`, `rich-text-editor/` là giao diện editor, không render trên site.
+  const src = dirname(fileURLToPath(import.meta.url));
+  const files = readdirSync(src, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !['primitives', 'inspector', 'rich-text-editor'].includes(d.name))
+    .flatMap((d) => readdirSync(join(src, d.name)).filter((f) => f.endsWith('.tsx')).map((f) => join(src, d.name, f)));
+
+  it('không file khối nào gọi useEffect/useLayoutEffect', () => {
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((f) => /\buse(Layout)?Effect\b/.test(readFileSync(f, 'utf8')))).toEqual([]);
+  });
+});

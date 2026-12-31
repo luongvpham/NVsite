@@ -9,7 +9,7 @@ export const ctaBandFixtures = {
   default: {
     heading: 'Sẵn sàng thư giãn cuối tuần này?',
     text: 'Đặt lịch trước <strong>24 giờ</strong> để giữ phòng riêng và nhận trà thảo mộc miễn phí.',
-    image: { imageId: 'sample-cta', alt: 'Bàn trị liệu với nến và khăn' },
+    image: { imageId: 'spa/cta-01-dark', alt: 'Khăn, nến và hoa trên bàn trị liệu' },
     cta: BOOK,
     cta2: CALL,
   },
@@ -22,7 +22,7 @@ export const ctaBandFixtures = {
     heading:
       'Ưu đãi khai trương: giảm ba mươi phần trăm toàn bộ liệu trình chăm sóc da và massage thảo mộc trong suốt tháng này',
     text: 'Áp dụng cho khách đặt lịch trực tuyến, không áp dụng đồng thời với chương trình khác. Số suất có hạn mỗi ngày, ưu tiên khách đặt sớm và khách thân thiết đã có thẻ thành viên.',
-    image: { imageId: 'sample-cta', alt: '' },
+    image: { imageId: 'template/background-full/17396', alt: '' },
     cta: { ...BOOK, label: 'Đặt lịch nhận ưu đãi khai trương ngay hôm nay' },
     cta2: CALL,
   },

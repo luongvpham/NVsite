@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { FIXTURE_BINDING_DATA, FIXTURES } from '@vsite/builder-components/src/fixtures';
 import { labBindingData, labResolveImage, labResolveUrl } from './lab-context';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -56,6 +57,18 @@ describe('ảnh mẫu thật (WEBSITE-011 T7, #132)', () => {
       expect(labResolveImage(id, '1600x900,cover')).toBe(`/samples/${id}.webp`);
       expect(existsSync(path.join(ROOT, 'public', 'samples', `${id}.webp`)), id).toBe(true);
     }
+  });
+
+  it('fixture chỉ dùng ảnh có thật; ảnh giữ chỗ chỉ còn `sample-light` của Hero (đo tương phản, R8)', () => {
+    const used = new Set<string>();
+    JSON.stringify(FIXTURES, (key, value: unknown) => {
+      if (key === 'imageId') used.add(String(value));
+      return value;
+    });
+    for (const { image } of [...FIXTURE_BINDING_DATA.services, ...FIXTURE_BINDING_DATA.groups])
+      image?.derivatives.forEach((d) => used.add(d.id));
+    expect(used.size).toBeGreaterThan(20);
+    expect([...used].filter((id) => !ids.includes(id))).toEqual(['sample-light']);
   });
 
   it('id không có trong danh sách ⇒ SVG theo tỉ lệ (R6)', () => {

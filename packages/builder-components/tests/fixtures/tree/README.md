@@ -135,6 +135,7 @@ Khoá `dangerous` **không phải profile** (đừng liệt kê nó như profile
 | `invalid-link-url-*` (javascript, obfuscated, entity, data, vbscript, protocol-relative, bare-host, nonexternal-kind) | invalid | `LINK_URL_UNSAFE` |
 | `valid-link-urls` | valid | — |
 | `valid-c1-blocks` | valid | — (WEBSITE-009 R3: mỗi variant C1 một node) |
+| `valid-logo-strip` | valid | — (WEBSITE-013: LogoStrip01 đủ prop + tối thiểu) |
 | `valid-shell-props` | valid | — (WEBSITE-010 #124: mỗi type một node có đủ `background`/`paddingY`/`maxWidth`, dùng giá trị mới `none`/`md`/`full`; kèm khối lồng trong Section01 và Section02 không `maxWidth`) |
 | `invalid-unknown-prop`, `invalid-prop-wrong-type` | invalid | `PROP_UNKNOWN`, `PROP_INVALID` |
 | `invalid-i18n-key` | invalid | `I18N_NOT_ENABLED` |

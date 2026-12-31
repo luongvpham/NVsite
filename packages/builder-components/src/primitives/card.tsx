@@ -1,6 +1,6 @@
-import { frameColorVars } from '@vsite/theme-engine';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cx } from './cx';
+import { SURFACE_FRAME } from './surface-frame';
 
 /** Đệm nhân hệ số recipe `density` (WEBSITE-011 T4); không phong cách ⇒ đúng `p-5`/`p-7` cũ (R1). */
 const PADDING = {
@@ -32,12 +32,6 @@ export interface CardProps {
   as?: 'div' | 'article' | 'li';
   children?: ReactNode;
 }
-
-/**
- * Nền `surface` của thẻ là một khung màu (#129): đặt lại bộ màu chữ/nút theo `on-surface`, để thẻ nằm trong khối nền
- * `primary` không kế thừa chữ sáng của khối. Theme thường: `on-surface` = `text` ⇒ y như trước (R1).
- */
-const SURFACE_FRAME = { ...frameColorVars('surface'), color: 'var(--vs-color-text)' } as CSSProperties;
 
 /** Thẻ: viền/nền/bo góc/bóng đều từ theme (`vs-*`) qua biến recipe. */
 export function Card({

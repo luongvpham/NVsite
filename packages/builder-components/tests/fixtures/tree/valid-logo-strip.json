@@ -1,0 +1,80 @@
+{
+  "description": "WEBSITE-013 — LogoStrip01: đủ prop, 2 hàng, tự trượt; mục chỉ có tên; mỗi kind liên kết một mục. Ảnh là clone/direct của shop.",
+  "pageKind": "Composable",
+  "context": {
+    "media": {
+      "media_clone_1": {
+        "kind": "Clone",
+        "shop": "own"
+      },
+      "media_direct_1": {
+        "kind": "Direct",
+        "shop": "own"
+      }
+    }
+  },
+  "expect": "valid",
+  "tree": {
+    "schemaVersion": 1,
+    "id": "root",
+    "type": "Page",
+    "children": [
+      {
+        "id": "c_logos1",
+        "type": "LogoStrip",
+        "variant": "LogoStrip01",
+        "props": {
+          "heading": "Thương hiệu đồng hành",
+          "intro": "Nhãn hàng <strong>chọn dùng</strong> mỗi ngày.",
+          "rows": "2",
+          "autoplay": true,
+          "background": "surface",
+          "paddingY": "md",
+          "maxWidth": "lg",
+          "items": [
+            {
+              "image": {
+                "imageId": "media_clone_1",
+                "alt": "Mộc An"
+              },
+              "name": "Mộc An",
+              "link": {
+                "kind": "external",
+                "url": "https://vsite.vn"
+              }
+            },
+            {
+              "image": {
+                "imageId": "media_direct_1"
+              },
+              "link": {
+                "kind": "systemPage",
+                "systemType": "Contact"
+              }
+            },
+            {
+              "name": "Tiệm Vải Ươm",
+              "link": {
+                "kind": "anchor",
+                "nodeId": "c_logos2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "c_logos2",
+        "type": "LogoStrip",
+        "variant": "LogoStrip01",
+        "props": {
+          "imageSize": "large",
+          "items": [
+            {
+              "name": "Suối Đá"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -24,6 +24,8 @@ export {
 export { BlockHeader, type BlockHeaderProps } from './block-header';
 export { Button, ButtonGroup, type ButtonGroupProps, type ButtonProps } from './button';
 export { Card, type CardProps } from './card';
+export { SURFACE_FRAME } from './surface-frame';
+export { Carousel, type CarouselProps } from './carousel';
 export { Media, type MediaProps } from './media';
 export { Overlay } from './overlay';
 export { Badge } from './badge';
