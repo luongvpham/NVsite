@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { defaultTheme, openFixture, themeBody, validHome } from '../test/editor-helpers';
+import { defaultTheme, openFixture, themeBody, validHome, openThemePanel } from '../test/editor-helpers';
 
 const THEME_URL = '*/api/shops/:shopId/website/theme';
 
@@ -35,7 +35,7 @@ type Responder = () => Response | Promise<Response>;
 async function openThemeTab(theme?: Responder) {
   openFixture(validHome, undefined, theme);
   await screen.findByText('Chào mừng');
-  fireEvent.click(screen.getByRole('tab', { name: /Giao diện/ }));
+  openThemePanel();
 }
 
 const canvasVar = (name: string) => screen.getByTestId('editor-canvas').style.getPropertyValue(name);

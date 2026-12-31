@@ -8,6 +8,7 @@ import {
   nodeEl,
   openEditor,
   openFixture,
+  openPanel,
   validEmptyHome,
   validHome,
   validSystemContact,
@@ -61,9 +62,11 @@ describe('Editor — nạp draft (Flow 4)', () => {
     expect(screen.queryByTestId('editor-canvas')).not.toBeInTheDocument();
   });
 
-  it('cây rỗng → canvas hiện gợi ý thêm khối', async () => {
+  it('cây rỗng → canvas hiện nút "Thêm khối đầu tiên", bấm thì mở thư viện khối', async () => {
     openFixture(validEmptyHome);
-    expect(await screen.findByText(/Trang trống — thêm khối từ bảng bên trái/)).toBeInTheDocument();
+    expect(await screen.findByText(/Trang trống/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm khối đầu tiên' }));
+    expect(screen.getByRole('region', { name: 'Thêm khối' })).toBeInTheDocument();
   });
 
   it('non-Owner mở thẳng URL → không có request draft', async () => {
@@ -81,12 +84,13 @@ describe('Editor — chọn node + Inspector', () => {
   it('chưa chọn → gợi ý; bấm node → Inspector đúng field, canvas có viền chọn', async () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
+    openPanel();
     expect(screen.getByText(/Chọn một khối trên trang/)).toBeInTheDocument();
 
     fireEvent.click(nodeEl('c_hero1'));
 
     const panel = screen.getByRole('complementary', { name: 'Thuộc tính khối' });
-    expect(within(panel).getByRole('heading', { name: /Hero/ })).toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Banner đầu trang' })).toBeInTheDocument();
     expect(within(panel).getByDisplayValue('Chào mừng')).toBeInTheDocument();
     expect(nodeEl('c_hero1')).toHaveAttribute('data-selected', 'true');
   });
@@ -105,6 +109,7 @@ describe('Editor — chọn node + Inspector', () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
 
     fireEvent.click(screen.getByTestId('editor-canvas'));
 
@@ -115,6 +120,7 @@ describe('Editor — chọn node + Inspector', () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
 
     fireEvent.change(screen.getByDisplayValue('Chào mừng'), { target: { value: 'Tiêu đề mới' } });
 
@@ -127,6 +133,7 @@ describe('Editor — chọn node + Inspector', () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
 
     fireEvent.change(screen.getByDisplayValue('Đặt lịch'), { target: { value: 'Mới' } });
 
@@ -143,6 +150,7 @@ describe('Editor — Inspector lọc theo usesProps của variant (WEBSITE-009 F
     await screen.findByText('Hero một');
 
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
     expect(within(panel()).getByText('Độ mờ lớp phủ')).toBeInTheDocument();
     expect(within(panel()).getByDisplayValue('40')).toBeInTheDocument();
 
@@ -157,6 +165,7 @@ describe('Editor — Inspector lọc theo usesProps của variant (WEBSITE-009 F
     await screen.findByText('Hero một');
 
     fireEvent.click(nodeEl('c_feat2'));
+    openPanel();
     const item = within(panel()).getByRole('group', { name: 'Thẻ 1' });
     expect(within(item).getByRole('radio', { name: 'Leaf' })).toHaveAttribute('aria-checked', 'true');
     expect(within(item).getByDisplayValue('Thẻ A')).toBeInTheDocument();
@@ -168,6 +177,7 @@ describe('Editor — undo/redo (#42)', () => {
     openFixture(validHome);
     await screen.findByText('Chào mừng');
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
     fireEvent.change(screen.getByDisplayValue('Chào mừng'), { target: { value: 'Bản sửa' } });
     expect(screen.getByText('Bản sửa')).toBeInTheDocument();
   }
@@ -179,6 +189,7 @@ describe('Editor — undo/redo (#42)', () => {
     expect(screen.getByRole('button', { name: 'Làm lại' })).toBeDisabled();
 
     fireEvent.click(nodeEl('c_hero1'));
+    openPanel();
     fireEvent.change(screen.getByDisplayValue('Chào mừng'), { target: { value: 'Bản sửa' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
@@ -230,6 +241,7 @@ describe('Editor — trang System (R3)', () => {
     openFixture(contact);
     await screen.findByText('Liên hệ với chúng tôi');
     fireEvent.click(nodeEl('c_cont1'));
+    openPanel();
 
     const panel = screen.getByRole('complementary', { name: 'Thuộc tính khối' });
     expect(within(panel).getByText(/chỉ sửa được phần nội dung/)).toBeInTheDocument();
@@ -246,6 +258,7 @@ describe('Editor — trang System (R3)', () => {
     openFixture(contact);
     await screen.findByText('Liên hệ với chúng tôi');
     fireEvent.click(nodeEl('c_cont1'));
+    openPanel();
 
     const editable = await screen.findByRole('textbox', { name: 'Nội dung' });
     await typeInto(editable, 'Địa chỉ mới');

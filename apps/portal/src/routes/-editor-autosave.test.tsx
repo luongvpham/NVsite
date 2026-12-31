@@ -5,7 +5,7 @@ import { pointerOf } from '@vsite/builder-core';
 import { treeEnvelopeSchema } from '@vsite/builder-components';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { draftBody, nodeEl, openFixture, validHome, variantFilterFixture, type Fixture } from '../test/editor-helpers';
+import { draftBody, nodeEl, openFixture, openPanel, validHome, variantFilterFixture, type Fixture } from '../test/editor-helpers';
 import invalidWrongType from '../../../../packages/builder-components/tests/fixtures/tree/invalid-prop-wrong-type.json';
 
 const DRAFT_URL = '*/api/shops/:shopId/website/pages/:pageId/draft';
@@ -52,6 +52,7 @@ async function openAndSelectHero(fixture: Fixture = validHome) {
     expect(document.querySelector('[data-node-id="c_hero1"]')).not.toBeNull();
   });
   fireEvent.click(nodeEl('c_hero1'));
+  openPanel();
   return view;
 }
 
@@ -328,6 +329,7 @@ describe('Autosave trong editor (F8)', () => {
       expect(document.querySelector('[data-node-id="c_hero2"]')).not.toBeNull();
     });
     fireEvent.click(nodeEl('c_hero2'));
+    openPanel();
     expect(within(panel()).queryByText('Độ mờ lớp phủ')).not.toBeInTheDocument();
 
     typeTitle('Hero hai mới');

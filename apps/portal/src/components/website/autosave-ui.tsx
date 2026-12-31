@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button, Dialog } from '@vsite/ui';
 import type { AutosaveController, AutosaveState, AutosaveStatus as Status } from '../../lib/autosave/autosave-controller';
+import { findNode, type TreeEnvelope } from '@vsite/builder-core';
+import { blockLabel } from '../../lib/block-label';
 import { getErrorMessage } from '../../lib/error-messages';
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -16,7 +18,7 @@ const STATUS_LABEL: Record<Status, string> = {
 /** Chỉ báo trạng thái lưu (Flow 5 bước 6). Lỗi mạng/5xx có nút "Thử lại". */
 export function AutosaveStatus({ state, controller }: { state: AutosaveState; controller: AutosaveController }) {
   return (
-    <div role="status" aria-live="polite" data-testid="autosave-status" className="ml-auto flex items-center gap-2 text-sm">
+    <div role="status" aria-live="polite" data-testid="autosave-status" className="flex items-center gap-2 text-sm">
       <span
         data-status={state.status}
         className={state.status === 'saved' || state.status === 'saving' ? 'text-muted-foreground' : 'text-destructive'}
@@ -43,7 +45,16 @@ export function AutosaveStatus({ state, controller }: { state: AutosaveState; co
  * Lỗi toàn trang: quá lớn (client chặn hoặc BE 413) và lỗi 422 không gắn được vào node nào (path gốc, hoặc node đã
  * bị xoá/di chuyển sau lần gửi — R5). Lỗi gắn được vào node thì hiện ở canvas (viền đỏ) + Inspector (ô đỏ).
  */
-export function ValidationBanner({ state }: { state: AutosaveState }) {
+export function ValidationBanner({
+  state,
+  tree,
+  onSelectNode,
+}: {
+  state: AutosaveState;
+  tree: TreeEnvelope | null;
+  /** Chọn khối lỗi và mở bảng thuộc tính — bảng thường đang đóng nên ô đỏ không tự lộ ra (R8). */
+  onSelectNode: (nodeId: string) => void;
+}) {
   const { blocked, invalid } = state;
   if (!blocked && !invalid) return null;
 
@@ -60,6 +71,24 @@ export function ValidationBanner({ state }: { state: AutosaveState }) {
             <strong>{getErrorMessage(invalid.code)}</strong>
             {invalid.mapped.byNode.size > 0 && ' Các khối có lỗi đã được viền đỏ trên trang.'}
           </p>
+          {tree && invalid.mapped.byNode.size > 0 && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {[...invalid.mapped.byNode.keys()].map((nodeId) => {
+                const node = findNode(tree, nodeId)?.node;
+                if (!node) return null;
+                return (
+                  <button
+                    key={nodeId}
+                    type="button"
+                    className="font-semibold underline underline-offset-2"
+                    onClick={() => { onSelectNode(nodeId); }}
+                  >
+                    Sửa khối “{blockLabel(node.type).block}”
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {invalid.mapped.banner.length > 0 && (
             <ul className="list-disc pl-5">
               {invalid.mapped.banner.map((error, i) => (
@@ -155,8 +184,17 @@ export function ConflictDialog({ state, controller }: { state: AutosaveState; co
   );
 }
 
-/** Rời tab "Giao diện" khi theme chưa lưu: bản sửa còn trên canvas nhưng chưa lên server. */
-export function LeaveThemeTabPrompt({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
+/** Rời tab "Giao diện" (chuyển tab hoặc đóng bảng) khi theme chưa lưu: bản sửa còn trên canvas nhưng chưa lên server. */
+export function LeaveThemeTabPrompt({
+  closing,
+  onStay,
+  onLeave,
+}: {
+  /** Đang đóng cả bảng, không phải chuyển sang tab khác. */
+  closing: boolean;
+  onStay: () => void;
+  onLeave: () => void;
+}) {
   return (
     <Dialog open onClose={onStay} title="Giao diện chưa lưu">
       <div className="space-y-4">
@@ -168,7 +206,7 @@ export function LeaveThemeTabPrompt({ onStay, onLeave }: { onStay: () => void; o
             Ở lại để lưu
           </Button>
           <Button type="button" variant="outline" onClick={onLeave}>
-            Chuyển tab
+            {closing ? 'Đóng bảng' : 'Chuyển tab'}
           </Button>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSessionStore } from '../stores/session-store';
 import { server } from '../test/msw-server';
-import { draftBody, nodeEl, openFixture, validHome } from '../test/editor-helpers';
+import { draftBody, nodeEl, openFixture, openPanel, openThemePanel, validHome } from '../test/editor-helpers';
 
 /**
  * F5 (WEBSITE-006): nút Xuất bản trong toolbar editor — phối hợp autosave (R9) với dialog xuất bản dùng chung.
@@ -106,6 +106,7 @@ async function selectHero() {
     expect(document.querySelector('[data-node-id="c_hero1"]')).not.toBeNull();
   });
   fireEvent.click(nodeEl('c_hero1'));
+  openPanel();
 }
 
 async function openAndSelectHero(opts: BackendOpts = {}) {
@@ -134,7 +135,7 @@ afterEach(() => {
 describe('Xuất bản từ editor (F5)', () => {
   it('theme còn thay đổi chưa lưu ⇒ báo chặn, không mở dialog, không PUT/POST', async () => {
     const be = await openWithBackend();
-    fireEvent.click(screen.getByRole('tab', { name: /Giao diện/ }));
+    openThemePanel();
     const color = await screen.findByLabelText('Màu chính', { selector: 'input[type="text"]' });
     fireEvent.change(color, { target: { value: '#112233' } });
     await waitFor(() => {
@@ -416,7 +417,7 @@ describe('Xuất bản từ editor (F5)', () => {
       const be = await openAndSelectHero({ putDelayMs: 300 });
       typeTitle('Trước theme');
       fireEvent.click(publishButton());
-      fireEvent.click(screen.getByRole('tab', { name: /Giao diện/ }));
+      openThemePanel();
       const color = await screen.findByLabelText('Màu chính', { selector: 'input[type="text"]' });
       fireEvent.change(color, { target: { value: '#112233' } });
 
