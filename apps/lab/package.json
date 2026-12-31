@@ -8,6 +8,7 @@
     "build": "vite build",
     "shoot": "node scripts/shoot.mjs",
     "import-images": "node scripts/import-images.mjs",
+    "previews": "node scripts/shoot-previews.mjs",
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p ."

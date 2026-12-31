@@ -15,6 +15,7 @@ node apps/lab/scripts/shoot.mjs --frames 375,narrow --themes a --editing --neste
 node apps/lab/scripts/shoot.mjs --only SiteLayout --frames 375,1440       # chỉ #/site; --only tên lạ ⇒ lỗi
 node apps/lab/scripts/shoot.mjs --pages spa --styles elegant,modern --frames 1440,375   # chỉ trang mẫu × phong cách
 node apps/lab/scripts/shoot.mjs --only Hero --out hero-theme  # ⇒ .shots/hero-theme/, không xoá ảnh lượt khác
+pnpm lab:previews [--only Hero]                               # ảnh xem trước (#137) ⇒ packages/builder-components/previews/
 pnpm --filter @vsite/lab exec playwright install chromium     # một lần trên máy mới
 ```
 
