@@ -5,6 +5,7 @@ import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
 
 type StepItem = NonNullable<StepsProps['items']>[number];
 
@@ -21,7 +22,10 @@ const hasTitle = (item: StepItem) => Boolean(item.title?.trim());
 export function StepsBlock({ heading, intro, items, row, ...props }: StepsProps & { row: boolean }) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
-  const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
+  const editAttrs = useEditAttrs();
+  const visible = (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => ctx.editing || hasTitle(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
   if (visible.length === 0 && !ctx.editing) return null;
   if (visible.length === 0 && !heading && !intro) {
@@ -39,19 +43,19 @@ export function StepsBlock({ heading, intro, items, row, ...props }: StepsProps 
       <div style={{ color: colorVar('text') }}>
         {heading ? (
           <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-            {heading}
+            <EditableText path="heading" value={heading} />
           </h2>
         ) : null}
         {safeIntro ? (
           // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
-          <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
+          <p {...editAttrs('intro')} className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
         ) : null}
         {visible.length === 0 ? (
           <EmptyBlockHint label={BLOCK_LABEL} />
         ) : (
           <ol className={`flex flex-col gap-6 ${row ? 'md:flex-row' : ''}`.trim()}>
-            {visible.map((item, i) => (
-              <StepCard key={i} item={item} number={i + 1} row={row} />
+            {visible.map(({ item, index }, i) => (
+              <StepCard key={i} item={item} index={index} number={i + 1} row={row} />
             ))}
           </ol>
         )}
@@ -60,7 +64,10 @@ export function StepsBlock({ heading, intro, items, row, ...props }: StepsProps 
   );
 }
 
-function StepCard({ item, number, row }: { item: StepItem; number: number; row: boolean }) {
+function StepCard({ item, index, number, row }: { item: StepItem; index: number; number: number; row: boolean }) {
+  const editAttrs = useEditAttrs();
+  const inline = useInlineEdit();
+  const path = `items.${String(index)}`;
   const safeDescription = item.description ? sanitizeRichText(item.description, 'inline') : '';
 
   return (
@@ -76,16 +83,20 @@ function StepCard({ item, number, row }: { item: StepItem; number: number; row: 
       <div>
         <h3 className="text-lg font-semibold" style={{ fontFamily: headingFontVar }}>
           {hasTitle(item) ? (
-            item.title
+            <EditableText path={`${path}.title`} value={item.title} />
           ) : (
             <span className="italic" style={{ color: colorVar('textMuted') }}>
-              Chưa có tiêu đề
+              {inline ? (
+                <EditableText path={`${path}.title`} value={item.title} placeholder="Chưa có tiêu đề" />
+              ) : (
+                'Chưa có tiêu đề'
+              )}
             </span>
           )}
         </h3>
         {safeDescription ? (
           // HTML đã sanitize theo profile 'inline' (khớp manifest `items[].description.profile`).
-          <p className="mt-1 text-sm" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeDescription }} />
+          <p {...editAttrs(`${path}.description`)} className="mt-1 text-sm" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeDescription }} />
         ) : null}
       </div>
     </li>

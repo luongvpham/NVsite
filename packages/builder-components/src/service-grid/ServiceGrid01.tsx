@@ -5,6 +5,7 @@ import { useRenderContext } from '../context';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { HintFrame } from '../shared/empty-block-hint';
+import { EditableText } from '../shared/editable';
 import { GroupCard, ServiceCard } from './service-card';
 
 const GRID_COLS_CLASS: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
@@ -33,7 +34,7 @@ export default function ServiceGrid01({ heading, source, showPrice, columns, ...
       <div>
         {heading ? (
           <h2 className="mb-4 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-            {heading}
+            <EditableText path="heading" value={heading} />
           </h2>
         ) : null}
         <div className={`grid gap-4 ${GRID_COLS_CLASS[columns ?? 3]}`}>

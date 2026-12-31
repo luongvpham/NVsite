@@ -63,6 +63,12 @@
     bắt được chữ xấu. Fixture nằm cạnh component, gom ở `src/fixtures.ts` (không export từ `index.ts`).
     **Máy giữ:** `FIXTURES: Record<ComponentType, …>` (thiếu fixture ⇒ lỗi typecheck); test 11–13 tự phủ khối mới;
     `scripts/new-block.test.ts`. Thêm type vào Registry vẫn là đổi contract — người duyệt (Gate 1).
+15. Khối phải khai chỗ sửa trực tiếp (#136): mọi prop text/richText/image/icon/nút đang hiện gắn `data-vs-edit="<đường dẫn>"`
+    bằng `EditableText` (`src/shared/editable.tsx`), prop `edit` của primitives (`RichText`, `Media`, `ButtonGroup`, `Icon`,
+    `Eyebrow`, `BlockHeader`) hoặc `useEditAttrs()`. Số trong `items.N.x` là vị trí gốc (lọc rồi `map` thì giữ cặp
+    `{ item, index }`). Tắt `inlineEdit` ⇒ HTML không đổi; dữ liệu bind (dịch vụ) không gắn.
+    **Máy giữ:** `src/inline-edit.node.test.tsx` quét mọi key `registryMap` so với manifest; chỗ cố ý lệch ghi vào
+    `EXCEPTIONS` kèm lý do.
 
 **Ảnh cho fixture và demo:** kho icon màu, nền có mô tả từng ảnh ở [`apps/image_template/INDEX.md`](../../apps/image_template/INDEX.md)
 — đọc để chọn, nhập vào lab theo lệnh trong đó, fixture dùng `imageId: 'template/…'`. Component **không** import hay trỏ thẳng tới thư mục đó.

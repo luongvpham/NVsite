@@ -111,6 +111,7 @@ const BLOCK_LABEL = '${type}';
 /**
  * ${variant} — gốc là \`BlockShell\` (invariant 11); style chỉ qua primitives/\`vs-*\` (12); layout bên trong dùng container
  * query \`@xl:\`/\`@3xl:\`…, không \`md:\`/\`lg:\` (13). Rỗng: site không render gì, editor hiện gợi ý trong khung (R1).
+ * Chỗ sửa trên trang (#136): \`BlockHeader\` tự khai \`heading\`/\`intro\`; prop mới thêm thì khai bằng \`EditableText\` hoặc \`edit\`.
  */
 export default function ${variant}({ heading, intro, ...props }: ${type}Props) {
   const shell = shellOf(props);
@@ -155,9 +156,9 @@ import ${variant} from './${variant}';
 
 const HINT = \`\${manifest.label} — thêm nội dung ở bảng bên phải\`;
 
-const renderWith = (props: ${type}Props, editing = false) =>
+const renderWith = (props: ${type}Props, editing = false, inlineEdit = false) =>
   render(
-    <RenderContextProvider value={{ editing }}>
+    <RenderContextProvider value={{ editing, inlineEdit }}>
       <${variant} {...props} />
     </RenderContextProvider>,
   );
@@ -171,6 +172,11 @@ describe('${variant}', () => {
   it('có tiêu đề ⇒ h2', () => {
     const { getByRole } = renderWith(${camel}Fixtures.default);
     expect(getByRole('heading', { level: 2 }).textContent).toBe(${camel}Fixtures.default.heading);
+  });
+
+  it('sửa trên trang: tiêu đề khai chỗ sửa (#136)', () => {
+    const { container } = renderWith(${camel}Fixtures.default, true, true);
+    expect(container.querySelector('[data-vs-edit="heading"]')?.textContent).toBe(${camel}Fixtures.default.heading);
   });
 
   it('rỗng: site không render gì (R1)', () => {

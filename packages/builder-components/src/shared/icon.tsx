@@ -41,6 +41,7 @@ import {
   type LucideIcon,
   type LucideProps,
 } from 'lucide-react';
+import { useEditAttrs } from './editable';
 
 /**
  * Bộ icon đóng (#123): đúng các tên trong `config/icon-set.json`, import riêng từng icon (không `import *`) để bundle site
@@ -89,7 +90,12 @@ export const ICONS: Readonly<Record<string, LucideIcon>> = {
 };
 
 /** Icon theo tên trong bộ. Tên lạ (tree cũ, AI ghi sai) ⇒ `null`, không ném lỗi (plan §7 R4). Trang trí ⇒ `aria-hidden`. */
-export function Icon({ name, ...props }: { name: string | undefined } & Omit<LucideProps, 'ref'>) {
+export function Icon({
+  name,
+  edit,
+  ...props
+}: { name: string | undefined; edit?: string } & Omit<LucideProps, 'ref'>) {
+  const editAttrs = useEditAttrs();
   const Component = name !== undefined && Object.hasOwn(ICONS, name) ? ICONS[name] : undefined;
-  return Component ? <Component aria-hidden {...props} /> : null;
+  return Component ? <Component aria-hidden {...props} {...editAttrs(edit)} /> : null;
 }

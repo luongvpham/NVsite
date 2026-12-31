@@ -1,5 +1,6 @@
 import type { ImageValue } from '../../meta/value-shapes';
 import { useRenderContext } from '../context';
+import { useEditAttrs } from '../shared/editable';
 import { cx } from './cx';
 
 /**
@@ -33,23 +34,27 @@ export interface MediaProps {
   fit?: 'cover' | 'contain';
   /** Ảnh đầu trang (Hero): tải ngay + `fetchpriority=high` để không chậm LCP; còn lại tải lười. */
   priority?: boolean;
+  /** #136 — đường dẫn prop ảnh. */
+  edit?: string;
 }
 
 /** Ảnh qua `ctx.resolveImage` (#53). Thiếu ảnh: editor hiện ô giữ chỗ, site không render. */
-export function Media({ image, preset, ratio = '16/9', fit = 'cover', priority = false }: MediaProps) {
+export function Media({ image, preset, ratio = '16/9', fit = 'cover', priority = false, edit }: MediaProps) {
   const ctx = useRenderContext();
+  const editAttrs = useEditAttrs();
   const r: Ratio = Object.hasOwn(RATIO, ratio) ? ratio : '16/9';
   const frame = cx('overflow-hidden', RATIO[r]);
   if (!image?.imageId) {
     return ctx.editing ? (
       <div
+        {...editAttrs(edit)}
         data-vs-media-placeholder=""
         className={cx(frame, 'border border-dashed border-vs-border bg-vs-surface')}
       />
     ) : null;
   }
   return (
-    <div className={frame}>
+    <div {...editAttrs(edit)} className={frame}>
       <img
         src={ctx.resolveImage(image.imageId, preset)}
         alt={image.alt ?? ''}
