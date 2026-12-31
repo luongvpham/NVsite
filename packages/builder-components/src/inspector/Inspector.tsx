@@ -8,8 +8,11 @@ import type { PropertyPanelField } from './types';
 
 export type { BindingOptions } from './BindingBuilder';
 
-/** Bản tải lười dùng chung với chỗ sửa trực tiếp trên trang (apps/portal) — cách DUY NHẤT để lấy trình soạn Lexical. */
-export const RichTextEditor = lazy(() => import('../rich-text-editor/RichTextEditor'));
+/**
+ * Bản tải lười dùng chung với chỗ sửa trực tiếp trên trang (apps/portal) — cách DUY NHẤT để lấy trình soạn Lexical.
+ * `@__PURE__`: `apps/web` import package này mà không dùng Inspector; thiếu nó bundler giữ lại lời gọi ⇒ chunk Lexical lọt vào bản build cho khách.
+ */
+export const RichTextEditor = /* @__PURE__ */ lazy(() => import('../rich-text-editor/RichTextEditor'));
 
 /**
  * Bước 2 (§10): chứng minh property-panel.ts đủ metadata để sinh form dùng được. Control cho
