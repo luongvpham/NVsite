@@ -61,8 +61,9 @@
     `BlockShell` + `BlockHeader` + `EmptyBlockHint`, fixtures, test) rồi làm theo các bước nó in ra; xem/chụp trong `apps/lab`
     (`#/c/<Type>/<Type>01/<fixture>`, `node apps/lab/scripts/shoot.mjs --only <Type>`) — **mở ảnh ra xem**, report không
     bắt được chữ xấu. Fixture nằm cạnh component, gom ở `src/fixtures.ts` (không export từ `index.ts`).
+    Ảnh xem trước của mỗi variant (#137): `pnpm lab:previews --only <Type>` ⇒ `previews/{variant.preview}`, mở ra xem rồi commit.
     **Máy giữ:** `FIXTURES: Record<ComponentType, …>` (thiếu fixture ⇒ lỗi typecheck); test 11–13 tự phủ khối mới;
-    `scripts/new-block.test.ts`. Thêm type vào Registry vẫn là đổi contract — người duyệt (Gate 1).
+    `scripts/new-block.test.ts`; `tests/previews.test.ts` (variant nào cũng có ảnh ≤ 40 KB, không file thừa). Thêm type vào Registry vẫn là đổi contract — người duyệt (Gate 1).
 15. Khối phải khai chỗ sửa trực tiếp (#136): mọi prop text/richText/image/icon/nút đang hiện gắn `data-vs-edit="<đường dẫn>"`
     bằng `EditableText` (`src/shared/editable.tsx`), prop `edit` của primitives (`RichText`, `Media`, `ButtonGroup`, `Icon`,
     `Eyebrow`, `BlockHeader`) hoặc `useEditAttrs()`. Số trong `items.N.x` là vị trí gốc (lọc rồi `map` thì giữ cặp

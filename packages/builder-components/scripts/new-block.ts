@@ -230,6 +230,7 @@ function main(argv: string[]): number {
      tests/public-exports.test.ts — các test đó cố ý đỏ khi Registry có type mới chưa ai xác nhận.
   4. pnpm registry:lock         rồi commit manifest + registry.lock.json — đổi Registry cần người duyệt (Gate 1).
   5. Xem trong lab: pnpm --filter @vsite/lab dev → #/c/${type}/${type}01/default; chụp: node apps/lab/scripts/shoot.mjs --only ${type}
+  6. Chụp ảnh xem trước: pnpm lab:previews --only ${type}   (ghi previews/, commit ảnh; tests/previews.test.ts đỏ khi thiếu)
 `);
   return 0;
 }
