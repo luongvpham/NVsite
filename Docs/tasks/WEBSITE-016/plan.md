@@ -246,7 +246,7 @@ và màu của shop. Kéo chỉ từ tay cầm (P6). `apps/portal/src/hooks/use-
 - [x] Test trước: `packages/builder-components/src/inline-edit.node.test.tsx`
   - mọi key `registryMap` × fixture `default`: tập `data-vs-edit` = tập prop text/richText/image/icon/nút trong `usesProps` của manifest có giá trị. Ngoại lệ nằm trong một
     danh sách có lý do (vd. `alt`, tên logo khi đã có ảnh)
-  - cờ tắt → không có `data-vs-edit` và HTML trùng từng ký tự với trước T9 (chụp snapshot **trước** khi sửa)
+  - cờ tắt → không có `data-vs-edit` và HTML trùng từng ký tự với trước T9 (so **một lần** lúc làm T9, 422 ca, không thành test; máy chỉ giữ "không có `data-vs-edit`")
   - Gallery `[ảnh, trống, ảnh]` → `items.0.image`, `items.2.image` (R4)
 - [x] Snapshot SSR ở `builder-renderer` không đổi
 - [x] `packages/builder-components/CLAUDE.md`: thêm luật "khối mới phải khai chỗ sửa", ghi test đang giữ
@@ -279,8 +279,8 @@ Một khung nổi, nội dung theo `field.kind`: `IconPicker`, `ImagePickerContr
 ### T13: Đóng task (trước Gate 2)
 - [ ] Nghiệm thu trên app thật với BE, tắt MSW: Flow 1–4 ở 1366 và 1920, khung ở 375. Người thử **gõ tiếng Việt bằng Unikey/Telex** (máy không giả lập đủ)
 - [ ] `pnpm build && pnpm test && pnpm lint && pnpm typecheck`
-- [ ] `change-reviewer` → `review.md` (kèm "Ma sát quy trình")
-- [ ] `changelog.md`; cập nhật `apps/portal/CLAUDE.md` (khung, sửa tại chỗ), `00-INDEX.md` §3–§4 (trả nợ focus của `Dialog`), trạng thái #136–#138
+- [x] `change-reviewer` → [`review.md`](review.md) (kèm "Ma sát quy trình")
+- [x] `changelog.md`; cập nhật `apps/portal/CLAUDE.md` (khung, sửa tại chỗ), `00-INDEX.md` §3–§4 (trả nợ focus của `Dialog`), trạng thái #136–#138
 - [ ] 🧑 **Gate 2**
 
 ## 11. Giả định tôi đã tự đặt (cần đọc lại ở Gate 2)

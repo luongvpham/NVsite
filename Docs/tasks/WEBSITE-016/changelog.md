@@ -91,4 +91,23 @@ Editor ở 375px còn tràn ngang 170px, T5 xử lý.
 - Đừng chạy hai nửa bộ test portal cùng lúc: các ca autosave dùng đồng hồ giả bị quá giờ dù code đúng.
 
 **Đã kiểm trên app thật** (Chromium, BE thật, 1366px): gõ, chốt, hoàn tác, Esc, trình soạn khớp vị trí chữ gốc (lệch < 1px), đổi icon, nút, mở hộp tải ảnh,
-phím cách trong câu hỏi, Xem trước khi đang gõ dở. **Chưa kiểm:** gõ tiếng Việt bằng Unikey/Telex (cần người), Firefox và Safari, tải ảnh thật lên.
+phím cách trong câu hỏi, Xem trước khi đang gõ dở, bôi đen quá mép ô, kéo-thả chữ, kéo-thả khối (1920px).
+
+## Sau review (2026-12-31)
+
+[`review.md`](review.md) tìm ra 3 lỗi hành vi nặng mà bộ test không bắt; đã sửa hết kèm test:
+
+- Chuyển shop bằng ô chuyển rồi Lưu có thể ghi dữ liệu shop này sang shop kia ⇒ layout `/shops/$shopId` dựng lại màn khi đổi shop.
+- Bôi đen chữ quá mép ô thì ô đóng, Delete kế tiếp xoá cả khối ⇒ cú bấm bắt đầu từ trong ô không còn tính là bấm ra ngoài.
+- Gõ thử rồi xoá ở ô liên kết làm mất link nội bộ của nút ⇒ chỉ nút "bỏ liên kết" mới bỏ.
+- Khác: kéo-thả chữ mất chữ; header/footer tải muộn cắt ngang lúc gõ; phím tắt khi thư viện đang mở; focus sau khi đóng ô; link chỉ có `https:`; trạng thái
+  "Đã lưu" khi còn đang gõ.
+
+## Chưa làm xong / theo dõi
+
+1. **Cần người thử:** gõ tiếng Việt bằng Unikey/Telex ngay trên trang (R1). Máy mới giả lập được sự kiện ghép chữ.
+2. Chưa thử Firefox, Safari, và tải ảnh thật lên từ khung nổi.
+3. Bàn phím: Enter ở khung khối chỉ chọn khối, chưa mở được sửa tại chỗ. Đường thay thế là Cài đặt.
+4. Ô liên kết chưa chọn được trang trong website, chỉ nhập đường dẫn (có từ trước).
+5. Sau khi gõ xong và nhấn Enter, khối vẫn đang được chọn nên Delete xoá khối (Hoàn tác lấy lại được). Giữ vì đây là cách chọn/xoá khối chung của editor.
+6. Trang hệ thống: chỗ bị khoá vẫn hiện viền khi rê chuột, bấm mới có lời báo.
