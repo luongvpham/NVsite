@@ -4,6 +4,7 @@ import propsSchemasJson from '../generated/props-schemas.json';
 import {
   ctaBandPropsSchema,
   faqPropsSchema,
+  logoStripPropsSchema,
   featureGridPropsSchema,
   galleryPropsSchema,
   heroPropsSchema,
@@ -132,6 +133,7 @@ describe('Zod ↔ JSON Schema equivalence (#60)', () => {
       ['Testimonials', testimonialsPropsSchema, propsSchemasJson.Testimonials],
       ['Stats', statsPropsSchema, propsSchemasJson.Stats],
       ['Faq', faqPropsSchema, propsSchemasJson.Faq],
+      ['LogoStrip', logoStripPropsSchema, propsSchemasJson.LogoStrip],
     ] as const;
     const valid = [
       { paddingY: 'none' },

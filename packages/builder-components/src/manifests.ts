@@ -5,6 +5,7 @@ import featureGrid from '../registry/feature-grid.manifest';
 import gallery from '../registry/gallery.manifest';
 import hero from '../registry/hero.manifest';
 import imageText from '../registry/image-text.manifest';
+import logoStrip from '../registry/logo-strip.manifest';
 import richText from '../registry/rich-text.manifest';
 import section from '../registry/section.manifest';
 import serviceGrid from '../registry/service-grid.manifest';
@@ -27,6 +28,7 @@ export const componentManifests: readonly ComponentManifest[] = [
   gallery,
   hero,
   imageText,
+  logoStrip,
   richText,
   section,
   serviceGrid,

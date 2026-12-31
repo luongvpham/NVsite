@@ -14,6 +14,8 @@ Skill chạy bước 2–5 của README, **dừng ở bước 4** (duyệt spec)
 
 - **Pháp lý — tuyệt đối:** không chép mã nguồn, CSS, ảnh, font, logo, tên thương hiệu hay câu chữ của trang tham chiếu.
   Spec tả *cấu trúc và cảm giác* bằng lời của bạn; fixture dùng nội dung vsite tự viết và ảnh mẫu của lab.
+- **Cần icon màu hay ảnh nền cho fixture, demo** ⇒ chọn từ [`apps/image_template/INDEX.md`](../../../apps/image_template/INDEX.md)
+  (mô tả từng ảnh + lệnh nhập vào lab), không lấy ảnh của trang tham chiếu.
 - **Ảnh tham chiếu không bao giờ vào repo** — ở `C:\WorkSpace\MyProject\References\{tên}\`. Không copy vào `apps/`, `Docs/`,
   `.shots/`; báo cáo chỉ ghi đường dẫn.
 - **Phiếu có 3 phần, mỗi phần một chủ:** phần 1 người điền (bạn chỉ được ghi đường dẫn ảnh vừa chụp), phần 2 bạn viết,

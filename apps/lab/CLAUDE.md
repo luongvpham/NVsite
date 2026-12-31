@@ -43,6 +43,11 @@ pnpm lab:import-images <gốc> --kit spa --quality 82 [--out dir] [--manifest fi
 - Tên file không có trong `image-library.json` ⇒ báo, **cả lần chạy dừng trước khi ghi gì**, thoát mã 1 (R6).
 - Chỉ commit WebP + `sample-images.json`; **không bao giờ commit PNG gốc**.
 
+## Chọn icon, ảnh nền có sẵn
+
+Làm trang mẫu, demo hay fixture cần hình minh hoạ hoặc ảnh nền ⇒ đọc [`apps/image_template/INDEX.md`](../image_template/INDEX.md)
+**trước khi** để ảnh giữ chỗ hoặc tự vẽ: mỗi ảnh có mô tả, cỡ px, dung lượng, màu, chỗ đặt chữ (không cần mở ảnh để đo), kèm luật chọn và lệnh nhập vào `public/samples/template/`.
+
 ## Thêm fixture
 
 Fixture nằm **cạnh component**, không ở lab: `packages/builder-components/src/<comp>/<comp>.fixtures.ts`, gom ở

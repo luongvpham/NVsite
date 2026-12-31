@@ -4,6 +4,9 @@ import { hydrateRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadValidTrees, menuItems, SiteApp } from './helpers/site-app';
 
+// Khối có hook (Carousel, #133) đổi state ngay sau hydrate: báo cho React đây là môi trường `act`.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 /** R3 — HTML server == lần render client đầu: hydrate không báo lệch (năm ©, id, thời gian…). */
 describe('hydrate SSR→CSR không lệch', () => {
   afterEach(() => vi.restoreAllMocks());
