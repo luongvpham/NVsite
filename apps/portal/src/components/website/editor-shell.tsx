@@ -210,8 +210,10 @@ function EditorSession({
   });
   // Đang xem trước / đang chuẩn bị xuất bản / dialog xuất bản mở thì phím tắt soạn trang (Delete/Ctrl+Z) không được
   // tác động lên cây phía sau lớp phủ (lúc chuẩn bị: cây vừa chốt để lưu).
-  useEditorShortcuts(store, !previewOpen && !publish.busy);
+  // Thư viện mở cũng vậy: chỗ chèn đã chọn sẽ lệch nếu cây đổi, và Delete sẽ xoá khối đang nằm khuất.
+  useEditorShortcuts(store, !previewOpen && !publish.busy && library === null);
 
+  const typing = useStore(inlineEdit.state, (s) => s.typing);
   const nodeErrors = autosave.invalid?.mapped.byNode;
   const invalidNodeIds = useMemo(() => new Set(nodeErrors?.keys()), [nodeErrors]);
   const canAdd = draft.page.kind !== 'System';
@@ -222,7 +224,8 @@ function EditorSession({
         shopId={shopId}
         title={pageTitle}
         store={store}
-        autosave={autosave}
+        // Chữ đang gõ chưa vào cây nên autosave chưa biết: đừng để nó nói "Đã lưu".
+        autosave={typing && autosave.status === 'saved' ? { ...autosave, status: 'unsaved' } : autosave}
         controller={controller}
         size={size}
         onSizeChange={setSize}

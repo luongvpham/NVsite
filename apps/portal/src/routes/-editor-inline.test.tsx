@@ -89,11 +89,62 @@ describe('Sửa chữ thường ngay trên trang (T10)', () => {
 
   it('Delete và Ctrl+Z lúc đang gõ không chạm tới khối (R3)', async () => {
     await openInline();
+    type(spot('c_feat1', 'items.0.title'), 'Đã đổi');
     const title = spot('c_hero1', 'title');
     fireEvent.click(title);
     fireEvent.keyDown(title, { key: 'Delete' });
     fireEvent.keyDown(title, { key: 'z', ctrlKey: true });
     expect(nodeEl('c_hero1')).toBeInTheDocument();
+    expect(spot('c_feat1', 'items.0.title')).toHaveTextContent('Đã đổi'); // Ctrl+Z không hoàn tác khối khác
+  });
+
+  it('bôi đen chữ rồi nhả chuột ngoài mép ô ⇒ vẫn đang gõ; nhấn từ ngoài thì mới là bấm ra ngoài', async () => {
+    await openInline();
+    const title = spot('c_hero1', 'title');
+    fireEvent.click(title);
+    fireEvent.pointerDown(title);
+    fireEvent.click(nodeEl('c_hero1')); // trình duyệt bắn click ở tổ tiên chung của chỗ nhấn và chỗ nhả
+    expect(title).toHaveAttribute('contenteditable');
+
+    fireEvent.pointerDown(nodeEl('c_hero1'));
+    fireEvent.click(nodeEl('c_hero1'));
+    expect(title).not.toHaveAttribute('contenteditable');
+  });
+
+  it('đang gõ: trạng thái là "Chưa lưu"; Enter xong focus về khung khối', async () => {
+    await openInline();
+    type(spot('c_hero1', 'title'), 'Mới');
+    expect(screen.getByTestId('autosave-status')).toHaveTextContent('Chưa lưu');
+    fireEvent.keyDown(spot('c_hero1', 'title'), { key: 'Enter' });
+    expect(document.activeElement).toBe(nodeEl('c_hero1'));
+  });
+
+  it('header/footer tải xong giữa lúc đang gõ ⇒ đợi gõ xong mới hiện', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    openFixture(inlineFixture);
+    server.use(
+      http.get('*/api/shops/:shopId/website', async () => {
+        await gate;
+        return HttpResponse.json({ id: 'w1', status: 'Draft', defaultLocale: 'vi', locales: ['vi'], trackingSnippets: {}, homePageId: 'p-1' });
+      }),
+      http.get('*/api/shops/:shopId/website/pages', () =>
+        HttpResponse.json([{ id: 'p-1', slug: '', title: 'Trang chủ', kind: 'Composable', systemType: null, isEnabled: true, isHomePage: true }]),
+      ),
+      http.get('*/api/shops/:shopId', () => HttpResponse.json({ id: 'shop-1', name: 'Spa ABC', slug: 'spa-abc', kind: 'Hosted', logoUrl: null })),
+    );
+    await screen.findByText('Tiêu đề cũ');
+    const title = spot('c_hero1', 'title');
+    type(title, 'Đang gõ');
+    release();
+    await screen.findByText('Trang chủ'); // tên trang ở thanh trên = dữ liệu đã về
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(title.isConnected).toBe(true);
+    expect(title).toHaveAttribute('contenteditable');
+
+    fireEvent.keyDown(title, { key: 'Enter' });
+    await waitFor(() => { expect(screen.getByTestId('editor-canvas').querySelector('header')).not.toBeNull(); });
+    expect(spot('c_hero1', 'title')).toHaveTextContent('Đang gõ');
   });
 
   it('Engine từ chối ⇒ trả chữ cũ và nói lý do ngay trên trang', async () => {

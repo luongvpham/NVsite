@@ -3,6 +3,7 @@ import { getAtPath } from '@vsite/builder-components';
 import { findNode, type EditorStore, type PropPathSegment } from '@vsite/builder-core';
 import type { Point } from './caret';
 import { findEditTarget, type EditTarget } from './edit-target';
+import { focusNode } from '../reveal-node';
 import { startTextSession, type TextSession } from './text-session';
 
 export interface OpenEditor {
@@ -15,8 +16,10 @@ export interface OpenEditor {
 export type InlineNotice = { at: Point } & ({ kind: 'service' } | { kind: 'error'; message: string });
 
 interface InlineEditState {
-  /** Trình soạn định dạng hoặc khung nổi đang mở. Chữ thường không ở đây: nó sửa thẳng trên phần tử, không cần vẽ gì. */
+  /** Trình soạn định dạng hoặc khung nổi đang mở. Chữ thường không ở đây (`typing`): nó sửa thẳng trên phần tử. */
   open: OpenEditor | null;
+  /** Đang gõ chữ thường: chữ đó CHƯA nằm trong cây. */
+  typing: boolean;
   notice: InlineNotice | null;
 }
 
@@ -28,7 +31,7 @@ const SERVICE_SELECTOR = '[data-service-id], [data-group-id]';
  * còn chữ chưa ghi vào cây hay không — ai cần cây mới nhất (Xuất bản, Xem trước, rời trang) gọi `commit()` trước.
  */
 export class InlineEdit {
-  readonly state: StoreApi<InlineEditState> = createStore<InlineEditState>(() => ({ open: null, notice: null }));
+  readonly state: StoreApi<InlineEditState> = createStore<InlineEditState>(() => ({ open: null, typing: false, notice: null }));
   private readonly editor: EditorStore;
   private text: TextSession | null = null;
   /** Trình soạn định dạng đang trống: chưa ghi `''` vì khối bỏ phần tử trống ⇒ trình soạn mất giữa chừng. */
@@ -38,9 +41,17 @@ export class InlineEdit {
     this.editor = editor;
   }
 
+  /** `node` nằm trong ô chữ hoặc trình soạn đang mở. */
+  owns(node: EventTarget | null): boolean {
+    if (!(node instanceof Node)) return false;
+    if (this.text?.element.contains(node)) return true;
+    const element = node instanceof Element ? node : node.parentElement;
+    return element?.closest('[data-inline-host]') != null;
+  }
+
   /** Cú bấm trên trang. Chốt phần đang sửa dở trước, rồi mở đúng cách sửa của chỗ vừa bấm. */
   activate(element: Element, point: Point): void {
-    if (this.text?.element.contains(element)) return;
+    if (this.owns(element)) return;
     this.commit();
 
     const { tree, pageKind } = this.editor.getState();
@@ -85,6 +96,7 @@ export class InlineEdit {
   }
 
   private editText(element: HTMLElement, target: EditTarget, point: Point, at: Point): void {
+    this.state.setState({ typing: true });
     this.text = startTextSession(element, {
       label: target.field.label,
       multiline: target.field.multiline ?? false,
@@ -95,8 +107,11 @@ export class InlineEdit {
         const value = tree && getAtPath(findNode(tree, target.nodeId)?.node.props, target.path);
         return typeof value === 'string' ? value : '';
       },
-      onEnd: () => {
+      onEnd: (byKeyboard) => {
         this.text = null;
+        this.state.setState({ typing: false });
+        // Đóng bằng phím thì focus về khung khối, không thì người dùng bàn phím mất chỗ đứng.
+        if (byKeyboard) focusNode(target.nodeId);
       },
       onCommit: (value) => {
         const message = this.update(target, target.path, value);

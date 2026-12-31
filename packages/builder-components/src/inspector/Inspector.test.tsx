@@ -313,6 +313,24 @@ describe('Ô liên kết (WEBSITE-016)', () => {
     expect(screen.getByText(/Đang trỏ tới một trang/)).toBeInTheDocument();
   });
 
+  it('link nội bộ: gõ thử rồi xoá không làm mất; chỉ nút "bỏ liên kết" mới bỏ', () => {
+    const onSend = vi.fn();
+    render(<Host initial={{ label: 'Đặt', target: { kind: 'systemPage', systemType: 'Booking' } }} onSend={onSend} />);
+    for (const text of ['h', '', ' ', '']) fireEvent.change(linkBox(), { target: { value: text } });
+    expect(onSend).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'bỏ liên kết' }));
+    expect(onSend).toHaveBeenLastCalledWith({ label: 'Đặt', target: undefined });
+  });
+
+  it('mới gõ tới scheme (`https:`, `https://`, `tel:`) ⇒ chưa gửi', () => {
+    const onSend = vi.fn();
+    render(<Host initial={{}} onSend={onSend} />);
+    for (const text of ['https:', 'https://', 'tel:', 'mailto:', '#']) fireEvent.change(linkBox(), { target: { value: text } });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByText(/Chưa dùng được/)).toBeInTheDocument();
+  });
+
   it('giá trị đổi từ bên ngoài (hoàn tác) ⇒ ô nhận giá trị mới', () => {
     const link = (url: string) => ({ cta: { target: { kind: 'external', url } } });
     const { rerender } = render(<Inspector fields={cta} values={link('https://a.vn')} onChange={vi.fn()} />);

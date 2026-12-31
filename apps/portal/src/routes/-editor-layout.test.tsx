@@ -208,6 +208,14 @@ describe('Thư viện khối (T7)', () => {
     expect(nodeEl(after[1] as string)).toHaveAttribute('data-selected', 'true');
   });
 
+  it('thư viện đang mở: Delete không xoá khối đang chọn, Ctrl+Z không đổi cây (chỗ chèn sẽ lệch)', async () => {
+    await openHome();
+    fireEvent.click(nodeEl('c_hero1'));
+    openLibrary();
+    fireEvent.keyDown(document.body, { key: 'Delete' });
+    expect(nodeEl('c_hero1')).toBeInTheDocument();
+  });
+
   it('dấu + của khối nằm trong Section → chèn vào Section, trước khối đó', async () => {
     await openHome();
     const before = canvasNodeIds();

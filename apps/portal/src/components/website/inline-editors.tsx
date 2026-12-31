@@ -10,6 +10,7 @@ import type { MediaAssetDto } from '@vsite/api-sdk';
 import { useElementBox } from '../../hooks/use-element-box';
 import { placeCaret } from '../../lib/inline-edit/caret';
 import { spotSelector, type EditTarget } from '../../lib/inline-edit/edit-target';
+import { focusNode } from '../../lib/reveal-node';
 import type { InlineEdit, InlineNotice, OpenEditor } from '../../lib/inline-edit/inline-edit';
 import { ImagePickerControl } from '../media/image-picker-control';
 
@@ -203,6 +204,7 @@ function InlineRichText({ open, store, inlineEdit, surface }: InlineEditorProps 
         // Escape trong ô địa chỉ liên kết là đóng ô đó.
         if (e.key !== 'Escape' || e.nativeEvent.isComposing || e.target instanceof HTMLInputElement) return;
         inlineEdit.commit();
+        focusNode(target.nodeId);
       }}
     >
       <div

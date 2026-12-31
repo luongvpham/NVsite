@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useRef, type ReactElement, type ReactNode } from 'react';
 import { Popover as RadixPopover } from 'radix-ui';
 import { cn } from '../lib/cn';
 import { FLOATING_PANEL } from '../lib/floating';
@@ -30,6 +30,7 @@ export function Popover({
   label,
   className,
 }: PopoverProps) {
+  const opener = useRef<Element | null>(null);
   return (
     <RadixPopover.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>}
@@ -41,6 +42,17 @@ export function Popover({
           sideOffset={6}
           collisionPadding={8}
           aria-label={label}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            // Radix chỉ trả focus về `trigger`. Đóng vì bấm chỗ khác thì focus đã ở chỗ đó, đừng giật lại.
+            if (trigger) return;
+            event.preventDefault();
+            if (document.activeElement === document.body && opener.current instanceof HTMLElement) {
+              opener.current.focus({ preventScroll: true });
+            }
+          }}
           className={cn(FLOATING_PANEL, 'max-h-(--radix-popover-content-available-height) overflow-y-auto p-3', className)}
         >
           {children}

@@ -96,6 +96,7 @@ export function EditorCanvas({
   const selectedId = useStore(store, (s) => s.selectedId);
   const themeDraft = useStore(store, (s) => s.themeDraft);
   const pageKind = useStore(store, (s) => s.pageKind);
+  const chromeShown = useStableChrome(chrome, inlineEdit);
   const dragging = useIsDragging();
   const draggedId = useDraggedNodeId();
 
@@ -153,10 +154,21 @@ export function EditorCanvas({
   return (
     <CanvasSurface store={store} inlineEdit={inlineEdit} media={media} size={size} onOpenSettings={onOpenSettings} onAddAt={onAddAt}>
       <div data-testid="editor-canvas" style={themeStyle(themeDraft)} className="isolate min-h-full">
-        {chrome ? <SiteLayout {...chrome}>{content}</SiteLayout> : content}
+        {chromeShown ? <SiteLayout {...chromeShown}>{content}</SiteLayout> : content}
       </div>
     </CanvasSurface>
   );
+}
+
+/**
+ * Khung website có thể tải xong SAU khi người dùng đã bắt đầu sửa; từ không có sang có khung là React dựng lại cả trang, ô
+ * đang gõ mất. Vì vậy đợi sửa xong mới thay.
+ */
+function useStableChrome(chrome: SiteChrome | null, inlineEdit: InlineEdit): SiteChrome | null {
+  const editing = useStore(inlineEdit.state, (s) => s.typing || s.open !== null);
+  const [shown, setShown] = useState(chrome);
+  if (!editing && shown !== chrome) setShown(chrome);
+  return shown;
 }
 
 type ChromePart = 'header' | 'footer';
@@ -185,6 +197,9 @@ function CanvasSurface({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [chromeHint, setChromeHint] = useState<ChromePart | null>(null);
 
+  /** Nơi nhấn chuột xuống. Bôi đen chữ rồi nhả ngoài mép ô thì trình duyệt vẫn bắn `click` ở tổ tiên chung — không phải bấm ra ngoài. */
+  const pressedInEditor = useRef(false);
+
   const onMouseOver = (e: MouseEvent) => {
     if (!(e.target instanceof Element)) return;
     // Rê từ khối sang nút + nằm ở mép khối: giữ khối đang rê, không thì nút biến mất trước khi kịp bấm.
@@ -206,6 +221,14 @@ function CanvasSurface({
   return (
     <div
       className="min-w-0 flex-1 overflow-auto bg-canvas"
+      onPointerDownCapture={(e) => {
+        pressedInEditor.current = inlineEdit.owns(e.target);
+      }}
+      onClickCapture={(e) => {
+        if (!pressedInEditor.current || inlineEdit.owns(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       onClick={() => {
         inlineEdit.commit();
         store.getState().select(null);

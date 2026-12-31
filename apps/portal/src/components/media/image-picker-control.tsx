@@ -46,7 +46,7 @@ export function ImagePickerControl({
             className="max-h-32 rounded border border-border object-contain"
           />
         ) : (
-          <p className="text-xs text-muted-foreground">imageId: {value.imageId} (chưa tra được storageKey)</p>
+          <p className="text-xs text-muted-foreground">Chưa xem trước được ảnh này.</p>
         )
       ) : (
         <p className="text-xs text-muted-foreground">Chưa chọn ảnh.</p>

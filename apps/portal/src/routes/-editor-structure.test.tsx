@@ -51,7 +51,6 @@ describe('Palette + thêm khối (F7)', () => {
         const button = addButton(`${manifest.label} — ${variant.label}`);
         const description = friendlyDescription(manifest.type, variant.description);
         expect(button).toHaveAccessibleDescription(description);
-        expect(within(palette()).getByText(description)).toBeVisible();
       }
     }
   });

@@ -115,6 +115,14 @@ describe('startTextSession', () => {
     expect(one.onEnd).toHaveBeenCalled();
   });
 
+  it('kéo-thả chữ: chặn cả nửa xoá lẫn nửa chèn, không thì mất chữ', () => {
+    const { el } = setup();
+    expect(fireEvent.dragStart(el)).toBe(false);
+    for (const inputType of ['deleteByDrag', 'insertFromDrop']) {
+      expect(fireEvent(el, new InputEvent('beforeinput', { inputType, cancelable: true })), inputType).toBe(false);
+    }
+  });
+
   it('trong <summary>: phím cách gõ ra dấu cách, không để trình duyệt đóng/mở (P3)', () => {
     const { el } = setup('A', {}, document.createElement('summary') as unknown as HTMLHeadingElement);
     expect(fireEvent.keyDown(el, { key: ' ' })).toBe(false);

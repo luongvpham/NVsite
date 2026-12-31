@@ -48,3 +48,6 @@ Docs/process/burn/*
 
 # Thư mục tạm của tests/icon-set.test.ts (worker bị kill có thể để lại)
 packages/builder-components/.tmp-icon-gen-*/
+
+# File tạm của TanStack Router
+**/.tanstack/tmp/

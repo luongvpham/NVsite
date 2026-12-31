@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ShopSummaryDto } from '@vsite/api-sdk';
@@ -106,6 +106,21 @@ describe('Khung quản trị — chuyển shop', () => {
 
     await waitFor(() => { expect(router.state.location.pathname).toBe('/shops/shop-2'); });
     expect(await within(await sidebar()).findByRole('button', { name: /Nail Mộc/ })).toBeInTheDocument();
+  });
+});
+
+describe('Khung quản trị — chuyển shop không mang dữ liệu shop cũ theo', () => {
+  it('shop-1 → shop-2 → lại shop-1 (đã có trong cache): form là của shop-1', async () => {
+    signIn([shop('shop-1', 'Spa ABC'), shop('shop-2', 'Nail Mộc')]);
+    const { router } = renderApp('/shops/shop-1');
+    const name = async (value: string) => {
+      await waitFor(() => { expect(screen.getByLabelText('Tên shop')).toHaveValue(value); });
+    };
+    await name('Spa ABC');
+    await act(() => router.navigate({ to: '/shops/$shopId', params: { shopId: 'shop-2' } }));
+    await name('Nail Mộc');
+    await act(() => router.navigate({ to: '/shops/$shopId', params: { shopId: 'shop-1' } }));
+    await name('Spa ABC');
   });
 });
 

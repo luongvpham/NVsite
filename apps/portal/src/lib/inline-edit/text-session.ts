@@ -9,7 +9,7 @@ export interface TextSessionOptions {
   currentText: () => string;
   /** Gọi sau khi phiên đã đóng và DOM đã về nguyên trạng, chỉ khi chữ thật sự đổi. */
   onCommit: (value: string) => void;
-  onEnd: () => void;
+  onEnd: (byKeyboard: boolean) => void;
 }
 
 export interface TextSession {
@@ -67,7 +67,7 @@ export function startTextSession(element: HTMLElement, options: TextSessionOptio
   const roomLeft = () =>
     maxLength === undefined ? Infinity : maxLength - (readText(element).length - selectedLength(element));
 
-  const finish = (save: boolean) => {
+  const finish = (save: boolean, byKeyboard = false) => {
     if (ended) return;
     ended = true;
     const after = normalize(readText(element), multiline).slice(0, maxLength);
@@ -75,7 +75,7 @@ export function startTextSession(element: HTMLElement, options: TextSessionOptio
     for (const name of ['contenteditable', 'role', 'aria-label', 'aria-multiline']) element.removeAttribute(name);
     element.style.removeProperty('white-space');
     element.textContent = currentText();
-    onEnd();
+    onEnd(byKeyboard);
     if (save && after !== before) onCommit(after);
   };
 
@@ -87,10 +87,10 @@ export function startTextSession(element: HTMLElement, options: TextSessionOptio
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      finish(false);
+      finish(false, true);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (!(multiline && e.shiftKey)) finish(true);
+      if (!(multiline && e.shiftKey)) finish(true, true);
       else if (roomLeft() > 0) insertText('\n');
     } else if (e.key === ' ' && element.closest('summary')) {
       // Trong `<summary>` phím cách là lệnh đóng/mở của trình duyệt.
@@ -100,7 +100,8 @@ export function startTextSession(element: HTMLElement, options: TextSessionOptio
   };
 
   const onBeforeInput = (e: InputEvent) => {
-    if (e.inputType === 'insertFromDrop') e.preventDefault();
+    // Kéo chữ gồm HAI bước (xoá chỗ cũ, chèn chỗ mới); chặn một nửa là mất chữ.
+    if (['insertFromDrop', 'deleteByDrag'].includes(e.inputType)) e.preventDefault();
     if (!e.isComposing && e.data && e.data.length > roomLeft()) e.preventDefault();
   };
 
@@ -128,6 +129,7 @@ export function startTextSession(element: HTMLElement, options: TextSessionOptio
   element.addEventListener('keydown', onKeyDown, { signal });
   element.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); }, { signal });
   element.addEventListener('beforeinput', onBeforeInput, { signal });
+  element.addEventListener('dragstart', (e) => { e.preventDefault(); }, { signal });
   element.addEventListener('paste', onPaste, { signal });
   element.addEventListener('blur', onBlur, { signal });
 

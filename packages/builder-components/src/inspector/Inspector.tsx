@@ -439,6 +439,9 @@ function FieldControl({
   }
 }
 
+/** An toàn VÀ đã gõ xong phần sau scheme — `https:` hay `tel:` đứng một mình cũng "an toàn" nhưng bấm vào không đi đâu. */
+const isCompleteLink = (url: string): boolean => isSafeLinkUrl(url) && !/^(?:https?:\/{0,2}|tel:|mailto:|#)$/i.test(url);
+
 /**
  * Ô đường dẫn. Mới hỗ trợ `external`; `page`/`systemPage`/`anchor` chỉ báo là đang có, gõ đường dẫn thì thay.
  * Giữ chữ đang gõ ở đây chứ không đọc thẳng từ cây: Engine từ chối link chưa đủ (`h`, `https`), đọc từ cây thì không gõ
@@ -462,8 +465,8 @@ function LinkInput({
   if (draft.saved !== saved) setDraft({ text: saved, saved });
 
   const text = draft.text.trim();
-  const unusable = text !== '' && !isSafeLinkUrl(text);
-  const internal = link.kind !== undefined && link.kind !== 'external' && text === '';
+  const unusable = text !== '' && !isCompleteLink(text);
+  const internal = link.kind !== undefined && link.kind !== 'external';
 
   return (
     <div>
@@ -476,21 +479,33 @@ function LinkInput({
         value={draft.text}
         onChange={(e) => {
           const next = e.target.value.trim();
-          const usable = isSafeLinkUrl(next);
+          const usable = isCompleteLink(next);
           // `saved` mới = giá trị sắp gửi, để lần render sau không coi là "đổi từ bên ngoài".
           setDraft({ text: e.target.value, saved: usable ? next : next === '' ? '' : saved });
           if (usable) onChange({ kind: 'external', url: next });
-          else if (next === '') onChange(undefined);
+          // Ô trống = bỏ liên kết, nhưng chỉ khi liên kết đó hiện ở ô này: link nội bộ không hiện ở đây nên gõ thử rồi xoá không
+          // được làm mất nó.
+          else if (next === '' && link.kind === 'external') onChange(undefined);
         }}
       />
       {unusable && (
         <p className="mt-1 text-xs text-muted-foreground">
-          Chưa dùng được: cần bắt đầu bằng https://, tel:, mailto:, / hoặc #.
+          Chưa dùng được: cần địa chỉ đầy đủ, vd. https://zalo.me/09…, tel:09…, mailto:…, /gia hoặc #lien-he.
         </p>
       )}
       {internal && (
         <p className="mt-1 text-xs text-muted-foreground">
-          Đang trỏ tới một trang hoặc mục trong website. Nhập đường dẫn để thay.
+          Đang trỏ tới một trang hoặc mục trong website. Nhập đường dẫn để thay, hoặc{' '}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              onChange(undefined);
+            }}
+          >
+            bỏ liên kết
+          </button>
+          .
         </p>
       )}
     </div>
