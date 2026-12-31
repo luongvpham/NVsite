@@ -24,7 +24,7 @@ Mới làm 1 trong 6 khối của WEBSITE-013.
 
 ### Còn lại
 
-- **Cổng mắt** chờ người (phần 3 của phiếu).
+- **Cổng mắt** đạt 2026-12-31, cả logo nhỏ và banner lớn (phần 3 của phiếu).
 - Logo tối trên theme tối khó thấy (giới hạn đã ghi trong Spec).
 - Cổng mắt S1 của WEBSITE-011 chưa "đạt": đổi cách làm phong cách thì xem lại khối này.
 

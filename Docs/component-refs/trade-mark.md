@@ -138,4 +138,4 @@ Thay `CHƯA DUYỆT` bằng `đạt · {YYYY-MM-DD}` hoặc `sửa: {ghi chú} �
 Spec đổi sau khi đạt ⇒ dòng Spec quay về `CHƯA DUYỆT`.
 
 - **Spec:** đạt · 2026-12-31 (qua chat: "ok. duyệt"; phần "Bổ sung: cỡ hình lớn" qua chat: "ok duyệt")
-- **Cổng mắt (bước 6):** CHƯA DUYỆT
+- **Cổng mắt (bước 6):** đạt · 2026-12-31 (qua chat: "ok, đã review và duyệt component mới")
