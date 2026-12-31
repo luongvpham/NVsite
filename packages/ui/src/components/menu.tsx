@@ -13,7 +13,13 @@ export interface MenuProps {
 }
 
 /** Menu thả: mũi tên lên/xuống để chọn, Enter để bấm, Escape để đóng. */
-export function Menu({ trigger, children, align = 'start', matchTriggerWidth = false, className }: MenuProps) {
+export function Menu({
+  trigger,
+  children,
+  align = 'start',
+  matchTriggerWidth = false,
+  className,
+}: MenuProps) {
   return (
     // modal=false: modal của DropdownMenu ẩn cả trang khỏi trình đọc màn hình — quá tay với một menu nhỏ.
     <DropdownMenu.Root modal={false}>

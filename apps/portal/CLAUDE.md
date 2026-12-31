@@ -67,6 +67,15 @@ contracts/openapi/*.json  ──pnpm gen:api (Orval)──→  packages/api-sdk/
 
 ---
 
+## Khung màn hình (WEBSITE-016)
+
+- Mọi màn sau đăng nhập nằm trong `src/components/shell/app-shell.tsx`. Route khai `staticData.crumbs` (đường dẫn ở thanh trên);
+  màn tự chiếm cả cửa sổ (editor) khai `staticData.fullscreen: true`.
+- Thân màn dùng `PageLayout` (tiêu đề, nút chính, độ rộng) — đừng tự dựng `<main>` + `<h1>`. Màn mới trong shop thì thêm mục ở
+  `shop-sidebar.tsx`; màn chỉ Owner vẫn phải bọc `OwnerOnlyGate`.
+- Màu và phông của Portal ở `src/styles/app.css` (`@theme`), không sửa `packages/theme-engine/src/tokens.ts` (dùng chung `apps/web`).
+  Nút, thẻ, menu, popover, dialog lấy từ `@vsite/ui`; không import `radix-ui` thẳng vào portal (#138).
+
 ## Quy ước
 
 - TypeScript **strict**. Enum dùng `const object + union type`, không dùng `enum` của TS (#19).

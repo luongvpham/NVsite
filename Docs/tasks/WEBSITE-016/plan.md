@@ -1,6 +1,6 @@
 # WEBSITE-016 — Khung Portal mới và sửa trực tiếp trên trang đang dựng
 
-> **Đã chốt 2026-12-31 — chưa code** (người duyệt yêu cầu, Q1–Q3, D1–D3, thứ tự 3 session, bấm một lần để sửa)
+> **Đã chốt 2026-12-31 — S1 xong code, chờ cổng mắt; S2, S3 chưa làm** (người duyệt yêu cầu, Q1–Q3, D1–D3, thứ tự 3 session, bấm một lần để sửa)
 >
 > **Lane C.** Màn hình lớn, chạm Portal + `packages/ui` + 14 khối ở `builder-components`. **Không** chạm BE, contract API hay
 > Component Registry ⇒ không có Gate 1. Cổng: cổng mắt cuối mỗi session → Gate 2. Tuần tự S1 → S2 → S3.
@@ -174,23 +174,23 @@ cỡ `icon`), `dialog.tsx` (Radix, **giữ nguyên props** `open/onClose/title/c
 ### T3: Khung
 Tạo `apps/portal/src/components/shell/{app-shell,shop-sidebar,shop-switcher,account-menu,page-header}.tsx`. Sửa `_authenticated.tsx`,
 `_authenticated.shops.$shopId.tsx`. Route editor khai `staticData: { fullscreen: true }`; khung đọc qua `useMatches()` để ẩn hết menu và thanh trên.
-- [ ] Test trước: `apps/portal/src/routes/-shell.test.tsx`
+- [x] Test trước: `apps/portal/src/routes/-shell.test.tsx`
   - Owner thấy Website, Dịch vụ, Hồ sơ shop; Manager chỉ thấy Hồ sơ shop và **không** phát request website/catalog
   - mục đang mở có `aria-current="page"`; đổi shop bằng ô chuyển → sang `/shops/{id mới}`
   - danh sách shop lỗi → menu báo lỗi + Thử lại, nội dung màn vẫn hiện
   - màn hẹp: nút "Mở menu" mở ngăn kéo; chọn một mục thì ngăn kéo đóng
   - route editor: không có menu trái
-- [ ] Ba ca "Đăng xuất" ở `src/test/session-restore.test.tsx` vẫn xanh (thoát ngay, không chờ mạng); nút nay nằm trong menu tài khoản
-- [ ] Commit `feat(portal): khung quản trị — menu trái, chuyển shop, menu tài khoản (WEBSITE-016)`
+- [x] Ba ca "Đăng xuất" ở `src/test/session-restore.test.tsx` vẫn xanh (thoát ngay, không chờ mạng); nút nay nằm trong menu tài khoản
+- [x] Commit `feat(portal): khung quản trị — menu trái, chuyển shop, menu tài khoản (WEBSITE-016)`
 
 ### T4: Đưa các màn sẵn có vào khung
 Danh sách shop (thẻ), tạo shop, hồ sơ shop, website, menu, dịch vụ, đăng nhập, đăng ký. Bỏ các link "← Về shop". Thêm route
 `_authenticated.shops.$shopId.website.history.tsx`, chuyển `PublicationHistory` sang đó. **Chỉ đổi bố cục và vẻ ngoài**, không đổi nghiệp vụ, nhãn ô nhập, thông báo lỗi.
-- [ ] Test trước: route history (Owner thấy danh sách bản; Manager thấy "Chỉ chủ shop", không request). Sửa 3 ca đang tìm link hoặc lịch sử
+- [x] Test trước: route history (Owner thấy danh sách bản; Manager thấy "Chỉ chủ shop", không request). Sửa 3 ca đang tìm link hoặc lịch sử
       ở chỗ cũ trong `-website.test.tsx`
-- [ ] Mỗi màn vẫn đủ loading · error · empty; không tràn ngang ở 375px
-- [ ] Chụp màn hình từng màn ở 375, 1366, 1920
-- [ ] Commit `feat(portal): các màn quản trị theo khung mới (WEBSITE-016)`
+- [x] Mỗi màn vẫn đủ loading · error · empty; không tràn ngang ở 375px
+- [x] Chụp màn hình từng màn ở 375, 1366, 1920
+- [x] Commit `feat(portal): các màn quản trị theo khung mới (WEBSITE-016)`
 - [ ] 🧑 **Cổng mắt S1**
 
 ## 9. Session S2: Editor rộng

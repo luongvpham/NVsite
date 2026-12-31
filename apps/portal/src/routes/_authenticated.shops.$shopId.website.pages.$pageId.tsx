@@ -3,6 +3,7 @@ import { EditorShell } from '../components/website/editor-shell';
 import { OwnerOnlyGate } from '../components/website/owner-only-gate';
 
 export const Route = createFileRoute('/_authenticated/shops/$shopId/website/pages/$pageId')({
+  staticData: { fullscreen: true },
   component: EditorPage,
 });
 

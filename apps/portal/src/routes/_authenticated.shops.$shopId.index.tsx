@@ -1,16 +1,18 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Button } from '@vsite/ui';
+import { Button, Card } from '@vsite/ui';
 import { ShopKind, ShopStatus, useListShops, useGetShop, useUpdateShop, type ShopDto } from '@vsite/api-sdk';
 import { getErrorCode } from '@vsite/shared';
 import { FormField, FormSelect } from '../components/form-field';
+import { PageLayout } from '../components/shell/page-layout';
 import { ShopLogoSection } from '../components/shop/shop-logo-section';
 import { getErrorMessage } from '../lib/error-messages';
 import { isShopOwner } from '../lib/shop-role';
 import { updateShopFormSchema, type UpdateShopFormValues } from '../lib/shop-validation';
 
 export const Route = createFileRoute('/_authenticated/shops/$shopId/')({
+  staticData: { crumbs: ['Hồ sơ shop'] },
   component: EditShopPage,
 });
 
@@ -24,45 +26,26 @@ function EditShopPage() {
   const isOwner = isShopOwner(shopsQuery.data, shopId);
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-foreground">Sửa shop</h1>
-        {/* #100: Website chỉ Owner — ẩn link với role khác, không chờ 403 (WEBSITE-002 brief). */}
-        {isOwner && (
-          <div className="flex gap-4">
-            <Link
-              to="/shops/$shopId/services"
-              params={{ shopId }}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Dịch vụ
-            </Link>
-            <Link
-              to="/shops/$shopId/website"
-              params={{ shopId }}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Website
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {shopQuery.isPending && <p className="mt-6 text-muted-foreground">Đang tải...</p>}
+    <PageLayout title="Hồ sơ shop" width="form">
+      {shopQuery.isPending && <p className="text-muted-foreground">Đang tải...</p>}
 
       {shopQuery.isError && (
-        <p className="mt-6 text-destructive" role="alert">
+        <p className="text-destructive" role="alert">
           {getErrorMessage(getErrorCode(shopQuery.error))}
         </p>
       )}
 
       {shopQuery.isSuccess && (
-        <>
-          <EditShopForm shopId={shopId} shop={shopQuery.data} />
-          <ShopLogoSection shopId={shopId} isOwner={isOwner} />
-        </>
+        <div className="space-y-6">
+          <Card className="p-5 sm:p-6">
+            <EditShopForm shopId={shopId} shop={shopQuery.data} />
+          </Card>
+          <Card className="p-5 sm:p-6">
+            <ShopLogoSection shopId={shopId} isOwner={isOwner} />
+          </Card>
+        </div>
       )}
-    </main>
+    </PageLayout>
   );
 }
 
@@ -109,7 +92,7 @@ function EditShopForm({ shopId, shop }: { shopId: string; shop: ShopDto }) {
 
   return (
     <form
-      className="mt-6 space-y-4"
+      className="space-y-4"
       onSubmit={(event) => {
         void submitForm(event);
       }}
@@ -154,7 +137,7 @@ function EditShopForm({ shopId, shop }: { shopId: string; shop: ShopDto }) {
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <Button type="submit" disabled={isSubmitting} className="max-sm:w-full">
         {isSubmitting ? 'Đang lưu...' : 'Lưu'}
       </Button>
     </form>

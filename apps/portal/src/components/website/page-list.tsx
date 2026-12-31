@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button } from '@vsite/ui';
+import { Badge, Button } from '@vsite/ui';
+import { Plus } from 'lucide-react';
 import { getErrorCode } from '@vsite/shared';
 import {
   getGetOwnerServiceBindingDataQueryKey,
@@ -75,20 +76,23 @@ export function PageList({
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-foreground">Trang</h2>
         <Button
           type="button"
+          variant="outline"
           size="sm"
           onClick={() => {
             setForm({ type: 'create' });
           }}
         >
+          <Plus aria-hidden="true" />
           Tạo trang
         </Button>
       </div>
 
       {!hasContentPage && (
-        <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
+        <p className="rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
           Chưa có trang nội dung nào ngoài trang chủ. Tạo thêm trang (vd. Dịch vụ, Giới thiệu) để khách xem.
         </p>
       )}
@@ -116,6 +120,7 @@ export function PageList({
             </Button>
             <Button
               type="button"
+              variant="destructive"
               size="sm"
               disabled={deleteMutation.isPending}
               onClick={() => {
@@ -128,20 +133,20 @@ export function PageList({
         </div>
       )}
 
-      <ul aria-label="Danh sách trang" className="divide-y divide-border rounded-md border border-border">
+      <ul aria-label="Danh sách trang" className="divide-y divide-border rounded-xl border border-border bg-background">
         {pages.map((page) => (
-          <li key={page.id} className="flex items-center justify-between gap-3 px-4 py-3">
-            <div>
-              <p className="font-medium text-foreground">{page.title}</p>
+          <li key={page.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-medium text-foreground">{page.title}</p>
+                {!page.isEnabled && <Badge>Đang tắt</Badge>}
+                {page.isDirty && <Badge tone="warning">Có thay đổi chưa xuất bản</Badge>}
+              </div>
               <p className="text-sm text-muted-foreground">
                 {slugLabel(page)} · {kindLabel(page)}
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs">
-              {!page.isEnabled && <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">Đang tắt</span>}
-              {page.isDirty && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">Có thay đổi chưa xuất bản</span>
-              )}
+            <div className="flex flex-wrap items-center gap-2">
               {renderOpenEditor?.(page)}
               <Button
                 type="button"

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Dialog } from '@vsite/ui';
+import { Badge, Button, Dialog, EmptyState } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
 import {
   getGetNavigationQueryKey,
@@ -80,8 +80,6 @@ export function PublicationHistory({ shopId }: { shopId: string }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold text-foreground">Lịch sử xuất bản</h2>
-
       {!pending && rollback.isError && (
         <p role="alert" className="text-sm text-destructive">
           {getErrorMessage(getErrorCode(rollback.error))}
@@ -133,16 +131,18 @@ export function PublicationHistory({ shopId }: { shopId: string }) {
       )}
 
       {publications.length === 0 ? (
-        <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">Chưa có bản nào</p>
+        <EmptyState title="Chưa có bản nào" description="Xuất bản website lần đầu thì bản đó hiện ở đây." />
       ) : (
-        <ul aria-label="Lịch sử xuất bản" className="divide-y divide-border rounded-md border border-border">
+        <ul aria-label="Lịch sử xuất bản" className="divide-y divide-border rounded-xl border border-border bg-background">
           {publications.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
               <div>
                 <p className="font-medium text-foreground">
                   <span>v{p.version}</span>
                   {p.isCurrent && (
-                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">Đang chạy</span>
+                    <Badge tone="success" className="ml-2">
+                      Đang chạy
+                    </Badge>
                   )}
                 </p>
                 <p className="text-sm text-muted-foreground">{formatPublishedAt(p.publishedAt)}</p>

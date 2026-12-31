@@ -25,7 +25,8 @@ function useReturnFocus() {
   const openerRef = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus: () => {
-      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      openerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
     },
     onCloseAutoFocus: (event: Event) => {
       event.preventDefault();
@@ -35,14 +36,26 @@ function useReturnFocus() {
 }
 
 /** Modal giữa màn hình (Radix): giữ focus bên trong, đóng thì trả focus về nơi đã mở, nền phía sau không bấm được. */
-export function Dialog({ open, onClose, title, children, className, dismissible = true }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  className,
+  dismissible = true,
+}: DialogProps) {
   const returnFocus = useReturnFocus();
   const blockWhenLocked = (event: Event) => {
     if (!dismissible) event.preventDefault();
   };
 
   return (
-    <RadixDialog.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <RadixDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <RadixDialog.Portal>
         <RadixDialog.Overlay data-slot="dialog-overlay" className={OVERLAY} />
         <RadixDialog.Content
@@ -56,11 +69,16 @@ export function Dialog({ open, onClose, title, children, className, dismissible 
             className,
           )}
         >
-          <RadixDialog.Title className="mb-4 pr-10 text-lg font-semibold">{title}</RadixDialog.Title>
+          <RadixDialog.Title className="mb-4 pr-10 text-lg font-semibold">
+            {title}
+          </RadixDialog.Title>
           {children}
           {/* Đứng SAU nội dung để focus đầu tiên rơi vào ô nhập, không phải nút đóng. */}
           {dismissible && (
-            <RadixDialog.Close aria-label="Đóng" className={cn(CLOSE_BUTTON, 'absolute right-4 top-4')}>
+            <RadixDialog.Close
+              aria-label="Đóng"
+              className={cn(CLOSE_BUTTON, 'absolute right-4 top-4')}
+            >
               <X aria-hidden="true" className="size-5" />
             </RadixDialog.Close>
           )}
@@ -83,7 +101,12 @@ export interface SheetProps {
 export function Sheet({ open, onClose, title, children, className }: SheetProps) {
   const returnFocus = useReturnFocus();
   return (
-    <RadixDialog.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <RadixDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <RadixDialog.Portal>
         <RadixDialog.Overlay data-slot="dialog-overlay" className={OVERLAY} />
         <RadixDialog.Content
@@ -96,7 +119,10 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
         >
           <RadixDialog.Title className="sr-only">{title}</RadixDialog.Title>
           {children}
-          <RadixDialog.Close aria-label="Đóng menu" className={cn(CLOSE_BUTTON, 'absolute right-2 top-2')}>
+          <RadixDialog.Close
+            aria-label="Đóng menu"
+            className={cn(CLOSE_BUTTON, 'absolute right-2 top-2')}
+          >
             <X aria-hidden="true" className="size-5" />
           </RadixDialog.Close>
         </RadixDialog.Content>

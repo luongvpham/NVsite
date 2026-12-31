@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@vsite/ui';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { Badge, Button } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
 import {
   useDeleteService,
@@ -105,7 +106,7 @@ function ReorderButtons({
           onMove(-1);
         }}
       >
-        ↑
+        <ArrowUp aria-hidden="true" />
       </Button>
       <Button
         type="button"
@@ -117,7 +118,7 @@ function ReorderButtons({
           onMove(1);
         }}
       >
-        ↓
+        <ArrowDown aria-hidden="true" />
       </Button>
     </>
   );
@@ -189,18 +190,18 @@ function GroupsSection({ shopId, groups }: { shopId: string; groups: readonly Se
       )}
 
       {sorted.length === 0 ? (
-        <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">Chưa có nhóm nào.</p>
+        <p className="rounded-xl border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground">Chưa có nhóm nào.</p>
       ) : (
-        <ul aria-label="Danh sách nhóm" className="divide-y divide-border rounded-md border border-border">
+        <ul aria-label="Danh sách nhóm" className="divide-y divide-border rounded-xl border border-border bg-background">
           {sorted.map((group, index) => (
-            <li key={group.id} className="flex items-center justify-between gap-3 px-4 py-3">
+            <li key={group.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
               <div>
                 <p className="font-medium text-foreground">{group.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {group.serviceCount} dịch vụ{group.isVisible ? '' : ' · Đang ẩn'}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <ReorderButtons index={index} count={sorted.length} disabled={reorder.isPending} label={`nhóm ${group.name}`} onMove={(d) => { move(index, d); }} />
                 <Button
                   type="button"
@@ -268,6 +269,7 @@ function GroupDeleteConfirm({ shopId, group, onClose }: { shopId: string; group:
         </Button>
         <Button
           type="button"
+          variant="destructive"
           size="sm"
           disabled={del.isPending}
           onClick={() => {
@@ -352,26 +354,28 @@ function ServicesSection({
       )}
 
       {sorted.length === 0 ? (
-        <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground">
           Chưa có dịch vụ nào. Thêm dịch vụ đầu tiên để hiển thị trên website của bạn.
         </p>
       ) : (
-        <ul aria-label="Danh sách dịch vụ" className="divide-y divide-border rounded-md border border-border">
+        <ul aria-label="Danh sách dịch vụ" className="divide-y divide-border rounded-xl border border-border bg-background">
           {sorted.map((service, index) => {
             const price = formatServicePrice(service.priceFrom, service.priceTo);
             const group = groupName(service.groupId);
             return (
-              <li key={service.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div>
-                  <p className="font-medium text-foreground">{service.name}</p>
+              <li key={service.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-foreground">{service.name}</p>
+                    <Badge tone={service.status === 'Active' ? 'success' : 'neutral'}>{STATUS_LABEL[service.status]}</Badge>
+                  </div>
                   <p className="text-sm text-muted-foreground">
                     {[group ?? 'Không thuộc nhóm', price, service.durationMinutes ? `${String(service.durationMinutes)} phút` : null]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{STATUS_LABEL[service.status]}</span>
+                <div className="flex flex-wrap items-center gap-2">
                   <ReorderButtons index={index} count={sorted.length} disabled={reorder.isPending} label={`dịch vụ ${service.name}`} onMove={(d) => { move(index, d); }} />
                   <Button
                     type="button"
@@ -441,6 +445,7 @@ function ServiceDeleteConfirm({ shopId, service, onClose }: { shopId: string; se
         </Button>
         <Button
           type="button"
+          variant="destructive"
           size="sm"
           disabled={del.isPending}
           onClick={() => {

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { GripVertical } from 'lucide-react';
 import {
   closestCenter,
   closestCorners,
@@ -405,7 +406,7 @@ function NavigationForm({ shopId, initial, pages, notice, onSaved, onConflict }:
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border p-6 text-center text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border bg-background p-6 text-center text-muted-foreground">
           Menu chưa có mục nào. Thêm trang hoặc liên kết bên dưới.
         </p>
       ) : (
@@ -468,7 +469,7 @@ function NavigationForm({ shopId, initial, pages, notice, onSaved, onConflict }:
           onChange={(e) => {
             setPageToAdd(e.target.value);
           }}
-          className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+          className="h-9 rounded-md border border-border bg-background px-2 text-sm"
         >
           <option value="">Chọn trang…</option>
           {addablePages.map((p) => (
@@ -588,7 +589,7 @@ function NavRow({
     >
       <div
         className={[
-          'rounded-md border bg-background px-3 py-2',
+          'rounded-lg border bg-background px-3 py-2.5',
           invalid || invalidDrop ? 'border-destructive' : 'border-border',
           isDragging ? 'opacity-70 shadow-md' : '',
         ].join(' ')}
@@ -600,9 +601,9 @@ function NavRow({
             {...attributes}
             {...listeners}
             aria-label={`Kéo ${name}`}
-            className="cursor-grab rounded px-1 text-muted-foreground hover:bg-muted"
+            className="cursor-grab rounded p-1.5 text-muted-foreground hover:bg-muted"
           >
-            ⠿
+            <GripVertical aria-hidden="true" className="size-4" />
           </button>
           <span className="text-xs text-muted-foreground">Cấp {depth + 1}</span>
           <span className="min-w-24 font-medium text-foreground">{name || 'Liên kết mới'}</span>

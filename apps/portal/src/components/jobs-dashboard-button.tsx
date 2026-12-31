@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
+import { Gauge } from 'lucide-react';
 import { Button } from '@vsite/ui';
 import { getErrorCode } from '@vsite/shared';
 import { getAccessTokenRoles, subscribeAccessToken, useCreateJobsDashboardSession } from '@vsite/api-sdk';
@@ -62,18 +63,19 @@ export function JobsDashboardButton() {
     <>
       {isAdmin && !denied && (
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          className="w-full justify-start"
           disabled={mutation.isPending}
           onClick={() => {
             mutation.mutate();
           }}
         >
+          <Gauge aria-hidden="true" />
           Job nền
         </Button>
       )}
       {popupBlocked && (
-        <span className="text-sm text-destructive" role="alert">
+        <span className="px-2 text-sm text-destructive" role="alert">
           {POPUP_BLOCKED_MESSAGE}
           <a href="/hangfire" target="_blank" rel="noopener" className="underline">
             mở trang job nền
@@ -81,7 +83,7 @@ export function JobsDashboardButton() {
         </span>
       )}
       {message && (
-        <span className="text-sm text-destructive" role="alert">
+        <span className="px-2 text-sm text-destructive" role="alert">
           {message}
         </span>
       )}

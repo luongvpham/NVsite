@@ -17,7 +17,16 @@ export interface PopoverProps {
 }
 
 /** Khung nổi neo vào một nút. Escape hoặc bấm ra ngoài thì đóng; nằm trong Dialog thì chỉ popover đóng. */
-export function Popover({ trigger, children, open, onOpenChange, side = 'bottom', align = 'start', label, className }: PopoverProps) {
+export function Popover({
+  trigger,
+  children,
+  open,
+  onOpenChange,
+  side = 'bottom',
+  align = 'start',
+  label,
+  className,
+}: PopoverProps) {
   return (
     <RadixPopover.Root open={open} onOpenChange={onOpenChange}>
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>

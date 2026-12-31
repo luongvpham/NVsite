@@ -8,11 +8,24 @@ function Harness({ dismissible, onClose }: { dismissible?: boolean; onClose?: ()
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => { setOpen(true); }}>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
         Mở
       </button>
       <button type="button">Nút ở nền</button>
-      <Dialog open={open} onClose={() => { onClose?.(); setOpen(false); }} title="Tiêu đề" dismissible={dismissible}>
+      <Dialog
+        open={open}
+        onClose={() => {
+          onClose?.();
+          setOpen(false);
+        }}
+        title="Tiêu đề"
+        dismissible={dismissible}
+      >
         <input aria-label="Ô đầu" />
         <Popover trigger={<button type="button">Mở popover</button>}>
           <p>Nội dung popover</p>
@@ -29,7 +42,9 @@ function openDialog() {
   return opener;
 }
 
-const pressEscape = () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }); };
+const pressEscape = () => {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+};
 
 /** Bấm nền: Radix gắn listener `pointerdown` ở document sau một nhịp timer. */
 async function pressBackdrop() {
@@ -45,7 +60,9 @@ describe('Dialog', () => {
     render(<Harness />);
     openDialog();
     expect(screen.getByRole('dialog', { name: 'Tiêu đề' })).toBeInTheDocument();
-    await waitFor(() => { expect(screen.getByLabelText('Ô đầu')).toHaveFocus(); });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Ô đầu')).toHaveFocus();
+    });
   });
 
   it('Tab ở phần tử cuối quay về đầu, Shift+Tab ở đầu xuống cuối — không ra khỏi dialog', async () => {
@@ -53,7 +70,9 @@ describe('Dialog', () => {
     openDialog();
     const first = screen.getByLabelText('Ô đầu');
     const last = screen.getByRole('button', { name: 'Đóng' });
-    await waitFor(() => { expect(first).toHaveFocus(); });
+    await waitFor(() => {
+      expect(first).toHaveFocus();
+    });
 
     fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
     expect(last).toHaveFocus();
@@ -66,7 +85,9 @@ describe('Dialog', () => {
     const opener = openDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await waitFor(() => { expect(opener).toHaveFocus(); });
+    await waitFor(() => {
+      expect(opener).toHaveFocus();
+    });
   });
 
   it('Escape và bấm nền đều đóng', async () => {
@@ -99,7 +120,9 @@ describe('Dialog', () => {
     expect(await screen.findByText('Nội dung popover')).toBeInTheDocument();
 
     pressEscape();
-    await waitFor(() => { expect(screen.queryByText('Nội dung popover')).not.toBeInTheDocument(); });
+    await waitFor(() => {
+      expect(screen.queryByText('Nội dung popover')).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('dialog', { name: 'Tiêu đề' })).toBeInTheDocument();
   });
 });

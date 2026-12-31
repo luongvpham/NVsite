@@ -1,6 +1,7 @@
 import { type ChangeEvent, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getErrorCode } from '@vsite/shared';
+import { buttonVariants } from '@vsite/ui';
 import { getListShopsQueryKey, useGetShop, useUploadShopLogo } from '@vsite/api-sdk';
 import { getErrorMessage, HEIC_UNSUPPORTED_GUIDANCE } from '../../lib/error-messages';
 import { ACCEPT_ATTR, fileSchema } from '../../lib/media-validation';
@@ -52,8 +53,8 @@ export function ShopLogoSection({ shopId, isOwner }: ShopLogoSectionProps) {
   const logoUrl = shopQuery.data?.logoUrl ?? null;
 
   return (
-    <section className="mt-8 border-t border-border pt-6">
-      <h2 className="text-sm font-semibold text-foreground">Logo</h2>
+    <section>
+      <h2 className="text-base font-semibold text-foreground">Logo</h2>
 
       {shopQuery.isPending && <p className="mt-2 text-sm text-muted-foreground">Đang tải logo...</p>}
 
@@ -76,7 +77,7 @@ export function ShopLogoSection({ shopId, isOwner }: ShopLogoSectionProps) {
       {isOwner && (
         <div className="mt-3">
           <label className="cursor-pointer">
-            <span className="inline-block rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">
+            <span className={buttonVariants({ variant: 'outline' })}>
               {uploadMutation.isPending ? 'Đang tải lên...' : 'Tải logo mới'}
             </span>
             <input
