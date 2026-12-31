@@ -4,6 +4,7 @@ import { useRenderContext } from '../context';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
 
 type TestimonialItem = NonNullable<TestimonialsProps['items']>[number];
 
@@ -24,7 +25,9 @@ const hasQuote = (item: TestimonialItem) => Boolean(item.quote?.trim());
 export function TestimonialsBlock({ heading, items, large, ...props }: TestimonialsProps & { large: boolean }) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
-  const visible = (items ?? []).filter((item) => ctx.editing || hasQuote(item));
+  const visible = (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => ctx.editing || hasQuote(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
   if (visible.length === 0 && !ctx.editing) return null;
   if (visible.length === 0 && !heading) {
@@ -40,7 +43,7 @@ export function TestimonialsBlock({ heading, items, large, ...props }: Testimoni
       <div style={{ color: colorVar('text') }}>
         {heading ? (
           <h2 className={`mb-6 text-2xl font-semibold ${large ? 'text-center' : ''}`.trim()} style={{ fontFamily: headingFontVar }}>
-            {heading}
+            <EditableText path="heading" value={heading} />
           </h2>
         ) : null}
         {visible.length === 0 ? (
@@ -50,8 +53,8 @@ export function TestimonialsBlock({ heading, items, large, ...props }: Testimoni
             data-testimonials
             className={large ? 'mx-auto flex max-w-3xl flex-col gap-10' : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'}
           >
-            {visible.map((item, i) => (
-              <TestimonialCard key={i} item={item} large={large} />
+            {visible.map(({ item, index }, i) => (
+              <TestimonialCard key={i} item={item} index={index} large={large} />
             ))}
           </div>
         )}
@@ -60,7 +63,9 @@ export function TestimonialsBlock({ heading, items, large, ...props }: Testimoni
   );
 }
 
-function TestimonialCard({ item, large }: { item: TestimonialItem; large: boolean }) {
+function TestimonialCard({ item, index, large }: { item: TestimonialItem; index: number; large: boolean }) {
+  const inline = useInlineEdit();
+  const path = `items.${String(index)}`;
   const name = item.name?.trim();
   const cardStyle = large
     ? undefined
@@ -75,24 +80,28 @@ function TestimonialCard({ item, large }: { item: TestimonialItem; large: boolea
     <figure className={large ? 'text-center' : 'flex flex-col gap-4 border p-5'} style={cardStyle}>
       <blockquote className={`whitespace-pre-line ${large ? 'text-xl italic md:text-2xl' : ''}`.trim()}>
         {hasQuote(item) ? (
-          item.quote
+          <EditableText path={`${path}.quote`} value={item.quote} />
         ) : (
           <span className="italic" style={{ color: colorVar('textMuted') }}>
-            Chưa có lời trích
+            {inline ? (
+              <EditableText path={`${path}.quote`} value={item.quote} placeholder="Chưa có lời trích" />
+            ) : (
+              'Chưa có lời trích'
+            )}
           </span>
         )}
       </blockquote>
       {name || item.avatar ? (
         <figcaption className={`flex items-center gap-3 ${large ? 'mt-6 justify-center' : ''}`.trim()}>
-          <Avatar avatar={item.avatar} name={name} />
+          <Avatar avatar={item.avatar} name={name} edit={`${path}.avatar`} />
           {name ? (
             <span className="text-left">
               <span className="block font-semibold" style={{ fontFamily: headingFontVar }}>
-                {name}
+                {inline ? <EditableText path={`${path}.name`} value={item.name} /> : name}
               </span>
               {item.role ? (
                 <span className="block text-sm" style={{ color: colorVar('textMuted') }}>
-                  {item.role}
+                  <EditableText path={`${path}.role`} value={item.role} />
                 </span>
               ) : null}
             </span>
@@ -105,11 +114,21 @@ function TestimonialCard({ item, large }: { item: TestimonialItem; large: boolea
 
 /** Ảnh đại diện qua `ctx.resolveImage` đúng preset; không có ảnh ⇒ chữ cái đầu của `name` (NFC trước để tên gõ dạng NFD không
  * mất dấu, S7); không có cả hai ⇒ không vẽ. */
-function Avatar({ avatar, name }: { avatar: TestimonialItem['avatar']; name: string | undefined }) {
+function Avatar({
+  avatar,
+  name,
+  edit,
+}: {
+  avatar: TestimonialItem['avatar'];
+  name: string | undefined;
+  edit: string;
+}) {
   const ctx = useRenderContext();
+  const editAttrs = useEditAttrs();
   if (avatar) {
     return (
       <img
+        {...editAttrs(edit)}
         src={ctx.resolveImage(avatar.imageId, AVATAR_PRESET)}
         alt={avatar.alt ?? ''}
         className="h-12 w-12 shrink-0 rounded-full object-cover"
@@ -121,6 +140,7 @@ function Avatar({ avatar, name }: { avatar: TestimonialItem['avatar']; name: str
   if (!initial) return null;
   return (
     <span
+      {...editAttrs(edit)}
       data-avatar-initial
       aria-hidden
       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-semibold"

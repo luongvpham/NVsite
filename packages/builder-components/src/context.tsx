@@ -30,6 +30,8 @@ export interface RenderContextValue {
   bindingData: ServiceBindingData;
   /** Editor/preview của Owner: khối rỗng hiện khung gợi ý thay vì ẩn (#121). Site công khai: false. */
   editing: boolean;
+  /** #136 — sửa ngay trên trang: khối gắn `data-vs-edit`. Chỉ có nghĩa khi `editing` cũng bật (`shared/editable.tsx`). */
+  inlineEdit: boolean;
   resolveImage: (imageId: string, preset: string) => string;
   resolveUrl: (link: LinkValue) => string;
 }
@@ -97,6 +99,7 @@ const defaultContextValue: RenderContextValue = {
   mediaMap: EMPTY_MEDIA_MAP,
   bindingData: EMPTY_BINDING_DATA,
   editing: false,
+  inlineEdit: false,
   resolveImage: defaultResolveImage,
   resolveUrl: defaultResolveUrl,
 };

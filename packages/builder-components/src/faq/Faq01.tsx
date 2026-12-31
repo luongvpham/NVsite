@@ -5,6 +5,7 @@ import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
 
 type FaqItem = NonNullable<FaqProps['items']>[number];
 
@@ -21,7 +22,10 @@ const hasQuestion = (item: FaqItem) => Boolean(item.question?.trim());
 export default function Faq01({ heading, intro, items, ...props }: FaqProps) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
-  const visible = (items ?? []).filter((item) => ctx.editing || hasQuestion(item));
+  const editAttrs = useEditAttrs();
+  const visible = (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => ctx.editing || hasQuestion(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ danh sách (S1, như FeatureGrid).
   if (visible.length === 0 && !ctx.editing) return null;
   if (visible.length === 0 && !heading && !intro) {
@@ -39,19 +43,19 @@ export default function Faq01({ heading, intro, items, ...props }: FaqProps) {
       <div style={{ color: colorVar('text') }}>
         {heading ? (
           <h2 className="mb-2 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-            {heading}
+            <EditableText path="heading" value={heading} />
           </h2>
         ) : null}
         {safeIntro ? (
           // HTML đã sanitize theo profile 'inline' (khớp manifest `intro.profile`).
-          <p className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
+          <p {...editAttrs('intro')} className="mb-6" style={{ color: colorVar('textMuted') }} dangerouslySetInnerHTML={{ __html: safeIntro }} />
         ) : null}
         {visible.length === 0 ? (
           <EmptyBlockHint label={BLOCK_LABEL} />
         ) : (
           <div className="flex flex-col gap-3">
-            {visible.map((item, i) => (
-              <FaqEntry key={i} item={item} />
+            {visible.map(({ item, index }, i) => (
+              <FaqEntry key={i} item={item} index={index} />
             ))}
           </div>
         )}
@@ -60,23 +64,30 @@ export default function Faq01({ heading, intro, items, ...props }: FaqProps) {
   );
 }
 
-function FaqEntry({ item }: { item: FaqItem }) {
+function FaqEntry({ item, index }: { item: FaqItem; index: number }) {
+  const editAttrs = useEditAttrs();
+  const inline = useInlineEdit();
+  const path = `items.${String(index)}`;
   const safeAnswer = item.answer ? sanitizeRichText(item.answer, 'basic').trim() : '';
 
   return (
     <details className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
       <summary className="cursor-pointer font-semibold" style={{ fontFamily: headingFontVar }}>
         {hasQuestion(item) ? (
-          item.question
+          <EditableText path={`${path}.question`} value={item.question} />
         ) : (
           <span className="italic" style={{ color: colorVar('textMuted') }}>
-            Chưa có câu hỏi
+            {inline ? (
+              <EditableText path={`${path}.question`} value={item.question} placeholder="Chưa có câu hỏi" />
+            ) : (
+              'Chưa có câu hỏi'
+            )}
           </span>
         )}
       </summary>
       {safeAnswer ? (
         // HTML đã sanitize theo profile 'basic' (khớp manifest `items[].answer.profile`).
-        <div data-answer {...PROSE} className={`mt-3 ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeAnswer }} />
+        <div data-answer {...PROSE} {...editAttrs(`${path}.answer`)} className={`mt-3 ${PROSE.className}`} dangerouslySetInnerHTML={{ __html: safeAnswer }} />
       ) : null}
     </details>
   );

@@ -4,9 +4,8 @@ import type { CtaBandProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell, ButtonGroup, cx, Heading, Media, RichText, Stack } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
+import { EditableText } from '../shared/editable';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
-
-type CtaButton = NonNullable<CtaBandProps['cta']>;
 
 /** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
 const BLOCK_LABEL = 'Dải kêu gọi hành động';
@@ -49,8 +48,7 @@ const BAND = cx(
 export function CtaBandBlock({ heading, text, cta, cta2, image, ...props }: CtaBandProps) {
   const shell = { ...shellOf(props), defaultMaxWidth: 'full' as const };
   const safeText = text ? sanitizeRichText(text, 'inline').trim() : '';
-  const buttons = [cta, cta2].filter((b): b is CtaButton => Boolean(b?.label));
-  if (!heading && !safeText && buttons.length === 0) {
+  if (!heading && !safeText && !cta?.label && !cta2?.label) {
     return (
       <EditorOnlyShell shell={shell}>
         <EmptyBlockHint label={BLOCK_LABEL} />
@@ -67,18 +65,20 @@ export function CtaBandBlock({ heading, text, cta, cta2, image, ...props }: CtaB
       <div data-vs-band="" className={cx(BAND, onImage && 'text-white')} style={onImage ? IMAGE_BAND : PRIMARY_BAND}>
         {onImage ? (
           <>
-            <Media image={image} preset={IMAGE_PRESET} ratio="fill" />
+            <Media image={image} preset={IMAGE_PRESET} ratio="fill" edit="image" />
             <div className="absolute inset-0 bg-black" style={{ opacity: 0.45 }} />
           </>
         ) : null}
         <div className="relative mx-auto max-w-2xl">
           <Stack gap="md" align="center">
             <Stack gap="sm" align="center">
-              {heading ? <Heading level={2}>{heading}</Heading> : null}
+              {heading ? <Heading level={2}>
+                  <EditableText path="heading" value={heading} />
+                </Heading> : null}
               {/* richText profile 'inline' (khớp manifest `text.profile`) — primitive sanitize trước khi chèn. */}
-              <RichText html={text} profile="inline" />
+              <RichText html={text} profile="inline" edit="text" />
             </Stack>
-            <ButtonGroup buttons={buttons} align="center" />
+            <ButtonGroup buttons={[cta, cta2]} align="center" edit={['cta', 'cta2']} />
           </Stack>
         </div>
       </div>

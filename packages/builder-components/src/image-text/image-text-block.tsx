@@ -2,6 +2,7 @@ import type { ImageTextProps } from '../../generated/component-types';
 import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell, ButtonGroup, Heading, Media, RichText, Stack } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
+import { EditableText } from '../shared/editable';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
 
 /** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
@@ -43,16 +44,19 @@ export function ImageTextBlock({ heading, body, image, cta, imagePosition, fill,
               image={{ imageId: image?.imageId ?? '', alt: image?.alt ?? heading ?? '' }}
               preset={IMAGE_PRESET}
               ratio={fill ? 'stretch' : 'auto'}
+              edit="image"
             />
           </div>
         ) : null}
         <Stack gap="md">
           <Stack gap="sm">
-            {heading ? <Heading level={2}>{heading}</Heading> : null}
+            {heading ? <Heading level={2}>
+                <EditableText path="heading" value={heading} />
+              </Heading> : null}
             {/* richText profile 'basic' (khớp manifest `body.profile`) — primitive sanitize + bọc PROSE trước khi chèn. */}
-            <RichText html={body} profile="basic" />
+            <RichText html={body} profile="basic" edit="body" />
           </Stack>
-          <ButtonGroup buttons={[cta]} />
+          <ButtonGroup buttons={[cta]} edit={['cta']} />
         </Stack>
       </div>
     </BlockShell>

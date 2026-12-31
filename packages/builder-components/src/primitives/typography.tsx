@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { sanitizeRichText } from '../sanitize-html';
+import { EditableText, useEditAttrs } from '../shared/editable';
 import { cx } from './cx';
 
 /** `muted` qua biến recipe `--vs-muted-color` (chiều `contrast`, WEBSITE-011 T4); không phong cách ⇒ đúng `text-vs-text-muted` cũ (R1). */
@@ -94,6 +95,8 @@ export interface RichTextPrimitiveProps {
   profile: 'inline' | 'basic';
   size?: TextSize;
   tone?: Tone;
+  /** #136 — đường dẫn prop, gắn lên chính phần tử mang HTML. */
+  edit?: string;
 }
 
 /**
@@ -116,35 +119,38 @@ export const PROSE = {
 } as const;
 
 /** HTML do chủ shop nhập: sanitize theo profile rồi mới chèn. Không còn chữ sau sanitize ⇒ không render. */
-export function RichText({ html, profile, size = 'body', tone }: RichTextPrimitiveProps) {
+export function RichText({ html, profile, size = 'body', tone, edit }: RichTextPrimitiveProps) {
+  const editAttrs = useEditAttrs();
   const safe = html ? sanitizeRichText(html, profile).trim() : '';
   if (!hasVisibleText(safe)) return null;
   const base = cx('wrap-break-word', textSizeClass(size), toneClass(tone));
   // HTML đã sanitize theo `profile`.
   return profile === 'inline' ? (
-    <p className={base} dangerouslySetInnerHTML={{ __html: safe }} />
+    <p {...editAttrs(edit)} className={base} dangerouslySetInnerHTML={{ __html: safe }} />
   ) : (
-    <div data-vs-prose="" className={cx(base, PROSE.className)} dangerouslySetInnerHTML={{ __html: safe }} />
+    <div {...editAttrs(edit)} data-vs-prose="" className={cx(base, PROSE.className)} dangerouslySetInnerHTML={{ __html: safe }} />
   );
 }
 
 export interface EyebrowProps {
   tone?: Tone;
   children?: string;
+  /** #136 — đường dẫn prop. */
+  edit?: string;
 }
 
 /**
  * Dòng chữ nhỏ trên tiêu đề; trống hoặc chỉ khoảng trắng ⇒ không render. Gạch trang trí phía trước (`aria-hidden`) chỉ hiện khi
  * recipe `ornament='line'` đặt `--vs-ornament-line` — mặc định `display:none` nên không phong cách thì y như trước (R1).
  */
-export function Eyebrow({ tone, children }: EyebrowProps) {
+export function Eyebrow({ tone, children, edit }: EyebrowProps) {
   return children?.trim() ? (
     <p className={cx('text-vs-small font-medium tracking-wide uppercase', toneClass(tone))}>
       <span
         aria-hidden="true"
         className="me-2 h-px w-6 bg-current align-middle [display:var(--vs-ornament-line,none)]"
       />
-      {children}
+      <EditableText path={edit} value={children} />
     </p>
   ) : null;
 }

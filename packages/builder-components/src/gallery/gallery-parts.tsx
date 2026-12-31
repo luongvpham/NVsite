@@ -3,6 +3,7 @@ import type { GalleryProps } from '../../generated/component-types';
 import type { BlockShellProps } from '../primitives';
 import { EditorOnlyShell } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText } from '../shared/editable';
 
 export type GalleryItem = NonNullable<GalleryProps['items']>[number];
 
@@ -15,7 +16,7 @@ export const galleryItemHasContent = (item: GalleryItem) => Boolean(item.image |
 export function GalleryHeading({ heading }: { heading: string | undefined }) {
   return heading ? (
     <h2 className="mb-4 text-2xl font-semibold" style={{ fontFamily: headingFontVar }}>
-      {heading}
+      <EditableText path="heading" value={heading} />
     </h2>
   ) : null;
 }

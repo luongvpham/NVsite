@@ -14,7 +14,7 @@ export default function Hero01({ image, overlayOpacity, align, ...props }: HeroP
       defaultMaxWidth="full"
       tone="inverse"
       minHeight="hero"
-      media={<Media image={image} preset={HERO_IMAGE_PRESET} ratio="fill" priority />}
+      media={<Media image={image} preset={HERO_IMAGE_PRESET} ratio="fill" priority edit="image" />}
       overlay={<Overlay opacity={overlayOpacity} />}
     >
       {/* Bóng chữ: tách chữ trắng khỏi vùng ảnh sáng mà lớp phủ chưa đủ tối (R8). */}

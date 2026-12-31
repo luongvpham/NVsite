@@ -13,12 +13,18 @@ export default function FeatureGrid02(props: FeatureGridProps) {
   return (
     <FeatureGridBlock
       {...props}
-      renderCard={(item) => (
+      renderCard={(item, index) => (
         <FeatureCard
           item={item}
+          index={index}
           media={
             item.image?.imageId ? (
-              <Media image={{ ...item.image, alt: item.image.alt ?? item.title ?? '' }} preset={IMAGE_PRESET} ratio="4/3" />
+              <Media
+                image={{ ...item.image, alt: item.image.alt ?? item.title ?? '' }}
+                preset={IMAGE_PRESET}
+                ratio="4/3"
+                edit={`items.${String(index)}.image`}
+              />
             ) : null
           }
         />

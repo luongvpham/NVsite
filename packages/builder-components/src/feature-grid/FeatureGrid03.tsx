@@ -20,7 +20,7 @@ export default function FeatureGrid03(props: FeatureGridProps) {
     <FeatureGridBlock
       {...props}
       headerAlign="center"
-      renderCard={(item) => (
+      renderCard={(item, index) => (
         // `grid` một ô: thẻ cao bằng ô lưới, các thẻ cùng hàng bằng nhau.
         <div className={cx('grid grid-cols-1', anyImage && 'pt-16')}>
           <Card as="article" elevate>
@@ -30,16 +30,17 @@ export default function FeatureGrid03(props: FeatureGridProps) {
                   image={{ ...item.image, alt: item.image.alt ?? item.title ?? '' }}
                   preset={IMAGE_PRESET}
                   ratio="circle"
+                  edit={`items.${String(index)}.image`}
                 />
               </div>
             ) : null}
             <div className="text-center">
-              <FeatureTitle item={item} />
+              <FeatureTitle item={item} index={index} />
             </div>
             {hasVisibleText(sanitizeRichText(item.description ?? '', 'inline')) ? (
               <>
                 <div aria-hidden="true" data-vs-card-rule="" className="border-t border-vs-border" />
-                <FeatureDescription item={item} />
+                <FeatureDescription item={item} index={index} />
               </>
             ) : null}
           </Card>

@@ -4,6 +4,7 @@ import { useRenderContext } from '../context';
 import { BlockHeader, BlockShell, Card, Grid, Heading, RichText, type GridCols } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
+import { EditableText, useInlineEdit } from '../shared/editable';
 
 export type FeatureGridItem = NonNullable<FeatureGridProps['items']>[number];
 
@@ -33,11 +34,14 @@ export function FeatureGridBlock({
   ...props
 }: FeatureGridProps & {
   headerAlign?: 'center';
-  renderCard: (item: FeatureGridItem) => ReactNode;
+  /** `index` = vị trí gốc trong `items` (đường dẫn sửa, #136). */
+  renderCard: (item: FeatureGridItem, index: number) => ReactNode;
 }) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
-  const visible = (items ?? []).filter((item) => ctx.editing || hasTitle(item));
+  const visible = (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => ctx.editing || hasTitle(item));
   // Site: 0 item ⇒ không render (R2). Editor: giữ tiêu đề/giới thiệu đã gõ, khung gợi ý thay chỗ lưới.
   if (visible.length === 0 && !ctx.editing) return null;
   if (visible.length === 0 && !heading && !intro) {
@@ -57,8 +61,8 @@ export function FeatureGridBlock({
         <EmptyBlockHint label={BLOCK_LABEL} />
       ) : (
         <Grid cols={cols}>
-          {visible.map((item, i) => (
-            <Fragment key={i}>{renderCard(item)}</Fragment>
+          {visible.map(({ item, index }, i) => (
+            <Fragment key={i}>{renderCard(item, index)}</Fragment>
           ))}
         </Grid>
       )}
@@ -66,38 +70,50 @@ export function FeatureGridBlock({
   );
 }
 
-export function FeatureCard({ item, media }: { item: FeatureGridItem; media: ReactNode }) {
+export function FeatureCard({ item, index, media }: { item: FeatureGridItem; index: number; media: ReactNode }) {
   return (
     <Card as="article">
       {media}
-      <FeatureTitle item={item} />
-      <FeatureDescription item={item} />
+      <FeatureTitle item={item} index={index} />
+      <FeatureDescription item={item} index={index} />
     </Card>
   );
 }
 
 /** Tiêu đề thẻ: có `link` thì thành liên kết; trống (chỉ editor vẽ) ⇒ chữ gợi ý. */
-export function FeatureTitle({ item }: { item: FeatureGridItem }) {
+export function FeatureTitle({ item, index }: { item: FeatureGridItem; index: number }) {
   const ctx = useRenderContext();
+  const inline = useInlineEdit();
+  const path = `items.${String(index)}.title`;
   const href = item.link ? ctx.resolveUrl(item.link) : null;
   const title = hasTitle(item) ? item.title : null;
 
   return (
     <Heading level={3}>
       {title === null ? (
-        <span className="font-normal text-vs-text-muted italic">Chưa có tiêu đề</span>
+        <span className="font-normal text-vs-text-muted italic">
+          {inline ? <EditableText path={path} value={item.title} placeholder="Chưa có tiêu đề" /> : 'Chưa có tiêu đề'}
+        </span>
       ) : href ? (
         <a href={href} className="hover:underline">
-          {title}
+          <EditableText path={path} value={title} />
         </a>
       ) : (
-        title
+        <EditableText path={path} value={title} />
       )}
     </Heading>
   );
 }
 
 /** richText profile 'inline' (khớp manifest `items[].description.profile`) — primitive sanitize trước khi chèn. */
-export function FeatureDescription({ item }: { item: FeatureGridItem }) {
-  return <RichText html={item.description} profile="inline" size="small" tone="muted" />;
+export function FeatureDescription({ item, index }: { item: FeatureGridItem; index: number }) {
+  return (
+    <RichText
+      html={item.description}
+      profile="inline"
+      size="small"
+      tone="muted"
+      edit={`items.${String(index)}.description`}
+    />
+  );
 }
