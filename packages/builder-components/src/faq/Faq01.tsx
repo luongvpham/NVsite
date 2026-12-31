@@ -5,7 +5,7 @@ import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell, PROSE } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
-import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
+import { EditableText, useEditAttrs, useInlineEdit, useItemAttrs } from '../shared/editable';
 
 type FaqItem = NonNullable<FaqProps['items']>[number];
 
@@ -66,13 +66,14 @@ export default function Faq01({ heading, intro, items, ...props }: FaqProps) {
 
 function FaqEntry({ item, index }: { item: FaqItem; index: number }) {
   const editAttrs = useEditAttrs();
+  const itemAttrs = useItemAttrs();
   const inline = useInlineEdit();
   const path = `items.${String(index)}`;
   const safeAnswer = item.answer ? sanitizeRichText(item.answer, 'basic').trim() : '';
 
   return (
     // Sửa trên trang (#136): luôn mở để thấy và bấm được câu trả lời; tắt ⇒ `undefined`, HTML không đổi.
-    <details open={inline || undefined} className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
+    <details {...itemAttrs(index)} open={inline || undefined} className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
       <summary className="cursor-pointer font-semibold" style={{ fontFamily: headingFontVar }}>
         {hasQuestion(item) ? (
           <EditableText path={`${path}.question`} value={item.question} />

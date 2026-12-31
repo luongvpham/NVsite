@@ -72,7 +72,7 @@ export function FeatureGridBlock({
 
 export function FeatureCard({ item, index, media }: { item: FeatureGridItem; index: number; media: ReactNode }) {
   return (
-    <Card as="article">
+    <Card as="article" itemIndex={index}>
       {media}
       <FeatureTitle item={item} index={index} />
       <FeatureDescription item={item} index={index} />

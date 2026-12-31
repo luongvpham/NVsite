@@ -31,7 +31,7 @@ const inlineFixture = page([
     props: { items: [{ icon: 'Leaf', title: 'Thẻ một' }, { icon: 'Heart', title: 'Thẻ hai' }] },
   },
   { id: 'c_faq01', type: 'Faq', variant: 'Faq01', props: { items: [{ question: 'Hỏi gì?', answer: '<p>Đáp nè</p>' }] } },
-  // Mục giữa không có ảnh ⇒ không hiện: chỗ sửa phải theo vị trí GỐC (R4).
+  // Mục giữa chưa có ảnh ⇒ hiện ô chọn ảnh.
   {
     id: 'c_gall1',
     type: 'Gallery',
@@ -265,9 +265,9 @@ describe('Đổi icon, nút, ảnh ngay trên trang (T12)', () => {
     expect(router.state.location.href).toBe(before);
   });
 
-  it('ảnh trong thư viện: mục giữa trống ⇒ bấm ảnh thứ hai trên màn vẫn sửa đúng mục thứ ba (R4)', async () => {
+  it('ảnh trong thư viện: mục giữa trống có ô chọn ảnh; bấm ảnh thứ ba sửa đúng mục thứ ba (R4)', async () => {
     await openInline();
-    expect(nodeEl('c_gall1').querySelectorAll('[data-vs-edit$=".image"]')).toHaveLength(2);
+    expect(nodeEl('c_gall1').querySelectorAll('[data-vs-edit$=".image"]')).toHaveLength(3);
     fireEvent.click(spot('c_gall1', 'items.2.image'));
     const picker = await popover('Ảnh');
     fireEvent.change(within(picker).getByPlaceholderText(/Mô tả ảnh/), { target: { value: 'Phòng ba' } });
@@ -300,5 +300,61 @@ describe('Chỗ không sửa ở đây', () => {
     fireEvent.click(spot('c_cont1', 'content'));
     expect(await screen.findByTestId('richtext-editable')).toBeInTheDocument();
     await act(async () => { await Promise.resolve(); });
+  });
+});
+
+describe('Thêm và xoá mục ngay trên trang', () => {
+  const frame = () => screen.queryByTestId('item-frame');
+
+  it('nút trên thanh của khối thêm mục có sẵn nội dung mẫu, bấm vào sửa được ngay; một bước hoàn tác', async () => {
+    await openInline();
+    fireEvent.click(spot('c_faq01', 'items.0.question'));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm câu hỏi' }));
+    expect(spot('c_faq01', 'items.1.question')).toHaveTextContent('Câu hỏi mới');
+    expect(spot('c_faq01', 'items.1.answer')).toHaveTextContent('Nhập câu trả lời ở đây.');
+
+    type(spot('c_faq01', 'items.1.question'), 'Mở cửa mấy giờ?');
+    fireEvent.keyDown(spot('c_faq01', 'items.1.question'), { key: 'Enter' });
+    expect(spot('c_faq01', 'items.1.question')).toHaveTextContent('Mở cửa mấy giờ?');
+
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    expect(nodeEl('c_faq01').querySelector('[data-vs-item="items.1"]')).toBeNull();
+    expect(undo()).toBeDisabled();
+  });
+
+  it('ảnh mới là ô trống, bấm vào mở khung chọn ảnh', async () => {
+    await openInline();
+    fireEvent.click(spot('c_gall1', 'items.0.image'));
+    fireEvent.keyDown(await popover('Ảnh'), { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm ảnh' }));
+    fireEvent.click(spot('c_gall1', 'items.3.image'));
+    expect(await popover('Ảnh')).toBeInTheDocument();
+    expect(frame()).toBeNull();
+  });
+
+  it('rê vào mục ⇒ có nút xoá đúng mục đó; khối và mục khác còn nguyên', async () => {
+    await openInline();
+    fireEvent.mouseOver(spot('c_gall1', 'items.0.caption'));
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá ảnh 1' }));
+    expect(nodeEl('c_gall1')).not.toHaveTextContent('Ảnh đầu');
+    expect(nodeEl('c_gall1')).toHaveTextContent('Ảnh ba');
+    expect(document.activeElement).toBe(nodeEl('c_gall1'));
+    expect(frame()).toBeNull();
+  });
+
+  it('chữ đang gõ dở ở mục khác được giữ khi xoá', async () => {
+    await openInline();
+    type(spot('c_feat1', 'items.1.title'), 'Đang gõ');
+    fireEvent.mouseOver(spot('c_feat1', 'items.0.title'));
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá thẻ 1' }));
+    expect(spot('c_feat1', 'items.0.title')).toHaveTextContent('Đang gõ');
+  });
+
+  it('đủ số mục tối đa ⇒ nút thêm tắt', async () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({ value: String(i), label: 'x' }));
+    await openInline(page([{ id: 'c_stat1', type: 'Stats', variant: 'Stats01', props: { heading: 'Con số', items } }]), 'Con số');
+    fireEvent.click(nodeEl('c_stat1'));
+    expect(screen.getByRole('button', { name: 'Thêm chỉ số' })).toBeDisabled();
   });
 });

@@ -195,6 +195,8 @@ function CanvasSurface({
 }: PropsWithChildren<Pick<EditorCanvasProps, 'store' | 'inlineEdit' | 'media' | 'size' | 'onOpenSettings' | 'onAddAt'>>) {
   const surface = useRef<HTMLDivElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  /** Mục trong danh sách đang rê (`items.2`), thuộc khối `hoveredId`. */
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [chromeHint, setChromeHint] = useState<ChromePart | null>(null);
 
   /** Nơi nhấn chuột xuống. Bôi đen chữ rồi nhả ngoài mép ô thì trình duyệt vẫn bắn `click` ở tổ tiên chung — không phải bấm ra ngoài. */
@@ -205,6 +207,7 @@ function CanvasSurface({
     // Rê từ khối sang nút + nằm ở mép khối: giữ khối đang rê, không thì nút biến mất trước khi kịp bấm.
     if (e.target.closest('[data-testid="canvas-overlay"]')) return;
     setHoveredId(e.target.closest('[data-node-id]')?.getAttribute('data-node-id') ?? null);
+    setHoveredItem(e.target.closest('[data-vs-item]')?.getAttribute('data-vs-item') ?? null);
   };
 
   const onClickCapture = (e: MouseEvent) => {
@@ -235,6 +238,7 @@ function CanvasSurface({
       }}
       onMouseLeave={() => {
         setHoveredId(null);
+        setHoveredItem(null);
       }}
     >
       {size === 'phone' && (
@@ -259,6 +263,10 @@ function CanvasSurface({
           store={store}
           surface={surface}
           hoveredId={hoveredId}
+          hoveredItem={hoveredItem}
+          onItemRemoved={() => {
+            setHoveredItem(null);
+          }}
           inlineEdit={inlineEdit}
           media={media}
           onOpenSettings={onOpenSettings}

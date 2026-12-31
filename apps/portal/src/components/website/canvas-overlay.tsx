@@ -3,13 +3,16 @@ import { useDraggable } from '@dnd-kit/core';
 import { ArrowDown, ArrowUp, CornerLeftUp, GripVertical, Plus, Settings2, Trash2 } from 'lucide-react';
 import { useStore } from 'zustand';
 import { Tooltip, cn } from '@vsite/ui';
+import type { PropertyPanelField } from '@vsite/builder-components';
 import { PageKind, ROOT_ID, findNode, type EditorStore } from '@vsite/builder-core';
 import { useElementBox, type ElementBox } from '../../hooks/use-element-box';
 import type { AddTarget } from '../../lib/add-target';
 import { blockLabel } from '../../lib/block-label';
 import type { DragSource } from '../../lib/drop-operation';
 import type { InlineEdit } from '../../lib/inline-edit/inline-edit';
+import { newListItem } from '../../lib/new-list-item';
 import { isPropEditable, propFields, usedProps } from '../../lib/prop-fields';
+import { focusNode, revealItem } from '../../lib/reveal-node';
 import { siblingMove } from '../../lib/sibling-move';
 import { useIsDragging } from './editor-dnd';
 import { ImageButton, InlineEditors, type MediaTools } from './inline-editors';
@@ -23,6 +26,10 @@ export interface CanvasOverlayProps {
   store: EditorStore;
   surface: RefObject<HTMLElement | null>;
   hoveredId: string | null;
+  /** Mục trong danh sách đang rê, vd. `items.2` — thuộc khối `hoveredId`. */
+  hoveredItem: string | null;
+  /** Mục đang rê vừa bị xoá: số thứ tự đó nay là mục khác. */
+  onItemRemoved: () => void;
   inlineEdit: InlineEdit;
   media: MediaTools;
   onOpenSettings: () => void;
@@ -33,13 +40,25 @@ export interface CanvasOverlayProps {
  * Lớp công cụ phủ lên trang đang dựng: thanh nổi của khối đang chọn, tên khối khi rê chuột, dấu + ở mép khối. Nằm NGOÀI cây
  * render nên không thừa hưởng phông/màu của shop. Viền khối không ở đây mà ở `::after` của khung khối (`editor-canvas.tsx`).
  */
-export function CanvasOverlay({ store, surface, hoveredId, inlineEdit, media, onOpenSettings, onAddAt }: CanvasOverlayProps) {
+export function CanvasOverlay({
+  store,
+  surface,
+  hoveredId,
+  hoveredItem,
+  onItemRemoved,
+  inlineEdit,
+  media,
+  onOpenSettings,
+  onAddAt,
+}: CanvasOverlayProps) {
   const tree = useStore(store, (s) => s.tree);
   const selectedId = useStore(store, (s) => s.selectedId);
   const editable = useStore(store, (s) => s.pageKind) !== PageKind.System;
   const dragging = useIsDragging();
   // Đang soạn chữ có định dạng: nhường chỗ phía trên khối cho thanh định dạng.
   const writing = useStore(inlineEdit.state, (s) => s.open?.target.field.control === 'lexical');
+  // Khung nổi đang mở (chọn ảnh, icon…) thì không vẽ thêm gì quanh mục.
+  const editing = useStore(inlineEdit.state, (s) => s.open !== null);
   const hovered = writing || hoveredId === selectedId ? null : hoveredId;
 
   const selectedBox = useElementBox(surface, nodeSelector(selectedId), tree);
@@ -67,6 +86,17 @@ export function CanvasOverlay({ store, surface, hoveredId, inlineEdit, media, on
           {editable && <InsertButtons found={over} box={hoveredBox} onAddAt={onAddAt} />}
         </>
       )}
+      {hoveredId && hoveredItem && !editing && (
+        <ItemFrame
+          key={`${hoveredId}:${hoveredItem}`}
+          store={store}
+          surface={surface}
+          nodeId={hoveredId}
+          item={hoveredItem}
+          inlineEdit={inlineEdit}
+          onRemoved={onItemRemoved}
+        />
+      )}
       <InlineEditors store={store} inlineEdit={inlineEdit} surface={surface} media={media} />
       {selected && selectedBox && !writing && (
         <>
@@ -82,6 +112,80 @@ export function CanvasOverlay({ store, surface, hoveredId, inlineEdit, media, on
             onOpenSettings={onOpenSettings}
           />
         </>
+      )}
+    </div>
+  );
+}
+
+/** Danh sách mục của khối mà loại trang và kiểu khối này cho sửa. */
+const editableLists = (store: EditorStore, type: string, variant: string | undefined) => {
+  const used = usedProps(type, variant);
+  const { pageKind } = store.getState();
+  return propFields(type).filter(
+    (f) => f.control === 'repeater' && (used?.has(f.name) ?? true) && isPropEditable(type, f.name, pageKind),
+  );
+};
+
+const itemName = (field: PropertyPanelField) => (field.itemLabel ?? field.label).toLowerCase();
+
+/** Khung mục cách mục một chút để không dính vào chữ. */
+const ITEM_GAP = 4;
+
+/** Khung quanh mục đang rê, kèm nút xoá mục đó ở góc. Bớt phần thò ra ngoài khối (ô khuất một nửa trong dải trượt). */
+function ItemFrame({
+  store,
+  surface,
+  nodeId,
+  item,
+  inlineEdit,
+  onRemoved,
+}: {
+  store: EditorStore;
+  surface: RefObject<HTMLElement | null>;
+  nodeId: string;
+  item: string;
+  inlineEdit: InlineEdit;
+  onRemoved: () => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const tree = useStore(store, (s) => s.tree);
+  const block = useElementBox(surface, nodeSelector(nodeId), tree);
+  const box = useElementBox(surface, `${nodeSelector(nodeId) ?? ''} [data-vs-item="${CSS.escape(item)}"]`, tree);
+  const node = tree ? findNode(tree, nodeId)?.node : undefined;
+  const [list = '', position = ''] = item.split('.');
+  const field = node && editableLists(store, node.type, node.variant).find((f) => f.name === list);
+  if (!field || !box || !block) return null;
+
+  const left = Math.max(box.left - ITEM_GAP, block.left);
+  const right = Math.min(box.left + box.width + ITEM_GAP, block.left + block.width);
+  const index = Number(position);
+  return (
+    <div
+      data-testid="item-frame"
+      className="absolute flex items-start justify-end rounded-md border border-primary/60 p-1"
+      style={{ top: box.top - ITEM_GAP, left, width: right - left, height: box.height + 2 * ITEM_GAP }}
+    >
+      <Tooltip content={`Xoá ${itemName(field)} này`}>
+        <button
+          type="button"
+          aria-label={`Xoá ${itemName(field)} ${String(index + 1)}`}
+          onClick={() => {
+            const message = inlineEdit.removeItem(nodeId, list, index);
+            setError(message);
+            if (message) return;
+            store.getState().select(nodeId);
+            focusNode(nodeId);
+            onRemoved();
+          }}
+          className="pointer-events-auto inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-md hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+        </button>
+      </Tooltip>
+      {error && (
+        <p role="alert" className="absolute top-10 right-1 rounded-md border border-border bg-background px-2 py-1.5 text-xs text-destructive shadow-md">
+          {error}
+        </p>
       )}
     </div>
   );
@@ -146,6 +250,7 @@ function SelectionBar({
   const images = propFields(type).filter(
     (f) => f.control === 'media-picker' && (used?.has(f.name) ?? true) && isPropEditable(type, f.name, pageKind),
   );
+  const lists = editableLists(store, type, variantKey);
   const up = siblingMove(tree, nodeId, 'up');
   const down = siblingMove(tree, nodeId, 'down');
   const run = (op: unknown) => {
@@ -190,6 +295,28 @@ function SelectionBar({
               </BarButton>
             </div>
           )}
+          {lists.map((field) => {
+            const items = found.node.props?.[field.name];
+            const full = field.maxItems !== undefined && Array.isArray(items) && items.length >= field.maxItems;
+            return (
+              <button
+                key={field.name}
+                type="button"
+                disabled={full}
+                title={full ? `Tối đa ${String(field.maxItems)} ${itemName(field)}` : undefined}
+                onClick={() => {
+                  const added = inlineEdit.addItem(nodeId, field.name, newListItem(type));
+                  setError(typeof added === 'string' ? added : null);
+                  if (typeof added === 'string') return;
+                  revealItem(nodeId, `${field.name}.${String(added)}`);
+                }}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-semibold whitespace-nowrap hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                Thêm {itemName(field)}
+              </button>
+            );
+          })}
           {images.map((field) => (
             <ImageButton
               key={field.name}

@@ -5,7 +5,7 @@ import { sanitizeRichText } from '../sanitize-html';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
-import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
+import { EditableText, useEditAttrs, useInlineEdit, useItemAttrs } from '../shared/editable';
 
 type StepItem = NonNullable<StepsProps['items']>[number];
 
@@ -66,12 +66,13 @@ export function StepsBlock({ heading, intro, items, row, ...props }: StepsProps 
 
 function StepCard({ item, index, number, row }: { item: StepItem; index: number; number: number; row: boolean }) {
   const editAttrs = useEditAttrs();
+  const itemAttrs = useItemAttrs();
   const inline = useInlineEdit();
   const path = `items.${String(index)}`;
   const safeDescription = item.description ? sanitizeRichText(item.description, 'inline') : '';
 
   return (
-    <li className={row ? 'flex flex-1 flex-col gap-3' : 'flex gap-4'}>
+    <li {...itemAttrs(index)} className={row ? 'flex flex-1 flex-col gap-3' : 'flex gap-4'}>
       {/* Không aria-hidden: danh sách đã bỏ marker, công nghệ hỗ trợ đọc thứ tự bước từ số này. */}
       <span
         data-step-number

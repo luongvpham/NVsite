@@ -67,7 +67,8 @@
 15. Khối phải khai chỗ sửa trực tiếp (#136): mọi prop text/richText/image/icon/nút đang hiện gắn `data-vs-edit="<đường dẫn>"`
     bằng `EditableText` (`src/shared/editable.tsx`), prop `edit` của primitives (`RichText`, `Media`, `ButtonGroup`, `Icon`,
     `Eyebrow`, `BlockHeader`) hoặc `useEditAttrs()`. Số trong `items.N.x` là vị trí gốc (lọc rồi `map` thì giữ cặp
-    `{ item, index }`). Tắt `inlineEdit` ⇒ HTML không đổi; dữ liệu bind (dịch vụ) không gắn.
+    `{ item, index }`). Khối có danh sách: prop tên `items`, gốc mỗi mục gắn `{...useItemAttrs()(index)}` (`Card` có sẵn
+    `itemIndex`), và mục trống `{}` vẫn phải vẽ ra chỗ bấm. Tắt `inlineEdit` ⇒ HTML không đổi; dữ liệu bind (dịch vụ) không gắn.
     **Máy giữ:** `src/inline-edit.node.test.tsx` quét mọi key `registryMap` so với manifest; chỗ cố ý lệch ghi vào
     `EXCEPTIONS` kèm lý do.
 

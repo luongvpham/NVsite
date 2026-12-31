@@ -115,6 +115,7 @@ export function createEditorStore(options: EditorStoreOptions = {}): EditorStore
             lastUpdate !== null &&
             lastUpdate.nodeId === op.nodeId &&
             samePath(lastUpdate.path, op.path) &&
+            typeof op.path.at(-1) !== 'number' && // cả một mục (thêm/xoá) — không phải đang gõ
             at - lastUpdate.at < coalesceMs;
           lastUpdate = op.type === 'update' ? { nodeId: op.nodeId, path: op.path, at } : null;
 

@@ -4,7 +4,7 @@ import { useRenderContext } from '../context';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
-import { EditableText, useInlineEdit } from '../shared/editable';
+import { EditableText, useInlineEdit, useItemAttrs } from '../shared/editable';
 
 type StatItem = NonNullable<StatsProps['items']>[number];
 
@@ -21,6 +21,7 @@ export default function Stats01({ heading, items, ...props }: StatsProps) {
   const ctx = useRenderContext();
   const shell = shellOf(props);
   const inline = useInlineEdit();
+  const itemAttrs = useItemAttrs();
   const visible = (items ?? [])
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => ctx.editing || hasValue(item));
@@ -47,7 +48,7 @@ export default function Stats01({ heading, items, ...props }: StatsProps) {
         ) : (
           <div className="flex flex-wrap justify-center gap-8">
             {visible.map(({ item, index }, i) => (
-              <div key={i} data-stat className="min-w-[8rem] flex-1">
+              <div key={i} {...itemAttrs(index)} data-stat className="min-w-[8rem] flex-1">
                 <div className="text-4xl font-bold" style={{ fontFamily: headingFontVar, color: colorVar('primary') }}>
                   {hasValue(item) ? (
                     <EditableText path={`items.${String(index)}.value`} value={item.value} />

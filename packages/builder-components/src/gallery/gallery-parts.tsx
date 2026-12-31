@@ -10,7 +10,10 @@ export type GalleryItem = NonNullable<GalleryProps['items']>[number];
 /** Nhãn khối ở palette (`manifest.label`) — test so với manifest. */
 const BLOCK_LABEL = 'Thư viện ảnh';
 
-/** Item có gì để xem (ảnh hoặc chú thích). Item trống hoàn toàn chỉ vẽ một `<figure>` cao 0. */
+/** Khớp manifest `items[].image.preset` (invariant 7). */
+export const IMAGE_PRESET = '800x800,cover';
+
+/** Item có gì để xem (ảnh hoặc chú thích). Site bỏ item trống; editor vẽ ô giữ chỗ để chọn ảnh. */
 export const galleryItemHasContent = (item: GalleryItem) => Boolean(item.image || item.caption?.trim());
 
 export function GalleryHeading({ heading }: { heading: string | undefined }) {
@@ -22,7 +25,7 @@ export function GalleryHeading({ heading }: { heading: string | undefined }) {
 }
 
 /**
- * Gallery không có item nào để xem (R1, WEBSITE-007 #2): site không render; editor giữ tiêu đề đã gõ và hiện khung gợi ý
+ * Gallery không có item nào để vẽ (R1, WEBSITE-007 #2): site không render; editor (0 item) giữ tiêu đề đã gõ và hiện khung gợi ý
  * bên dưới (trong khung, #124) để khối có chiều cao, chọn và xoá được.
  */
 export function GalleryEmpty({ heading, shell }: { heading: string | undefined; shell: BlockShellProps }) {

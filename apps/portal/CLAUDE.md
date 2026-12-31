@@ -82,6 +82,8 @@ contracts/openapi/*.json  ──pnpm gen:api (Orval)──→  packages/api-sdk/
   thừa hưởng phông/màu của shop. Đừng đặt nút hay nhãn của Portal vào trong khối.
 - Sửa tại chỗ đi qua `InlineEdit` (`src/lib/inline-edit/`): khối khai chỗ sửa bằng `data-vs-edit` (#136, luật 15 ở `packages/builder-components/CLAUDE.md`),
   loại control lấy từ `propertyPanel`. Khối mới khai đúng là sửa được ngay, **không** viết code riêng theo loại khối ở portal.
+- Thêm/xoá mục của danh sách ngay trên trang: khối khai gốc từng mục bằng `data-vs-item`; nội dung mẫu ở `src/lib/new-list-item.ts` (khối mới có danh sách
+  mà quên khai ⇒ test đỏ).
 - Code nào cần cây mới nhất (xuất bản, xem trước, rời trang) phải gọi `inlineEdit.commit()` trước — chữ đang gõ chưa nằm trong cây.
 - Không `dispatch` khi đang gõ chữ thường: React vẽ lại sẽ làm nhảy con trỏ.
 - **Máy giữ:** `-editor-layout`, `-editor-inline`, `src/lib/inline-edit/*.test.ts`. Con trỏ, focus và Lexical thì jsdom không kiểm được — mở trình duyệt thật.

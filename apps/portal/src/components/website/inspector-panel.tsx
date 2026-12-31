@@ -9,6 +9,7 @@ import {
 import { PageKind, findNode, type EditorStore, type PropPathSegment } from '@vsite/builder-core';
 import type { NodeErrors } from '../../lib/autosave/map-tree-errors';
 import { blockLabel } from '../../lib/block-label';
+import { newListItem } from '../../lib/new-list-item';
 import { isPropEditable, propFields, usedProps } from '../../lib/prop-fields';
 import { ImagePickerControl } from '../media/image-picker-control';
 import type { MediaTools } from './inline-editors';
@@ -102,6 +103,7 @@ export function InspectorPanel({
           values={node.props ?? {}}
           onChange={handleChange}
           bindingOptions={bindingOptions}
+          newItem={() => newListItem(node.type)}
           invalidPaths={thisNodeErrors?.propPaths}
           isFieldDisabled={(field) =>
             !isPropEditable(node.type, field.name, pageKind)

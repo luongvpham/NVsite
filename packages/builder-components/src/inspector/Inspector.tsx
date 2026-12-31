@@ -46,6 +46,8 @@ export interface InspectorProps {
   renderMediaPicker?: RenderMediaPicker;
   /** Danh sách nhóm/dịch vụ cho control `binding-builder` (CATALOG-001). Không có ⇒ chỉ chọn được nguồn/sắp xếp/số lượng. */
   bindingOptions?: BindingOptions;
+  /** Nội dung của mục vừa thêm vào danh sách; không có ⇒ mục trống. */
+  newItem?: (field: PropertyPanelField) => Record<string, unknown>;
   /** Khoá field (vd. prop không thuộc `editableInSystemPageProps` ở trang System). Chỉ là UI — Engine vẫn từ chối op. */
   isFieldDisabled?: (field: PropertyPanelField) => boolean;
   /**
@@ -62,6 +64,7 @@ export function Inspector({
   pathPrefix = [],
   renderMediaPicker,
   bindingOptions,
+  newItem,
   isFieldDisabled,
   invalidPaths,
 }: InspectorProps) {
@@ -96,6 +99,7 @@ export function Inspector({
                     }}
                     renderMediaPicker={renderMediaPicker}
                     bindingOptions={bindingOptions}
+                    newItem={newItem}
                     disabled={isFieldDisabled?.(field) ?? false}
                     invalidPaths={invalidPathsUnder(invalidPaths, [...pathPrefix, field.name])}
                   />
@@ -137,6 +141,7 @@ function FieldControl({
   onChange,
   renderMediaPicker,
   bindingOptions,
+  newItem,
   disabled,
   invalidPaths,
 }: {
@@ -145,6 +150,7 @@ function FieldControl({
   onChange: (value: unknown) => void;
   renderMediaPicker?: RenderMediaPicker;
   bindingOptions?: BindingOptions;
+  newItem?: InspectorProps['newItem'];
   /** `<fieldset disabled>` khoá được input/button nhưng KHÔNG khoá `contenteditable` — control Lexical phải tự tắt. */
   disabled?: boolean;
   /** Đường dẫn lỗi tính từ giá trị của chính field này (`[2, 'question']` với field `items`). Hiện chỉ repeater dùng. */
@@ -406,7 +412,7 @@ function FieldControl({
             disabled={atMax}
             title={atMax ? `Tối đa ${String(field.maxItems)} ${itemLabel.toLowerCase()}` : undefined}
             onClick={() => {
-              onChange([...items, {}]);
+              onChange([...items, newItem?.(field) ?? {}]);
             }}
           >
             + Thêm {itemLabel}

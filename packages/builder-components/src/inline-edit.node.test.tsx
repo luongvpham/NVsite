@@ -144,23 +144,49 @@ describe('#136 — khối khai chỗ sửa', () => {
       const html = render(key, props, ctx);
       expect(html).not.toContain('data-vs-edit');
       expect(html).not.toContain('data-vs-placeholder');
+      expect(html).not.toContain('data-vs-item');
     }
+  });
+});
+
+const itemsIn = (html: string) => [...html.matchAll(/ data-vs-item="([^"]*)"/g)].map((m) => m[1] ?? '');
+
+describe('mục trong danh sách khai gốc của mình', () => {
+  const listKeys = KEYS.filter((key) => {
+    const { manifest, variant } = manifestOf(key);
+    return variant.usesProps.some((name) => manifest.props[name]?.kind === 'list');
+  });
+
+  it('có khối danh sách, và danh sách luôn tên là `items` (useItemAttrs dựa vào đó)', () => {
+    expect(listKeys.length).toBeGreaterThan(0);
+    for (const { props } of componentManifests) {
+      for (const [name, def] of Object.entries(props)) if (def.kind === 'list') expect(name).toBe('items');
+    }
+  });
+
+  it.each(listKeys)('%s: mỗi mục đúng một phần tử `data-vs-item`, kể cả mục trống', (key) => {
+    const items = [...((fixturesFor(key)?.default as Props).items as Props[]), {}];
+    expect(itemsIn(render(key, { ...fixturesFor(key)?.default, items }))).toEqual(items.map((_, i) => `items.${String(i)}`));
+  });
+
+  it.each(listKeys)('%s: mục trống hoàn toàn vẫn có chỗ bấm để điền', (key) => {
+    expect(pathsIn(render(key, { items: [{}] })).some((path) => path.startsWith('items.0.'))).toBe(true);
   });
 });
 
 const IMG = { imageId: 'spa/gallery-01', alt: '' };
 
 describe('#136 — chỉ số là vị trí gốc trong items', () => {
-  it.each(['Gallery/Gallery01', 'Gallery/Gallery02'])('%s: ảnh trống ở giữa không làm lệch số (R4)', (key) => {
+  it.each(['Gallery/Gallery01', 'Gallery/Gallery02'])('%s: ảnh trống ở giữa không làm lệch số (R4), và có ô để chọn ảnh', (key) => {
     const paths = pathSet(render(key, { items: [{ image: IMG }, {}, { image: IMG }] }));
-    expect(paths).toEqual(['items.0.image', 'items.2.image']);
+    expect(paths).toEqual(['items.0.image', 'items.1.image', 'items.2.image']);
   });
 
   it.each(KEYS.filter((k) => k.startsWith('FeatureGrid/')))('%s: thẻ trống ở giữa', (key) => {
     const item = { title: 'A', icon: 'Leaf', image: IMG };
     const paths = pathsIn(render(key, { items: [item, {}, { ...item, title: 'C' }] }));
     expect(paths.filter((p) => p.endsWith('.title'))).toEqual(['items.0.title', 'items.1.title', 'items.2.title']);
-    expect(paths).not.toContain('items.1.image');
+    expect(paths.includes('items.1.image')).toBe(key !== 'FeatureGrid/FeatureGrid01');
   });
 
   it('ButtonGroup: nút đầu trống ⇒ nút hiện ra mang path của chính nó', () => {
@@ -203,7 +229,8 @@ describe('#136 — chỗ giữ khi trống, chỉ khi inlineEdit', () => {
     expect(html).toMatch(/<span data-vs-edit="items\.0\.icon" class="[^"]*size-8[^"]*border-dashed/);
   });
 
-  it.each(['FeatureGrid/FeatureGrid02', 'FeatureGrid/FeatureGrid03'])('%s: ảnh thẻ trống ⇒ không vẽ', (key) => {
-    expect(pathsIn(render(key, { items: [{ title: 'A' }] }))).toEqual(['items.0.title']);
+  it.each(['FeatureGrid/FeatureGrid02', 'FeatureGrid/FeatureGrid03'])('%s: ảnh thẻ trống ⇒ ô chọn ảnh, chỉ khi inlineEdit', (key) => {
+    expect(pathsIn(render(key, { items: [{ title: 'A' }] }))).toEqual(['items.0.image', 'items.0.title']);
+    expect(render(key, { items: [{ title: 'A' }] }, { editing: true })).not.toContain('data-vs-media-placeholder');
   });
 });

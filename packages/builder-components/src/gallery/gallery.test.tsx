@@ -50,6 +50,12 @@ describe.each(VARIANTS)('%s — khối rỗng (WEBSITE-007 #2, R1)', (_key, Comp
     expect(container.querySelector('[role="note"]')).toBeNull();
   });
 
+  it('item trống: editor vẽ ô giữ chỗ thay vì khung gợi ý', () => {
+    const { container } = renderWith(Component, { items: [{}] }, { editing: true });
+    expect(container.querySelectorAll('[data-vs-media-placeholder]')).toHaveLength(1);
+    expect(container.querySelector('[role="note"]')).toBeNull();
+  });
+
   it('item chỉ có chú thích vẫn hiện như cũ trên site', () => {
     const { container } = renderWith(Component, { items: [{ caption: 'Một' }] });
     expect(container.querySelector('figcaption')?.textContent).toBe('Một');

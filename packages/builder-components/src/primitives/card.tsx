@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useItemAttrs } from '../shared/editable';
 import { cx } from './cx';
 import { SURFACE_FRAME } from './surface-frame';
 
@@ -30,6 +31,8 @@ export interface CardProps {
   /** Đổ bóng khi trỏ/focus; không dùng cùng `interactive` (hai `transition` đè nhau). */
   elevate?: boolean;
   as?: 'div' | 'article' | 'li';
+  /** #136 — thẻ là mục thứ mấy (vị trí gốc) trong `items`. */
+  itemIndex?: number;
   children?: ReactNode;
 }
 
@@ -39,10 +42,13 @@ export function Card({
   interactive = false,
   elevate = false,
   as: Tag = 'div',
+  itemIndex,
   children,
 }: CardProps) {
+  const itemAttrs = useItemAttrs();
   return (
     <Tag
+      {...(itemIndex === undefined ? {} : itemAttrs(itemIndex))}
       className={cx(
         'flex flex-col gap-(--vs-stack-sm) bg-vs-surface',
         CARD_RECIPE,

@@ -4,7 +4,7 @@ import { useRenderContext } from '../context';
 import { BlockShell } from '../primitives';
 import { EditorOnlyShell, shellOf } from '../shared/block-frame';
 import { EmptyBlockHint } from '../shared/empty-block-hint';
-import { EditableText, useEditAttrs, useInlineEdit } from '../shared/editable';
+import { EditableText, useEditAttrs, useInlineEdit, useItemAttrs } from '../shared/editable';
 
 type TestimonialItem = NonNullable<TestimonialsProps['items']>[number];
 
@@ -64,6 +64,7 @@ export function TestimonialsBlock({ heading, items, large, ...props }: Testimoni
 }
 
 function TestimonialCard({ item, index, large }: { item: TestimonialItem; index: number; large: boolean }) {
+  const itemAttrs = useItemAttrs();
   const inline = useInlineEdit();
   const path = `items.${String(index)}`;
   const name = item.name?.trim();
@@ -77,7 +78,7 @@ function TestimonialCard({ item, index, large }: { item: TestimonialItem; index:
       };
 
   return (
-    <figure className={large ? 'text-center' : 'flex flex-col gap-4 border p-5'} style={cardStyle}>
+    <figure {...itemAttrs(index)} className={large ? 'text-center' : 'flex flex-col gap-4 border p-5'} style={cardStyle}>
       <blockquote className={`whitespace-pre-line ${large ? 'text-xl italic md:text-2xl' : ''}`.trim()}>
         {hasQuote(item) ? (
           <EditableText path={`${path}.quote`} value={item.quote} />

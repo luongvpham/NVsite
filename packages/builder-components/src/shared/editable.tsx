@@ -15,6 +15,15 @@ export function useEditAttrs(): (path?: string) => { 'data-vs-edit'?: string } {
   return (path) => (on && path ? { 'data-vs-edit': path } : {});
 }
 
+/**
+ * Gốc của MỘT mục trong danh sách: `{...itemAttrs(index)}` ⇒ `data-vs-item="items.2"` (vị trí gốc). Portal dựa vào đây để
+ * khoanh và xoá từng mục ngay trên trang.
+ */
+export function useItemAttrs(): (index: number) => { 'data-vs-item'?: string } {
+  const on = useInlineEdit();
+  return (index) => (on ? { 'data-vs-item': `items.${String(index)}` } : {});
+}
+
 export interface EditableTextProps {
   path?: string;
   value: string | undefined;

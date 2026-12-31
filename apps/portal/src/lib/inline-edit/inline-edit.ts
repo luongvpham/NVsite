@@ -86,6 +86,25 @@ export class InlineEdit {
     return this.emptied ? null : this.update(target, target.path, html);
   }
 
+  /** Thêm một mục vào cuối danh sách `name` của khối. Trả vị trí mục mới, hoặc lời từ chối của Engine. */
+  addItem(nodeId: string, name: string, item: unknown): number | string {
+    this.commit();
+    const index = this.items(nodeId, name).length;
+    return this.update({ nodeId }, [name, index], item) ?? index;
+  }
+
+  /** Bỏ một mục. `undefined` ở vị trí mảng = gỡ phần tử (`setIn` của Engine). */
+  removeItem(nodeId: string, name: string, index: number): string | null {
+    this.commit();
+    return this.update({ nodeId }, [name, index], undefined);
+  }
+
+  private items(nodeId: string, name: string): unknown[] {
+    const { tree } = this.editor.getState();
+    const value = tree && findNode(tree, nodeId)?.node.props?.[name];
+    return Array.isArray(value) ? value : [];
+  }
+
   /** Ghi nốt phần đang sửa và đóng mọi thứ. Gọi thừa không sao. */
   commit(): void {
     const { open } = this.state.getState();
