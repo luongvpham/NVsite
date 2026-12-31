@@ -415,7 +415,8 @@ describe('Website — trạng thái xuất bản', () => {
     expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeEnabled();
     fireEvent.click(await screen.findByRole('button', { name: 'Quay về bản này' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận quay về' }));
-    await waitFor(() => { expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeDisabled(); });
+    // Nút nằm sau dialog xác nhận ⇒ tìm cả phần tử đang bị ẩn khỏi cây trợ năng.
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Xuất bản', hidden: true })).toBeDisabled(); });
     release();
     await waitFor(() => { expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeEnabled(); });
   });

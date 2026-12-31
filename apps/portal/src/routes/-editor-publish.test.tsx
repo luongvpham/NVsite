@@ -80,15 +80,16 @@ function fakeBackend(opts: BackendOpts = {}) {
   return { log, reqs, puts, db };
 }
 
-const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối' });
+// `hidden: true`: dialog modal ẩn phần nền khỏi cây trợ năng, mà vài ca vẫn cần thao tác/đọc phần nền lúc dialog mở.
+const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối', hidden: true });
 const statusText = () => screen.getByTestId('autosave-status').textContent;
-const toolbar = () => screen.getByRole('toolbar', { name: 'Công cụ soạn trang' });
-const publishButton = () => within(toolbar()).getByRole('button', { name: 'Xuất bản' });
+const toolbar = () => screen.getByRole('toolbar', { name: 'Công cụ soạn trang', hidden: true });
+const publishButton = () => within(toolbar()).getByRole('button', { name: 'Xuất bản', hidden: true });
 const dialog = () => screen.findByRole('dialog', { name: 'Xuất bản website' });
 const elapse = (ms = 2100) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 function typeTitle(value: string) {
-  const [input] = within(panel()).getAllByRole('textbox');
+  const [input] = within(panel()).getAllByRole('textbox', { hidden: true });
   fireEvent.change(input as HTMLElement, { target: { value } });
 }
 
@@ -407,7 +408,7 @@ describe('Xuất bản từ editor (F5)', () => {
       fireEvent.click(publishButton());
       expect(publishButton()).toBeDisabled();
       fireEvent.keyDown(document, { key: 'z', ctrlKey: true });
-      expect(within(panel()).getAllByRole('textbox')[0]).toHaveValue('Không hoàn tác');
+      expect(within(panel()).getAllByRole('textbox', { hidden: true })[0]).toHaveValue('Không hoàn tác');
       await dialog();
     });
 

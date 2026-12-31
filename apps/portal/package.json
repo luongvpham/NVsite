@@ -24,6 +24,7 @@
     "@vsite/shared": "workspace:*",
     "@vsite/theme-engine": "workspace:*",
     "@vsite/ui": "workspace:*",
+    "lucide-react": "1.86.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.87.0",

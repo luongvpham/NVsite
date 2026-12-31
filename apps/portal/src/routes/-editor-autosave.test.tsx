@@ -36,12 +36,13 @@ const saved = (version: number, sanitized = false) => () =>
 const problem = (status: number, error_code: string, params?: unknown) => () =>
   HttpResponse.json({ status, error_code, title: error_code, params }, { status });
 
-const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối' });
+// `hidden: true`: dialog modal ẩn phần nền khỏi cây trợ năng, mà vài ca vẫn cần thao tác/đọc phần nền lúc dialog mở.
+const panel = () => screen.getByRole('complementary', { name: 'Thuộc tính khối', hidden: true });
 const statusText = () => screen.getByTestId('autosave-status').textContent;
 
 /** Sửa ô đầu tiên (Tiêu đề) của Hero đang chọn. */
 function typeTitle(value: string) {
-  const [input] = within(panel()).getAllByRole('textbox');
+  const [input] = within(panel()).getAllByRole('textbox', { hidden: true });
   fireEvent.change(input as HTMLElement, { target: { value } });
 }
 

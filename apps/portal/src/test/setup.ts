@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import '@vsite/ui/src/testing/jsdom-radix';
 import { configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './msw-server';

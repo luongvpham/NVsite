@@ -12,3 +12,34 @@
    có CSS tương ứng). */
 @source '../../../../packages/ui/src';
 @source '../../../../packages/builder-components/src';
+
+/*
+ * Màu, phông, bóng riêng của chrome Portal (WEBSITE-016, phương án A). Chỉ ghi đè ở đây — `colorTokens` của theme-engine
+ * dùng chung với apps/web nên không sửa ở đó. Khối trong canvas editor dùng biến `--vs-*` của shop, không ăn bảng này.
+ */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --color-canvas: #f5f7f7; /* nền sau các tấm trắng */
+  --color-background: #ffffff;
+  --color-foreground: #14211f;
+  --color-muted: #eef2f1;
+  --color-muted-foreground: #566461;
+  --color-border: #dfe5e4;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #e3f1ef; /* mục đang mở trong menu, vùng được chọn */
+  --color-accent-foreground: #0f5f59;
+  --color-destructive: #b91c1c;
+  --color-success: #14603a;
+  --color-success-soft: #dff3e6;
+  --color-warning: #7c4a03;
+  --color-warning-soft: #fdf0d5;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+  }
+}

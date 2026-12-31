@@ -224,8 +224,9 @@ describe('PublicationHistory — rollback', () => {
 
     const confirm = await screen.findByRole('button', { name: 'Đang quay về...' });
     expect(confirm).toBeDisabled();
-    expect(within(row(1)).getByRole('button', { name: 'Quay về bản này' })).toBeDisabled();
-    expect(within(row(2)).getByRole('button', { name: 'Quay về bản này' })).toBeDisabled();
+    // Danh sách nằm sau dialog (bị ẩn khỏi cây trợ năng) nhưng vẫn phải khoá thật.
+    expect(within(row(1)).getByRole('button', { name: 'Quay về bản này', hidden: true })).toBeDisabled();
+    expect(within(row(2)).getByRole('button', { name: 'Quay về bản này', hidden: true })).toBeDisabled();
     release();
     await waitFor(() => { expect(within(row(1)).getByRole('button', { name: 'Quay về bản này' })).toBeEnabled(); });
   });
