@@ -67,6 +67,7 @@
         "type": "LogoStrip",
         "variant": "LogoStrip01",
         "props": {
+          "imageSize": "large",
           "items": [
             {
               "name": "Suối Đá"

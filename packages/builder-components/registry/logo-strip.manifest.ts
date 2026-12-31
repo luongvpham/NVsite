@@ -2,29 +2,30 @@ import type { ComponentManifest } from '../meta/manifest-schema';
 import { shellProps } from '../meta/shell-props';
 
 /**
- * WEBSITE-013 — dải logo thương hiệu/đối tác. Spec: Docs/component-refs/trade-mark.md. Logo dùng preset `inside` (không cắt).
+ * WEBSITE-013 — dải logo hoặc banner. Spec: Docs/component-refs/trade-mark.md. Một ô ảnh cho cả hai `imageSize`: preset
+ * `inside` cỡ lớn (không cắt logo, đủ nét cho banner), đổi cỡ không phải tải lại ảnh.
  * `items` cố ý KHÔNG có `maxItems` (người duyệt 2026-12-31): thêm giới hạn về sau là đổi phá vỡ.
  */
 export default {
   type: 'LogoStrip',
   category: 'Content',
-  label: 'Dải logo',
-  description: 'Dùng để trưng logo thương hiệu, đối tác hoặc chứng nhận, mỗi logo có thể gắn liên kết. Không dùng để khoe ảnh không gian hay sản phẩm; hãy dùng Thư viện ảnh.',
+  label: 'Dải logo, banner',
+  description: 'Dùng để trưng logo thương hiệu, đối tác hoặc banner khuyến mãi, mỗi hình có thể gắn liên kết. Không dùng để khoe ảnh không gian hay sản phẩm; hãy dùng Thư viện ảnh.',
   icon: 'GalleryHorizontal',
   acceptsChildren: false,
   allowedChildTypes: null,
   allowedInPageKinds: ['Composable'],
   maxPerPage: null,
-  aiSummary: 'Dải logo: {{heading}}',
+  aiSummary: 'Dải logo, banner: {{heading}}',
   since: '1.0.0',
 
   variants: [
     {
       key: 'LogoStrip01',
-      label: 'Lưới logo trượt ngang',
-      description: 'Dùng khi muốn trưng nhiều logo thương hiệu, đối tác hoặc chứng nhận, mỗi logo bấm vào được, mà không chiếm nhiều chiều cao trang. Không dùng khi là ảnh chụp không gian hay sản phẩm cần xem rõ (chọn Thư viện ảnh).',
+      label: 'Dải hình trượt ngang',
+      description: 'Dùng khi muốn trưng nhiều logo hoặc vài banner khuyến mãi, mỗi hình bấm vào được, mà không chiếm nhiều chiều cao trang. Không dùng khi là ảnh chụp không gian hay sản phẩm cần xem rõ (chọn Thư viện ảnh).',
       preview: 'logo-strip/ls01.webp',
-      usesProps: ['heading', 'intro', 'items', 'rows', 'autoplay', 'background', 'paddingY', 'maxWidth'],
+      usesProps: ['heading', 'intro', 'items', 'imageSize', 'rows', 'autoplay', 'background', 'paddingY', 'maxWidth'],
       requiresProps: ['items'],
       since: '1.0.0',
     },
@@ -64,7 +65,8 @@ export default {
         image: {
           kind: 'image',
           label: 'Logo',
-          preset: '320x96,inside',
+          preset: '1200x1200,inside',
+          help: 'Banner lớn: nên dùng ảnh ngang 3:1, từ 1200×400',
           group: '_',
           order: 1,
           editableInSystemPage: false,
@@ -91,6 +93,19 @@ export default {
         },
       },
     },
+    imageSize: {
+      kind: 'select',
+      label: 'Cỡ hình',
+      default: 'logo',
+      options: [
+        { value: 'logo', label: 'Logo nhỏ' },
+        { value: 'large', label: 'Banner lớn' },
+      ],
+      group: 'Hiển thị',
+      order: 1,
+      editableInSystemPage: false,
+      since: '1.0.0',
+    },
     rows: {
       kind: 'select',
       label: 'Số hàng',
@@ -100,7 +115,7 @@ export default {
         { value: '2', label: '2 hàng' },
       ],
       group: 'Hiển thị',
-      order: 1,
+      order: 2,
       editableInSystemPage: false,
       since: '1.0.0',
     },
@@ -109,7 +124,7 @@ export default {
       label: 'Tự trượt',
       default: false,
       group: 'Hiển thị',
-      order: 2,
+      order: 3,
       editableInSystemPage: false,
       since: '1.0.0',
     },

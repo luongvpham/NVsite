@@ -24,6 +24,13 @@ const LOGOS: Item[] = [
   logo('template/icon/488', 'Chứng nhận'),
   logo('logo/la-sen', 'Lá Sen'),
 ];
+/** Banner 3:1 tự dựng từ nền trong apps/image_template, chữ do vsite tự viết. */
+const BANNERS: Item[] = [
+  logo('banner/khai-truong', 'Khai trương chi nhánh mới'),
+  logo('banner/uu-dai-thang', 'Ưu đãi tháng này'),
+  logo('banner/the-thanh-vien', 'Thẻ thành viên'),
+  logo('banner/dat-lich', 'Đặt lịch trước'),
+];
 const repeat = (n: number): Item[] => Array.from({ length: n }, (_, i) => LOGOS[i % LOGOS.length] as Item);
 
 /** Dữ liệu mẫu (#126) — test + `apps/lab` cùng đọc qua `src/fixtures.ts`. */
@@ -31,6 +38,7 @@ export const logoStripFixtures = {
   default: {
     heading: 'Thương hiệu đồng hành',
     intro: 'Những nhãn hàng chúng tôi <strong>chọn dùng</strong> mỗi ngày.',
+    imageSize: 'logo',
     rows: '2',
     autoplay: false,
     items: repeat(16),
@@ -53,5 +61,13 @@ export const logoStripFixtures = {
     ],
   },
   many: { heading: 'Bốn mươi thương hiệu', rows: '2', items: repeat(40) },
+  large: { heading: 'Ưu đãi đang diễn ra', imageSize: 'large', items: BANNERS },
+  largeTwoRows: { heading: 'Ưu đãi đang diễn ra', imageSize: 'large', rows: '2', items: [...BANNERS, ...BANNERS.slice(0, 3)] },
+  largeSingle: { imageSize: 'large', items: BANNERS.slice(0, 1) },
+  largeNoImage: {
+    heading: 'Banner chưa có ảnh',
+    imageSize: 'large',
+    items: [{ name: 'Tuần lễ vàng Ở Ặ Ỷ' }, {}, BANNERS[1]] as Item[],
+  },
   empty: { heading: 'Không có logo', items: [] },
 } satisfies Fixtures<LogoStripProps>;

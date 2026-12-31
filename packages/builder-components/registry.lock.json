@@ -504,7 +504,7 @@
         "itemProps": {
           "image": {
             "kind": "image",
-            "preset": "320x96,inside"
+            "preset": "1200x1200,inside"
           },
           "name": {
             "kind": "text",
@@ -520,6 +520,13 @@
             ]
           }
         }
+      },
+      "imageSize": {
+        "kind": "select",
+        "options": [
+          "logo",
+          "large"
+        ]
       },
       "rows": {
         "kind": "select",

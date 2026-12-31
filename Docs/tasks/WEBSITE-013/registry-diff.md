@@ -53,3 +53,21 @@ Mọi prop `editableInSystemPage: false`, `since: '1.0.0'`.
 
 Danh sách viết tay đã thêm `LogoStrip`: `src/manifests.ts`, `src/fixtures.ts`, `meta/shell-props.test.ts`, `tests/manifests.test.ts`,
 `tests/op-rules.test.ts`, `tests/public-exports.test.ts`, `tests/schema-equivalence.test.ts`, và phía BE `PropsSchemaEquivalenceTests.cs`.
+
+## Đề xuất bổ sung: cỡ hình lớn (đã sinh)
+
+> 2026-12-31, người duyệt qua chat. `registry.lock.json`: thêm `imageSize` (`logo`, `large`), đổi preset `items[].image`; khớp đề xuất.
+> `check-additive` cảnh báo đúng một dòng về preset, như dự kiến.
+
+| Mục | Đang có | Đề xuất |
+|---|---|---|
+| `imageSize` | — | `select`, nhãn "Cỡ hình": `'logo'` "Logo nhỏ", `'large'` "Banner lớn"; `default: 'logo'`; nhóm Hiển thị, đứng đầu (`rows`, `autoplay` lùi một bậc) |
+| `items[].image.preset` | `320x96,inside` | `1200x1200,inside`, thêm `help` về tỉ lệ 3:1 |
+| `usesProps` của `LogoStrip01` | 8 prop | thêm `imageSize`; `requiresProps` giữ nguyên |
+| `label` của type | Dải logo | Dải logo, banner |
+| `description` của type | logo, đối tác, chứng nhận | "Dùng để trưng logo thương hiệu, đối tác hoặc banner khuyến mãi, mỗi hình có thể gắn liên kết. Không dùng để khoe ảnh không gian hay sản phẩm; hãy dùng Thư viện ảnh." |
+| `label`, `description` của `LogoStrip01` | Lưới logo trượt ngang | "Dải hình trượt ngang" · "Dùng khi muốn trưng nhiều logo hoặc vài banner khuyến mãi, mỗi hình bấm vào được, mà không chiếm nhiều chiều cao trang. Không dùng khi là ảnh chụp không gian hay sản phẩm cần xem rõ (chọn Thư viện ảnh)." |
+
+- **Chỉ thêm:** một prop mới, tuỳ chọn; không xoá prop, kind, option.
+- **Ngoại lệ:** đổi preset. `check-additive` chỉ cảnh báo, không chặn. Chấp nhận được vì `LogoStrip` mới ở nhánh này, chưa push, chưa website nào dùng. Sau khi phát hành thì không nên đổi nữa.
+- Không thêm PropKind, không thêm preset, không chạm OpenAPI.

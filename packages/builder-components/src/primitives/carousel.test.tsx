@@ -113,6 +113,17 @@ it('mũi tên nhô ra mép ngoài; khối lồng (không có lề bên) thì n�
   expect(btn('Xem tiếp')).toHaveClass('right-1');
 });
 
+it('ô có khe: một màn = số ô trọn vẹn, tính cả khe', () => {
+  // Khung 350 = 2 ô 169 + khe 12 ⇒ bước 181, một màn 362.
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(169);
+  vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+    return Array.from(this.parentElement?.children ?? []).indexOf(this) * 181;
+  });
+  show({ slide: 'half' });
+  fireEvent.click(btn('Xem tiếp') as HTMLElement);
+  expect(left()).toBe(362);
+});
+
 describe('Carousel tự chạy', () => {
   it('mặc định tắt', () => {
     show();

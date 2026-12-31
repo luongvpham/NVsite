@@ -11,6 +11,7 @@ const FRAME =
 const RATIO = {
   '16/9': `relative aspect-16/9 ${FRAME}`,
   '4/3': `relative aspect-4/3 ${FRAME}`,
+  '3/1': `relative aspect-3/1 ${FRAME}`,
   '1/1': `relative aspect-square ${FRAME}`,
   '3/4': `relative aspect-3/4 ${FRAME}`,
   /** Tỉ lệ gốc của ảnh (preset `inside`): khung ôm ảnh, không cắt. */

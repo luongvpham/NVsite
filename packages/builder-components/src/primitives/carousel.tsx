@@ -13,10 +13,14 @@ import { cx } from './cx';
 import { useShellDepth } from './shell-context';
 import { SURFACE_FRAME } from './surface-frame';
 
-/** Bề rộng ô theo bề rộng KHỐI (container query, invariant 13). `tile`: phần lẻ để cột cuối lộ một phần, báo còn nữa. */
+/**
+ * Bề rộng ô theo bề rộng KHỐI (container query, invariant 13). Phần lẻ để cột cuối lộ một phần, báo còn nữa.
+ * `tile`: ô nhỏ sát nhau (logo). `half`: 2 ô vừa khít, có khe (banner); khối hẹp ⇒ 1 ô và lộ ô kế.
+ */
 const SLIDE = {
   full: 'auto-cols-[100%]',
   tile: 'auto-cols-[calc(100%/2.3)] @xl:auto-cols-[calc(100%/4.3)] @3xl:auto-cols-[calc(100%/5.3)] @5xl:auto-cols-[calc(100%/6.5)]',
+  half: 'gap-(--vs-stack-sm) auto-cols-[calc(100%/1.12)] @3xl:auto-cols-[calc((100%-var(--vs-stack-sm))/2)]',
 } as const;
 
 const AUTOPLAY_MS = 4000;
@@ -46,8 +50,15 @@ interface Nav {
 function metrics(track: HTMLElement): { max: number; page: number } {
   const view = track.clientWidth;
   const first = track.firstElementChild as HTMLElement | null;
-  const step = first?.offsetWidth || view || 1;
-  return { max: track.scrollWidth - view, page: Math.max(1, Math.floor(view / step)) * step };
+  const width = first?.offsetWidth || view || 1;
+  // Đầu cột kế: bước = bề rộng ô + khe. 2 hàng thì ô thứ hai cùng cột nên phải tìm.
+  const nextColumn = Array.from(track.children, (el) => (el as HTMLElement).offsetLeft).find(
+    (left) => left > (first?.offsetLeft ?? 0),
+  );
+  const step = nextColumn === undefined ? width : nextColumn - (first?.offsetLeft ?? 0);
+  // Cột cuối trong khung không cần khe theo sau.
+  const columns = Math.max(1, Math.floor((view + step - width) / step));
+  return { max: track.scrollWidth - view, page: columns * step };
 }
 
 /** `null` = mọi ô đã nằm trong khung (dung sai 2px cho viền). */

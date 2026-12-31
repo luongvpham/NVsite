@@ -27,3 +27,11 @@ Mới làm 1 trong 6 khối của WEBSITE-013.
 - **Cổng mắt** chờ người (phần 3 của phiếu).
 - Logo tối trên theme tối khó thấy (giới hạn đã ghi trong Spec).
 - Cổng mắt S1 của WEBSITE-011 chưa "đạt": đổi cách làm phong cách thì xem lại khối này.
+
+## 2026-12-31 — "Cỡ hình": logo nhỏ / banner lớn
+
+- Prop mới `imageSize` (`logo` mặc định, `large`). Banner: khung 3:1, ảnh phủ kín, 2 banner khi khối từ 48rem, hẹp hơn thì 1 và lộ banner kế.
+- Preset ảnh `320x96,inside` → `1200x1200,inside`, đổi trước khi khối phát hành. Một ô ảnh dùng cho cả hai cỡ; ảnh logo nặng hơn.
+- Tên khối thành "Dải logo, banner". `Carousel` thêm `slide="half"` và tính khe; `Media` thêm `ratio="3/1"`.
+- Kiểm chứng: `builder-components` 1440 test, `builder-renderer` 53, `builder-core` 141, `lab` 71, `web` 282, `portal` 466; BE 186 + 139. Lab 78 + 26 ảnh,
+  0 ô lỗi. Chromium: mũi tên tới và lui đúng ở 1440 và 375.

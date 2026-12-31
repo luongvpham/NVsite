@@ -89,6 +89,29 @@ describe('LogoStrip01', () => {
     expect(getByRole('note').textContent).toBe(HINT);
   });
 
+  it.each([undefined, 'logo'] as const)('imageSize=%s ⇒ dáng logo', (imageSize) => {
+    const { getAllByRole } = show({ imageSize, items: fx.few.items });
+    expect(getAllByRole('img')[0]).toHaveClass('object-contain');
+  });
+
+  it('imageSize=large ⇒ khung 3:1, ảnh phủ kín, cùng preset, vẫn là liên kết', () => {
+    const { getByRole } = show(fx.large);
+    const image = within(getByRole('link', { name: 'Ưu đãi tháng này' })).getByRole('img');
+    expect(image).toHaveClass('object-cover');
+    expect(image.parentElement).toHaveClass('aspect-3/1');
+    expect(image).toHaveAttribute('src', `/img/banner/uu-dai-thang?${manifest.props.items.itemProps.image.preset}`);
+  });
+
+  it('large thiếu ảnh: có tên ⇒ chữ trong khung 3:1; không tên ⇒ site bỏ, editor giữ ô 3:1', () => {
+    const site = show(fx.largeNoImage);
+    expect(site.getAllByRole('group')).toHaveLength(2);
+    expect(site.getByText('Tuần lễ vàng Ở Ặ Ỷ').closest('.aspect-3\\/1')).not.toBeNull();
+    site.unmount();
+    const editor = show(fx.largeNoImage, true);
+    expect(editor.getAllByRole('group')).toHaveLength(3);
+    expect(editor.container.querySelector('[data-vs-media-placeholder]')).toHaveClass('aspect-3/1');
+  });
+
   it('số logo không giới hạn (Spec: không `maxItems`)', () => {
     const items = Array.from({ length: 300 }, () => ({ name: 'A' }));
     expect(logoStripPropsSchema.safeParse({ items }).success).toBe(true);

@@ -27,6 +27,37 @@
 - **`description`** (#122): "Dùng khi muốn trưng nhiều logo thương hiệu, đối tác hoặc chứng nhận, mỗi logo bấm vào được, mà không chiếm nhiều chiều cao trang. Không dùng khi là ảnh chụp không gian hay sản phẩm cần xem rõ (chọn Thư viện ảnh)."
 - **`usesProps`:** `heading`, `intro`, `items`, `rows`, `autoplay`, `background`, `paddingY`, `maxWidth` · **`requiresProps`:** `items`
 
+### Bổ sung: cỡ hình lớn (2026-12-31)
+
+Người yêu cầu qua chat: "đảm bảo component vừa build cũng support được dạng này. Cấu trúc y chang nhưng size image lớn hơn".
+Tham chiếu: `D:\WorkSpace\vsite-ref\trade-mark\big-size-desktop.jpg`. Mục này thắng khi khác với các mục còn lại của phần 2.
+
+**Nhìn thấy trong ảnh:** 2 banner nằm ngang (khoảng 3:1) lấp đầy bề rộng, bo góc, cách nhau một khe nhỏ, không viền, không đệm, mũi tên hai bên.
+
+**Vì sao bản hiện tại không ra được:** ô cao cố định, có đệm và viền, luôn hơn 6 cột; ảnh tải lên chỉ lưu tối đa 320×96 nên phóng to sẽ mờ.
+
+**Đổi gì** (vẫn là `LogoStrip01`, không thêm biến thể vì cấu trúc và dữ liệu giữ nguyên):
+
+| Prop | Đổi |
+|---|---|
+| `imageSize` "Cỡ hình" (mới, `select`) | `logo` = Logo nhỏ (mặc định, dáng đang có) · `large` = Banner lớn |
+| `items[].image` | preset `320x96,inside` → `1200x1200,inside` (có sẵn, giữ tỉ lệ), để một ô ảnh dùng cho cả hai cỡ, đổi cỡ không phải tải lại. Thêm gợi ý: "Banner lớn: nên dùng ảnh ngang 3:1, từ 1200×400" |
+
+Đổi preset lúc này an toàn vì khối chưa phát hành. Đánh đổi: ảnh logo nặng hơn trước; ảnh ngoài khung vẫn tải lười.
+
+**Dáng `large`:**
+- Khối rộng từ 48rem: đúng 2 banner. Hẹp hơn: 1 banner và lộ một phần banner kế.
+- Khung 3:1, ảnh phủ kín, bo góc theo theme, có khe giữa các banner, không viền, không đệm. Ảnh khác tỉ lệ 3:1 bị cắt mép.
+- Chỉ có tên ⇒ tên nằm giữa khung nền `surface`. Editor thiếu cả ảnh lẫn tên ⇒ ô giữ chỗ 3:1.
+- Số hàng, liên kết, mũi tên, phím, tự trượt, giảm chuyển động: như dáng logo. Primitive `Carousel` thêm bề rộng ô và khe.
+- Không lấy nút "×" trên banner của ảnh tham chiếu. Nền màu phía sau dùng ô "Màu nền" có sẵn.
+
+**Tên và mô tả:** "Dải logo" → "Dải logo, banner"; `description` nói thêm trường hợp banner khuyến mãi.
+
+**Fixture thêm:** `large`, `largeTwoRows`, `largeSingle`, `largeNoImage`; ảnh banner từ kho ảnh mẫu, không lấy ảnh tham chiếu.
+
+**Ảnh hưởng:** dáng logo không đổi bố cục; không đổi OpenAPI, không đổi code backend.
+
 ### Khác biến thể đã có ở đâu
 - Gần nhất: [`Gallery02`](../../packages/builder-components/src/gallery/Gallery02.tsx#L17), băng ảnh cuộn ngang. Ảnh của Thư viện ảnh bị [cắt vuông](../../packages/builder-components/registry/gallery.manifest.ts#L68) nên logo nằm ngang mất chữ; ảnh không có liên kết; chỉ 1 hàng, không mũi tên, không tự chạy. Đổi cỡ cắt của ô ảnh đã phát hành sẽ ảnh hưởng website đang chạy.
 - [Lưới điểm nổi bật](../../packages/builder-components/registry/feature-grid.manifest.ts#L90): có liên kết nhưng ảnh cắt 4:3 và là lưới đứng yên.
@@ -106,5 +137,5 @@
 Thay `CHƯA DUYỆT` bằng `đạt · {YYYY-MM-DD}` hoặc `sửa: {ghi chú} · {YYYY-MM-DD}`. Duyệt qua chat thì agent chép nguyên văn lời bạn vào đây.
 Spec đổi sau khi đạt ⇒ dòng Spec quay về `CHƯA DUYỆT`.
 
-- **Spec:** đạt · 2026-12-31 (qua chat: "ok. duyệt")
+- **Spec:** đạt · 2026-12-31 (qua chat: "ok. duyệt"; phần "Bổ sung: cỡ hình lớn" qua chat: "ok duyệt")
 - **Cổng mắt (bước 6):** CHƯA DUYỆT
