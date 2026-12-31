@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import {
   Inspector,
-  componentManifests,
-  opRules,
-  propertyPanel,
   type BindingOptions,
   type ImagePickerValue,
   type PropertyPanelField,
@@ -12,13 +9,9 @@ import {
 import { PageKind, findNode, type EditorStore, type PropPathSegment } from '@vsite/builder-core';
 import type { NodeErrors } from '../../lib/autosave/map-tree-errors';
 import { blockLabel } from '../../lib/block-label';
+import { isPropEditable, propFields, usedProps } from '../../lib/prop-fields';
 import { ImagePickerControl } from '../media/image-picker-control';
-
-const propertyPanels = propertyPanel as Record<string, PropertyPanelField[]>;
-/** `usesProps` theo `type` → `variant` (manifest). Inspector chỉ hiện prop cấp đầu của variant đang chọn (R5, G5). */
-const usesPropsByVariant = new Map(
-  componentManifests.map((m) => [m.type, new Map(m.variants.map((v) => [v.key, new Set<string>(v.usesProps)]))]),
-);
+import type { MediaTools } from './inline-editors';
 
 /**
  * Lọc field cấp đầu theo `usesProps` của variant (WEBSITE-009 F5). Chỉ ẩn ở Inspector, không xoá prop khỏi dữ liệu:
@@ -29,34 +22,25 @@ const usesPropsByVariant = new Map(
 function fieldsForVariant(
   type: string,
   variant: string | undefined,
-  fields: PropertyPanelField[],
+  fields: readonly PropertyPanelField[],
   invalidPaths: readonly (readonly PropPathSegment[])[] = [],
 ): PropertyPanelField[] {
-  const uses = variant === undefined ? undefined : usesPropsByVariant.get(type)?.get(variant);
-  if (!uses) return fields;
+  const uses = usedProps(type, variant);
+  if (!uses) return [...fields];
   const invalidTopLevel = new Set(invalidPaths.map((path) => path[0]));
   return fields.filter((field) => uses.has(field.name) || invalidTopLevel.has(field.name));
 }
 
-const placementRules = opRules as unknown as Record<
-  string,
-  { editableInSystemPageProps: readonly string[] }
->;
-
 /** Tab "Thuộc tính": mọi prop của khối đang chọn. Lên/Xuống/Xoá nằm ở thanh nổi trên canvas (`canvas-overlay.tsx`). */
 export function InspectorPanel({
   store,
-  shopId,
-  mediaMap,
+  media,
   bindingOptions,
-  onAssetResolved,
   nodeErrors,
 }: {
   store: EditorStore;
-  shopId: string;
+  media: MediaTools;
   bindingOptions: BindingOptions;
-  mediaMap: Parameters<typeof ImagePickerControl>[0]['mediaMap'];
-  onAssetResolved: Parameters<typeof ImagePickerControl>[0]['onAssetResolved'];
   /** Lỗi 422 theo node (R5: có thể trỏ node không còn — lúc đó không có mục ở đây). */
   nodeErrors: ReadonlyMap<string, NodeErrors> | undefined;
 }) {
@@ -79,10 +63,7 @@ export function InspectorPanel({
 
   const label = blockLabel(node.type, node.variant);
   const thisNodeErrors = nodeErrors?.get(node.id);
-  const fields = fieldsForVariant(node.type, node.variant, propertyPanels[node.type] ?? [], thisNodeErrors?.propPaths);
-  const editableOnSystem = Object.hasOwn(placementRules, node.type)
-    ? (placementRules[node.type]?.editableInSystemPageProps ?? [])
-    : [];
+  const fields = fieldsForVariant(node.type, node.variant, propFields(node.type), thisNodeErrors?.propPaths);
 
   const handleChange = (path: PropPathSegment[], value: unknown) => {
     const result = store.getState().dispatch({ type: 'update', nodeId: node.id, path, value });
@@ -123,7 +104,7 @@ export function InspectorPanel({
           bindingOptions={bindingOptions}
           invalidPaths={thisNodeErrors?.propPaths}
           isFieldDisabled={(field) =>
-            pageKind === PageKind.System && !editableOnSystem.includes(field.name)
+            !isPropEditable(node.type, field.name, pageKind)
           }
           renderMediaPicker={({
             field,
@@ -134,14 +115,7 @@ export function InspectorPanel({
             value: ImagePickerValue;
             onChange: (value: ImagePickerValue) => void;
           }) => (
-            <ImagePickerControl
-              shopId={shopId}
-              preset={field.preset ?? ''}
-              value={value}
-              onChange={onChange}
-              mediaMap={mediaMap}
-              onAssetResolved={onAssetResolved}
-            />
+            <ImagePickerControl {...media} preset={field.preset ?? ''} value={value} onChange={onChange} />
           )}
         />
       )}

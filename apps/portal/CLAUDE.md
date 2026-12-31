@@ -76,6 +76,16 @@ contracts/openapi/*.json  ──pnpm gen:api (Orval)──→  packages/api-sdk/
 - Màu và phông của Portal ở `src/styles/app.css` (`@theme`), không sửa `packages/theme-engine/src/tokens.ts` (dùng chung `apps/web`).
   Nút, thẻ, menu, popover, dialog lấy từ `@vsite/ui`; không import `radix-ui` thẳng vào portal (#138).
 
+## Editor và sửa trực tiếp trên trang (WEBSITE-016)
+
+- `editor-shell.tsx` giữ trạng thái phiên; canvas là `builder-renderer` thật; mọi công cụ vẽ ở `canvas-overlay.tsx`, **ngoài** cây render để không
+  thừa hưởng phông/màu của shop. Đừng đặt nút hay nhãn của Portal vào trong khối.
+- Sửa tại chỗ đi qua `InlineEdit` (`src/lib/inline-edit/`): khối khai chỗ sửa bằng `data-vs-edit` (#136, luật 15 ở `packages/builder-components/CLAUDE.md`),
+  loại control lấy từ `propertyPanel`. Khối mới khai đúng là sửa được ngay, **không** viết code riêng theo loại khối ở portal.
+- Code nào cần cây mới nhất (xuất bản, xem trước, rời trang) phải gọi `inlineEdit.commit()` trước — chữ đang gõ chưa nằm trong cây.
+- Không `dispatch` khi đang gõ chữ thường: React vẽ lại sẽ làm nhảy con trỏ.
+- **Máy giữ:** `-editor-layout`, `-editor-inline`, `src/lib/inline-edit/*.test.ts`. Con trỏ, focus và Lexical thì jsdom không kiểm được — mở trình duyệt thật.
+
 ## Quy ước
 
 - TypeScript **strict**. Enum dùng `const object + union type`, không dùng `enum` của TS (#19).

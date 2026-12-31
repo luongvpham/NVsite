@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { componentManifests } from '@vsite/builder-components';
+import { friendlyDescription } from '../lib/block-label';
 import { useSessionStore } from '../stores/session-store';
 import {
   canvasNodeIds,
@@ -48,8 +49,9 @@ describe('Palette + thêm khối (F7)', () => {
     for (const manifest of componentManifests.filter((m) => (m.allowedInPageKinds as readonly string[]).includes('Composable'))) {
       for (const variant of manifest.variants) {
         const button = addButton(`${manifest.label} — ${variant.label}`);
-        expect(button).toHaveAccessibleDescription(variant.description);
-        expect(within(palette()).getByText(variant.description)).toBeVisible();
+        const description = friendlyDescription(manifest.type, variant.description);
+        expect(button).toHaveAccessibleDescription(description);
+        expect(within(palette()).getByText(description)).toBeVisible();
       }
     }
   });
@@ -278,7 +280,7 @@ describe('Xoá khối (F7)', () => {
     expect(nodeEl(id as string)).not.toHaveAttribute('data-selected');
 
     const hint = within(nodeEl(id as string)).getByRole('note');
-    expect(hint).toHaveTextContent(`${label} — thêm nội dung ở bảng bên phải`);
+    expect(hint).toHaveTextContent(`${label} — bấm Cài đặt để thêm nội dung`);
     fireEvent.click(hint);
     expect(nodeEl(id as string)).toHaveAttribute('data-selected', 'true');
 

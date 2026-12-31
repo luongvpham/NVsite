@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { themeColorKeys } from '@vsite/theme-engine';
+import { isSafeLinkUrl } from '../link-url';
 import { setAtPath, type PathSegment } from './path-utils';
 import { BindingBuilder, type BindingOptions } from './BindingBuilder';
 import { IconPicker } from './IconPicker';
@@ -7,7 +8,8 @@ import type { PropertyPanelField } from './types';
 
 export type { BindingOptions } from './BindingBuilder';
 
-const RichTextEditor = lazy(() => import('../rich-text-editor/RichTextEditor'));
+/** Bản tải lười dùng chung với chỗ sửa trực tiếp trên trang (apps/portal) — cách DUY NHẤT để lấy trình soạn Lexical. */
+export const RichTextEditor = lazy(() => import('../rich-text-editor/RichTextEditor'));
 
 /**
  * Bước 2 (§10): chứng minh property-panel.ts đủ metadata để sinh form dùng được. Control cho
@@ -312,24 +314,8 @@ function FieldControl({
         />
       );
 
-    case 'link-picker': {
-      // STUB đơn giản — chỉ hỗ trợ 'external' (đủ để test pipeline). page/systemPage/productCategory
-      // cần Page/Product tồn tại (Bước 5+).
-      const linkValue = (value as { kind?: string; url?: string } | undefined) ?? {};
-      return (
-        <div>
-          {label}
-          <input
-            className="mt-1 w-full rounded border border-border px-2 py-1"
-            placeholder="https://..."
-            value={linkValue.kind === 'external' ? (linkValue.url ?? '') : ''}
-            onChange={(e) => {
-              onChange({ kind: 'external', url: e.target.value });
-            }}
-          />
-        </div>
-      );
-    }
+    case 'link-picker':
+      return <LinkInput label={field.label} labelNode={label} value={value} onChange={onChange} />;
 
     case 'repeater': {
       const items: unknown[] = Array.isArray(value) ? value : [];
@@ -448,4 +434,62 @@ function FieldControl({
     default:
       return null;
   }
+}
+
+/**
+ * Ô đường dẫn. Mới hỗ trợ `external`; `page`/`systemPage`/`anchor` chỉ báo là đang có, gõ đường dẫn thì thay.
+ * Giữ chữ đang gõ ở đây chứ không đọc thẳng từ cây: Engine từ chối link chưa đủ (`h`, `https`), đọc từ cây thì không gõ
+ * tay được chữ nào. Chỉ gửi khi link dùng được hoặc ô trống (= bỏ liên kết).
+ */
+function LinkInput({
+  label,
+  labelNode,
+  value,
+  onChange,
+}: {
+  label: string;
+  labelNode: ReactNode;
+  value: unknown;
+  onChange: (value: unknown) => void;
+}) {
+  const link = (value as { kind?: string; url?: string } | undefined) ?? {};
+  const saved = link.kind === 'external' ? (link.url ?? '') : '';
+  const [draft, setDraft] = useState({ text: saved, saved });
+  // Giá trị đổi từ bên ngoài (hoàn tác, đổi chỗ item) ⇒ bỏ chữ đang gõ.
+  if (draft.saved !== saved) setDraft({ text: saved, saved });
+
+  const text = draft.text.trim();
+  const unusable = text !== '' && !isSafeLinkUrl(text);
+  const internal = link.kind !== undefined && link.kind !== 'external' && text === '';
+
+  return (
+    <div>
+      {labelNode}
+      <input
+        aria-label={label}
+        aria-invalid={unusable || undefined}
+        className="mt-1 w-full rounded border border-border px-2 py-1"
+        placeholder="https://..."
+        value={draft.text}
+        onChange={(e) => {
+          const next = e.target.value.trim();
+          const usable = isSafeLinkUrl(next);
+          // `saved` mới = giá trị sắp gửi, để lần render sau không coi là "đổi từ bên ngoài".
+          setDraft({ text: e.target.value, saved: usable ? next : next === '' ? '' : saved });
+          if (usable) onChange({ kind: 'external', url: next });
+          else if (next === '') onChange(undefined);
+        }}
+      />
+      {unusable && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Chưa dùng được: cần bắt đầu bằng https://, tel:, mailto:, / hoặc #.
+        </p>
+      )}
+      {internal && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Đang trỏ tới một trang hoặc mục trong website. Nhập đường dẫn để thay.
+        </p>
+      )}
+    </div>
+  );
 }

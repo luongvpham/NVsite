@@ -43,3 +43,31 @@
     color: var(--color-foreground);
   }
 }
+
+/*
+ * Chỗ sửa trực tiếp trên trang đang dựng (#136). Ở đây chứ không ở component: `data-vs-edit` chỉ có trong editor, và viền là
+ * của Portal chứ không phải của trang. `outline` không đẩy bố cục.
+ */
+@layer components {
+  [data-canvas-surface] [data-vs-edit] {
+    cursor: text;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  /* Ảnh, icon, nút: bấm để thay chứ không gõ. */
+  [data-canvas-surface] :is(img, svg, a, div:not([data-vs-prose]), span:empty:not([data-vs-placeholder]))[data-vs-edit] {
+    cursor: pointer;
+  }
+  /* Ô icon còn trống: luôn thấy viền, không thì không biết có chỗ để bấm. */
+  [data-canvas-surface] span:empty:not([data-vs-placeholder])[data-vs-edit] {
+    outline: 1px dashed color-mix(in srgb, var(--color-primary) 50%, transparent);
+  }
+  [data-canvas-surface] [data-vs-edit]:hover {
+    outline: 2px dashed color-mix(in srgb, var(--color-primary) 65%, transparent);
+  }
+  [data-canvas-surface] [data-vs-edit][contenteditable],
+  [data-inline-host] {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}

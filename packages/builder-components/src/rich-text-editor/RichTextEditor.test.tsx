@@ -273,3 +273,24 @@ describe('RichTextEditor — giới hạn độ dài', () => {
     await waitFor(() => { expect(screen.getByTestId('richtext-count')).toHaveClass('text-destructive'); });
   });
 });
+
+describe('RichTextEditor — sửa ngay trên trang (`inline`)', () => {
+  it('thanh định dạng ở nơi được chỉ, vùng soạn mang class của chữ gốc, báo sẵn sàng khi đã có nội dung', async () => {
+    const toolbarContainer = document.createElement('div');
+    document.body.append(toolbarContainer);
+    const onReady = vi.fn((root: HTMLElement) => root.textContent);
+    const { editable } = await setup({
+      profile: 'inline',
+      value: 'Chữ <strong>đậm</strong>',
+      maxLength: 5,
+      inline: { contentClassName: 'text-vs-body', toolbarContainer, onReady },
+    });
+
+    expect(toolbarContainer.contains(toolbar())).toBe(true);
+    expect(editable).toHaveClass('text-vs-body');
+    expect(onReady).toHaveReturnedWith('Chữ đậm');
+    // Bộ đếm chỉ hiện khi quá dài, cạnh thanh định dạng — không đẩy bố cục trang.
+    expect(toolbarContainer.contains(screen.getByTestId('richtext-count'))).toBe(true);
+    toolbarContainer.remove();
+  });
+});

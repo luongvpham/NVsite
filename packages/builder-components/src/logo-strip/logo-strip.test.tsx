@@ -7,7 +7,7 @@ import { RenderContextProvider } from '../context';
 import { logoStripFixtures as fx } from './logo-strip.fixtures';
 import LogoStrip01 from './LogoStrip01';
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 const show = (props: LogoStripProps, editing = false) =>
   render(

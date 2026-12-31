@@ -1,58 +1,30 @@
-import { useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { ArrowDown, ArrowUp, CornerLeftUp, GripVertical, Plus, Settings2, Trash2 } from 'lucide-react';
 import { useStore } from 'zustand';
 import { Tooltip, cn } from '@vsite/ui';
 import { PageKind, ROOT_ID, findNode, type EditorStore } from '@vsite/builder-core';
+import { useElementBox, type ElementBox } from '../../hooks/use-element-box';
 import type { AddTarget } from '../../lib/add-target';
 import { blockLabel } from '../../lib/block-label';
 import type { DragSource } from '../../lib/drop-operation';
+import type { InlineEdit } from '../../lib/inline-edit/inline-edit';
+import { isPropEditable, propFields, usedProps } from '../../lib/prop-fields';
 import { siblingMove } from '../../lib/sibling-move';
 import { useIsDragging } from './editor-dnd';
+import { ImageButton, InlineEditors, type MediaTools } from './inline-editors';
 
 /** Khoảng chừa phía trên khối cho thanh nổi. */
 const BAR_SPACE = 44;
 
-interface Box {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  surfaceWidth: number;
-}
-
-/** Vị trí một khối so với `surface`, đo lại khi cây đổi hoặc khi bất cứ thứ gì trong trang đổi cỡ (ảnh tải xong, đổi phông…). */
-function useNodeBox(surface: RefObject<HTMLElement | null>, nodeId: string | null, tree: unknown): Box | null {
-  const [box, setBox] = useState<Box | null>(null);
-
-  useLayoutEffect(() => {
-    const root = surface.current;
-    const el = nodeId ? root?.querySelector(`[data-node-id="${CSS.escape(nodeId)}"]`) : null;
-    if (!root || !el) {
-      setBox(null);
-      return;
-    }
-    const measure = () => {
-      const a = el.getBoundingClientRect();
-      const b = root.getBoundingClientRect();
-      setBox({ top: a.top - b.top, left: a.left - b.left, width: a.width, height: a.height, surfaceWidth: b.width });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(root);
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-    };
-  }, [surface, nodeId, tree]);
-
-  return box;
-}
+const nodeSelector = (id: string | null) => (id ? `[data-node-id="${CSS.escape(id)}"]` : null);
 
 export interface CanvasOverlayProps {
   store: EditorStore;
   surface: RefObject<HTMLElement | null>;
   hoveredId: string | null;
+  inlineEdit: InlineEdit;
+  media: MediaTools;
   onOpenSettings: () => void;
   onAddAt: (target: AddTarget) => void;
 }
@@ -61,15 +33,17 @@ export interface CanvasOverlayProps {
  * Lớp công cụ phủ lên trang đang dựng: thanh nổi của khối đang chọn, tên khối khi rê chuột, dấu + ở mép khối. Nằm NGOÀI cây
  * render nên không thừa hưởng phông/màu của shop. Viền khối không ở đây mà ở `::after` của khung khối (`editor-canvas.tsx`).
  */
-export function CanvasOverlay({ store, surface, hoveredId, onOpenSettings, onAddAt }: CanvasOverlayProps) {
+export function CanvasOverlay({ store, surface, hoveredId, inlineEdit, media, onOpenSettings, onAddAt }: CanvasOverlayProps) {
   const tree = useStore(store, (s) => s.tree);
   const selectedId = useStore(store, (s) => s.selectedId);
   const editable = useStore(store, (s) => s.pageKind) !== PageKind.System;
   const dragging = useIsDragging();
-  const hovered = hoveredId === selectedId ? null : hoveredId;
+  // Đang soạn chữ có định dạng: nhường chỗ phía trên khối cho thanh định dạng.
+  const writing = useStore(inlineEdit.state, (s) => s.open?.target.field.control === 'lexical');
+  const hovered = writing || hoveredId === selectedId ? null : hoveredId;
 
-  const selectedBox = useNodeBox(surface, selectedId, tree);
-  const hoveredBox = useNodeBox(surface, hovered, tree);
+  const selectedBox = useElementBox(surface, nodeSelector(selectedId), tree);
+  const hoveredBox = useElementBox(surface, nodeSelector(hovered), tree);
   const selected = tree && selectedId ? findNode(tree, selectedId) : undefined;
   const over = tree && hovered ? findNode(tree, hovered) : undefined;
 
@@ -93,7 +67,8 @@ export function CanvasOverlay({ store, surface, hoveredId, onOpenSettings, onAdd
           {editable && <InsertButtons found={over} box={hoveredBox} onAddAt={onAddAt} />}
         </>
       )}
-      {selected && selectedBox && (
+      <InlineEditors store={store} inlineEdit={inlineEdit} surface={surface} media={media} />
+      {selected && selectedBox && !writing && (
         <>
           {editable && <InsertButtons found={selected} box={selectedBox} onAddAt={onAddAt} />}
           <SelectionBar
@@ -102,6 +77,8 @@ export function CanvasOverlay({ store, surface, hoveredId, onOpenSettings, onAdd
             nodeId={selected.node.id}
             box={selectedBox}
             editable={editable}
+            inlineEdit={inlineEdit}
+            media={media}
             onOpenSettings={onOpenSettings}
           />
         </>
@@ -112,7 +89,7 @@ export function CanvasOverlay({ store, surface, hoveredId, onOpenSettings, onAdd
 
 type Found = NonNullable<ReturnType<typeof findNode>>;
 
-function InsertButtons({ found, box, onAddAt }: { found: Found; box: Box; onAddAt: (target: AddTarget) => void }) {
+function InsertButtons({ found, box, onAddAt }: { found: Found; box: ElementBox; onAddAt: (target: AddTarget) => void }) {
   const name = blockLabel(found.node.type).block;
   const center = box.left + box.width / 2;
   return (
@@ -145,12 +122,16 @@ function SelectionBar({
   nodeId,
   box,
   editable,
+  inlineEdit,
+  media,
   onOpenSettings,
 }: {
   store: EditorStore;
   nodeId: string;
-  box: Box;
+  box: ElementBox;
   editable: boolean;
+  inlineEdit: InlineEdit;
+  media: MediaTools;
   onOpenSettings: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -159,6 +140,12 @@ function SelectionBar({
   if (!tree || !found) return null;
 
   const { block, variant } = blockLabel(found.node.type, found.node.variant);
+  const { type, variant: variantKey } = found.node;
+  const used = usedProps(type, variantKey);
+  const pageKind = store.getState().pageKind;
+  const images = propFields(type).filter(
+    (f) => f.control === 'media-picker' && (used?.has(f.name) ?? true) && isPropEditable(type, f.name, pageKind),
+  );
   const up = siblingMove(tree, nodeId, 'up');
   const down = siblingMove(tree, nodeId, 'down');
   const run = (op: unknown) => {
@@ -203,6 +190,15 @@ function SelectionBar({
               </BarButton>
             </div>
           )}
+          {images.map((field) => (
+            <ImageButton
+              key={field.name}
+              store={store}
+              inlineEdit={inlineEdit}
+              media={media}
+              target={{ nodeId, spot: field.name, path: [field.name], field }}
+            />
+          ))}
           <button
             type="button"
             onClick={onOpenSettings}

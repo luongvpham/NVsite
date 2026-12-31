@@ -154,7 +154,7 @@ import { RenderContextProvider } from '../context';
 import { ${camel}Fixtures } from './${kebab}.fixtures';
 import ${variant} from './${variant}';
 
-const HINT = \`\${manifest.label} — thêm nội dung ở bảng bên phải\`;
+const HINT = \`\${manifest.label} — bấm Cài đặt để thêm nội dung\`;
 
 const renderWith = (props: ${type}Props, editing = false, inlineEdit = false) =>
   render(

@@ -12,7 +12,7 @@ const VARIANTS: [string, ComponentType<CtaBandProps>][] = [
   ['CtaBand02', CtaBand02],
 ];
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 const resolveUrl: RenderContextValue['resolveUrl'] = (link) => (link.kind === 'page' ? `/p/${link.pageId}` : '#x');
 

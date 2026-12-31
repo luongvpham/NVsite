@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
   $isListNode,
@@ -45,6 +46,15 @@ export interface RichTextEditorProps {
   maxLength?: number;
   /** Chỉ đọc (vd. prop không sửa được ở trang System). `fieldset disabled` không khoá được contenteditable nên phải tắt ở đây. */
   disabled?: boolean;
+  /** Sửa ngay trên trang (WEBSITE-016): không viền, chữ theo trang, thanh định dạng đặt ở chỗ khác. Không có ⇒ dạng ô trong Inspector. */
+  inline?: {
+    /** Class của phần tử đang được thay, để chữ trông y như cũ. */
+    contentClassName: string;
+    /** Nơi đặt thanh định dạng — ngoài trang, không thừa hưởng phông/màu của shop. */
+    toolbarContainer: HTMLElement;
+    /** Vùng soạn đã có nội dung — nơi gọi đặt con trỏ. */
+    onReady: (root: HTMLElement) => void;
+  };
 }
 
 const theme = {
@@ -55,6 +65,9 @@ const theme = {
   text: { bold: 'font-bold', italic: 'italic', underline: 'underline', strikethrough: 'line-through' },
   link: 'text-primary underline',
 };
+
+/** Trên trang: thẻ do `PROSE`/khối tự định kiểu, chỉ cần class cho định dạng mà Lexical vẽ bằng `<span>`. */
+const inlineTheme = { text: theme.text };
 
 const BLOCK_LABELS: Record<BlockKind, string> = {
   paragraph: 'Đoạn văn',
@@ -70,8 +83,9 @@ const BLOCK_LABELS: Record<BlockKind, string> = {
  * Control `lexical` của Inspector (07 §7.2). Chỉ mang thứ profile cho phép; mọi thay đổi xuất HTML → `sanitizeRichText` →
  * `onChange` (nơi gọi biến thành op `update`). Tải lười (`React.lazy` ở Inspector) để Lexical không vào bundle `apps/web`.
  */
-export default function RichTextEditor({ value, onChange, profile, label, maxLength, disabled = false }: RichTextEditorProps) {
+export default function RichTextEditor({ value, onChange, profile, label, maxLength, disabled = false, inline }: RichTextEditorProps) {
   const caps = useMemo(() => toolbarCapabilities(profile), [profile]);
+  const isInline = inline !== undefined;
   const lastEmitted = useRef<string>(normalizeEditorHtml(value, profile));
   const [length, setLength] = useState(() => value.length);
 
@@ -80,7 +94,7 @@ export default function RichTextEditor({ value, onChange, profile, label, maxLen
       namespace: 'vsite-richtext',
       editable: !disabled,
       nodes: nodesForProfile(profile),
-      theme,
+      theme: isInline ? inlineTheme : theme,
       onError: (error: Error) => {
         throw error;
       },
@@ -89,29 +103,52 @@ export default function RichTextEditor({ value, onChange, profile, label, maxLen
       },
     }),
     // Giá trị ban đầu chỉ dùng lúc mở; thay đổi sau đó (undo ở cây…) do SyncValuePlugin xử lý.
-    [profile],
+    [profile, isInline],
   );
 
   const over = maxLength !== undefined && length > maxLength;
+  const count = maxLength !== undefined && (
+    <p className={`mt-1 text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`} data-testid="richtext-count">
+      {length}/{maxLength} ký tự
+      {over ? ' — quá dài, thay đổi sẽ không được áp dụng' : ''}
+    </p>
+  );
+  const editable = (
+    <RichTextPlugin
+      contentEditable={
+        <ContentEditable
+          aria-label={label}
+          aria-disabled={disabled || undefined}
+          className={inline ? `${inline.contentClassName} outline-none` : 'min-h-24 px-2 py-1 text-sm outline-none'}
+          data-testid="richtext-editable"
+        />
+      }
+      ErrorBoundary={LexicalErrorBoundary}
+    />
+  );
 
   return (
     <div>
       {/* eslint-disable-next-line @typescript-eslint/no-deprecated -- LexicalComposer còn dùng được ở 0.53 (pin cứng); chuyển sang LexicalExtensionComposer khi nâng major (nợ ghi ở changelog WEBSITE-002 F10). */}
       <LexicalComposer initialConfig={initialConfig}>
-        <div className="mt-1 rounded border border-border">
-          <Toolbar caps={caps} />
-          <RichTextPlugin
-            contentEditable={
-              <ContentEditable
-                aria-label={label}
-                aria-disabled={disabled || undefined}
-                className="min-h-24 px-2 py-1 text-sm outline-none"
-                data-testid="richtext-editable"
-              />
-            }
-            ErrorBoundary={LexicalErrorBoundary}
-          />
-        </div>
+        {inline ? (
+          <>
+            {createPortal(
+              <>
+                <Toolbar caps={caps} />
+                {over && count}
+              </>,
+              inline.toolbarContainer,
+            )}
+            {editable}
+            <ReadyPlugin onReady={inline.onReady} />
+          </>
+        ) : (
+          <div className="mt-1 rounded border border-border">
+            <Toolbar caps={caps} />
+            {editable}
+          </div>
+        )}
         <HistoryPlugin />
         {caps.link && <LinkPlugin validateUrl={isSafeLinkUrl} />}
         {(caps.blocks.includes('ul') || caps.blocks.includes('ol')) && <ListPlugin />}
@@ -128,14 +165,20 @@ export default function RichTextEditor({ value, onChange, profile, label, maxLen
           }}
         />
       </LexicalComposer>
-      {maxLength !== undefined && (
-        <p className={`mt-1 text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`} data-testid="richtext-count">
-          {length}/{maxLength} ký tự
-          {over ? ' — quá dài, thay đổi sẽ không được áp dụng' : ''}
-        </p>
-      )}
+      {!inline && count}
     </div>
   );
+}
+
+/** Báo một lần khi vùng soạn đã nằm trong DOM. */
+function ReadyPlugin({ onReady }: { onReady: (root: HTMLElement) => void }) {
+  const [editor] = useLexicalComposerContext();
+  const latest = useRef(onReady);
+  useEffect(() => {
+    const root = editor.getRootElement();
+    if (root) latest.current(root);
+  }, [editor]);
+  return null;
 }
 
 /** `disabled` đổi sau khi mở (vd. đổi sang trang System) → bật/tắt chế độ sửa của Lexical. */

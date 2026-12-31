@@ -8,6 +8,7 @@ import { treeEnvelopeSchema } from '@vsite/builder-components';
 import { PageKind, createEditorStore, type EditorStore, type TreeEnvelope } from '@vsite/builder-core';
 import { getErrorMessage } from '../../lib/error-messages';
 import type { AddTarget } from '../../lib/add-target';
+import { InlineEdit } from '../../lib/inline-edit/inline-edit';
 import { revealNode } from '../../lib/reveal-node';
 import { useMediaMap } from '../../hooks/use-media-map';
 import { useAutosave } from '../../hooks/use-autosave';
@@ -22,6 +23,7 @@ import { EditorDnd } from './editor-dnd';
 import { EditorPanel, type PanelTab } from './editor-panel';
 import { useEditorPublish } from './editor-publish';
 import { EditorNotice, EditorTopbar, type CanvasSize } from './editor-topbar';
+import type { MediaTools } from './inline-editors';
 import { InspectorPanel } from './inspector-panel';
 import { SitePreview } from './site-preview';
 import { ThemePanel } from './theme-panel';
@@ -124,8 +126,11 @@ function EditorSession({
     return created;
   });
 
+  const [inlineEdit] = useState(() => new InlineEdit(store));
+
   const workingTree = useStore(store, (s) => s.tree);
   const { mediaMap, addAsset } = useMediaMap(shopId, workingTree);
+  const media = useMemo<MediaTools>(() => ({ shopId, mediaMap, onAssetResolved: addAsset }), [shopId, mediaMap, addAsset]);
   const { bindingData, bindingOptions } = useOwnerBindingData(shopId);
   const { chrome, pages } = useSiteChrome(shopId);
   const pageTitle = pages?.find((p) => p.id === pageId)?.title ?? 'Soạn trang';
@@ -183,7 +188,10 @@ function EditorSession({
 
   // Rời trang khi còn thay đổi chưa lên server: cảnh báo (đóng tab/reload qua beforeunload, điều hướng trong app qua dialog).
   // Theme không đi qua autosave nên tính riêng.
-  const hasUnsaved = () => controller.hasUnsavedChanges || theme.dirty;
+  const hasUnsaved = () => {
+    inlineEdit.commit(); // chữ đang gõ dở trên trang cũng là thay đổi chưa lưu
+    return controller.hasUnsavedChanges || theme.dirty;
+  };
   const blocker = useBlocker({
     shouldBlockFn: hasUnsaved,
     enableBeforeUnload: hasUnsaved,
@@ -195,6 +203,7 @@ function EditorSession({
     pageId,
     controller,
     store,
+    inlineEdit,
     themeDirty,
     autosaveStatus: autosave.status,
     onSelectBlock: goToBlock,
@@ -220,7 +229,7 @@ function EditorSession({
         themeOpen={panel === 'theme'}
         themeDirty={themeDirty}
         onToggleTheme={() => { requestPanel(panel === 'theme' ? null : 'theme'); }}
-        onPreview={() => { setPreviewOpen(true); }}
+        onPreview={() => { inlineEdit.commit(); setPreviewOpen(true); }}
         onAddBlock={canAdd ? () => { setLibrary((open) => (open ? null : { target: null })); } : undefined}
         addOpen={library !== null}
       >
@@ -246,9 +255,9 @@ function EditorSession({
             <BlockLibrary store={store} target={library.target} onClose={closeLibrary} onAdded={onBlockAdded} />
           )}
           <EditorCanvas
-            shopId={shopId}
             store={store}
-            mediaMap={mediaMap}
+            inlineEdit={inlineEdit}
+            media={media}
             bindingData={bindingData}
             invalidNodeIds={invalidNodeIds}
             chrome={chrome}
@@ -261,10 +270,8 @@ function EditorSession({
               {panel === 'props' ? (
                 <InspectorPanel
                   store={store}
-                  shopId={shopId}
-                  mediaMap={mediaMap}
+                  media={media}
                   bindingOptions={bindingOptions}
-                  onAssetResolved={addAsset}
                   nodeErrors={nodeErrors}
                 />
               ) : (
@@ -278,11 +285,13 @@ function EditorSession({
   );
 }
 
-/** Đang gõ trong ô nhập → phím tắt của editor phải nhường cho trình duyệt (undo chữ, xoá chữ…). */
+/** Đang gõ trong ô nhập, hoặc đang ở trong một khung nổi → phím tắt của editor phải nhường (undo chữ, xoá chữ…). */
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    (target.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+      target.closest('[role="dialog"]') !== null)
   );
 }
 

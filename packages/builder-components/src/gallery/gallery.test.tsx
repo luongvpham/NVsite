@@ -12,7 +12,7 @@ const VARIANTS: [string, ComponentType<GalleryProps>][] = [
   ['Gallery02', Gallery02],
 ];
 
-const HINT = `${manifest.label} — thêm nội dung ở bảng bên phải`;
+const HINT = `${manifest.label} — bấm Cài đặt để thêm nội dung`;
 
 function renderWith(Component: ComponentType<GalleryProps>, props: GalleryProps, ctx: Partial<RenderContextValue> = {}) {
   return render(

@@ -71,7 +71,8 @@ function FaqEntry({ item, index }: { item: FaqItem; index: number }) {
   const safeAnswer = item.answer ? sanitizeRichText(item.answer, 'basic').trim() : '';
 
   return (
-    <details className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
+    // Sửa trên trang (#136): luôn mở để thấy và bấm được câu trả lời; tắt ⇒ `undefined`, HTML không đổi.
+    <details open={inline || undefined} className="border px-4 py-3" style={{ borderColor: colorVar('border'), borderRadius: radiusVar }}>
       <summary className="cursor-pointer font-semibold" style={{ fontFamily: headingFontVar }}>
         {hasQuestion(item) ? (
           <EditableText path={`${path}.question`} value={item.question} />

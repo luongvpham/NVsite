@@ -16,16 +16,18 @@ import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useStore } from 'zustand';
 import { Button, cn } from '@vsite/ui';
-import { opRules, type MediaRef, type ServiceBindingData } from '@vsite/builder-components';
+import { opRules, type ServiceBindingData } from '@vsite/builder-components';
 import { RenderContextProvider, RenderTree, SiteLayout, type DecorateNode, type PageRoot } from '@vsite/builder-renderer';
 import { PageKind, ROOT_ID, type EditorStore, type TreeEnvelope, type TreeNode } from '@vsite/builder-core';
 import { themeStyle } from '@vsite/theme-engine';
 import type { SiteChrome } from '../../hooks/use-site-chrome';
 import type { AddTarget } from '../../lib/add-target';
 import { blockLabel } from '../../lib/block-label';
+import type { InlineEdit } from '../../lib/inline-edit/inline-edit';
 import { CanvasOverlay } from './canvas-overlay';
 import { DropSlotZone, useDraggedNodeId, useIsDragging } from './editor-dnd';
 import type { CanvasSize } from './editor-topbar';
+import type { MediaTools } from './inline-editors';
 
 interface NodePosition {
   parentId: string;
@@ -60,9 +62,10 @@ function indexPositions(tree: TreeEnvelope): Map<string, NodePosition> {
 }
 
 export interface EditorCanvasProps {
-  shopId: string;
   store: EditorStore;
-  mediaMap: Readonly<Record<string, MediaRef>>;
+  inlineEdit: InlineEdit;
+  /** Shop, ảnh đã tra và chỗ báo ảnh vừa chọn — cho cả trang lẫn ô chọn ảnh ngay trên trang. */
+  media: MediaTools;
   /** Dữ liệu dịch vụ bind (Owner: gồm Draft) — khối dịch vụ tự resolve; rỗng thì hiện khung gợi ý. */
   bindingData?: ServiceBindingData;
   /** Node mà BE báo lỗi (422) — viền đỏ. */
@@ -79,9 +82,9 @@ export interface EditorCanvasProps {
  * (`themeDraft`) áp qua biến CSS ở khung ngoài nên đổi là thấy ngay (Flow 6). Chưa nạp theme → mặc định.
  */
 export function EditorCanvas({
-  shopId,
   store,
-  mediaMap,
+  inlineEdit,
+  media,
   bindingData,
   invalidNodeIds,
   chrome,
@@ -106,6 +109,7 @@ export function EditorCanvas({
       return (
         <CanvasNode
           store={store}
+          inlineEdit={inlineEdit}
           nodeId={node.id}
           nodeType={node.type}
           position={position}
@@ -118,7 +122,7 @@ export function EditorCanvas({
         </CanvasNode>
       );
     },
-    [positions, selectedId, store, structureEditable, dragging, draggedId, invalidNodeIds],
+    [positions, selectedId, store, inlineEdit, structureEditable, dragging, draggedId, invalidNodeIds],
   );
 
   if (!tree) return null;
@@ -136,7 +140,7 @@ export function EditorCanvas({
           }
         />
       ) : (
-        <RenderContextProvider value={{ mediaMap, bindingData, editing: true }}>
+        <RenderContextProvider value={{ mediaMap: media.mediaMap, bindingData, editing: true, inlineEdit: true }}>
           <RenderTree tree={tree as unknown as PageRoot} decorateNode={decorateNode} />
         </RenderContextProvider>
       )}
@@ -147,7 +151,7 @@ export function EditorCanvas({
   );
 
   return (
-    <CanvasSurface shopId={shopId} store={store} size={size} onOpenSettings={onOpenSettings} onAddAt={onAddAt}>
+    <CanvasSurface store={store} inlineEdit={inlineEdit} media={media} size={size} onOpenSettings={onOpenSettings} onAddAt={onAddAt}>
       <div data-testid="editor-canvas" style={themeStyle(themeDraft)} className="isolate min-h-full">
         {chrome ? <SiteLayout {...chrome}>{content}</SiteLayout> : content}
       </div>
@@ -169,13 +173,14 @@ function chromePartOf(target: EventTarget): ChromePart | null {
  * `children` (cả trang) giữ nguyên phần tử nên React bỏ qua.
  */
 function CanvasSurface({
-  shopId,
   store,
+  inlineEdit,
+  media,
   size,
   onOpenSettings,
   onAddAt,
   children,
-}: PropsWithChildren<Pick<EditorCanvasProps, 'shopId' | 'store' | 'size' | 'onOpenSettings' | 'onAddAt'>>) {
+}: PropsWithChildren<Pick<EditorCanvasProps, 'store' | 'inlineEdit' | 'media' | 'size' | 'onOpenSettings' | 'onAddAt'>>) {
   const surface = useRef<HTMLDivElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [chromeHint, setChromeHint] = useState<ChromePart | null>(null);
@@ -194,6 +199,7 @@ function CanvasSurface({
     // Link và menu của khung chỉ để xem: không điều hướng, không bung menu.
     e.preventDefault();
     e.stopPropagation();
+    inlineEdit.commit();
     store.getState().select(null);
   };
 
@@ -201,6 +207,7 @@ function CanvasSurface({
     <div
       className="min-w-0 flex-1 overflow-auto bg-canvas"
       onClick={() => {
+        inlineEdit.commit();
         store.getState().select(null);
       }}
       onMouseLeave={() => {
@@ -215,6 +222,7 @@ function CanvasSurface({
       <div
         ref={surface}
         data-testid="canvas-surface"
+        data-canvas-surface=""
         data-size={size}
         onMouseOver={onMouseOver}
         className={cn(
@@ -223,11 +231,13 @@ function CanvasSurface({
         )}
       >
         <div onClickCapture={onClickCapture}>{children}</div>
-        {chromeHint && <ChromeHint shopId={shopId} part={chromeHint} />}
+        {chromeHint && <ChromeHint shopId={media.shopId} part={chromeHint} />}
         <CanvasOverlay
           store={store}
           surface={surface}
           hoveredId={hoveredId}
+          inlineEdit={inlineEdit}
+          media={media}
           onOpenSettings={onOpenSettings}
           onAddAt={onAddAt}
         />
@@ -292,6 +302,7 @@ const FRAME = 'relative after:pointer-events-none after:absolute after:inset-0 a
 
 function CanvasNode({
   store,
+  inlineEdit,
   nodeId,
   nodeType,
   position,
@@ -302,6 +313,7 @@ function CanvasNode({
   children,
 }: PropsWithChildren<{
   store: EditorStore;
+  inlineEdit: InlineEdit;
   nodeId: string;
   nodeType: string;
   position: NodePosition;
@@ -350,6 +362,8 @@ function CanvasNode({
           e.preventDefault();
           e.stopPropagation();
           select();
+          // Một cú bấm vừa chọn khối vừa mở chỗ sửa (chữ, icon, ảnh, nút) dưới con trỏ.
+          if (e.target instanceof Element) inlineEdit.activate(e.target, { x: e.clientX, y: e.clientY });
         }}
         onKeyDown={(e: KeyboardEvent) => {
           if (e.target !== e.currentTarget) return;

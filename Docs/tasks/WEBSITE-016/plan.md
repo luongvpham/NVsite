@@ -1,6 +1,6 @@
 # WEBSITE-016 — Khung Portal mới và sửa trực tiếp trên trang đang dựng
 
-> **Đã chốt 2026-12-31 — S1 xong code, chờ cổng mắt; S2, S3 chưa làm** (người duyệt yêu cầu, Q1–Q3, D1–D3, thứ tự 3 session, bấm một lần để sửa)
+> **Đã chốt 2026-12-31 — S1 đạt cổng mắt; S2, S3 xong code, chờ người xem** (người duyệt yêu cầu, Q1–Q3, D1–D3, thứ tự 3 session, bấm một lần để sửa)
 >
 > **Lane C.** Màn hình lớn, chạm Portal + `packages/ui` + 14 khối ở `builder-components`. **Không** chạm BE, contract API hay
 > Component Registry ⇒ không có Gate 1. Cổng: cổng mắt cuối mỗi session → Gate 2. Tuần tự S1 → S2 → S3.
@@ -200,38 +200,38 @@ Bắt đầu **sau khi WEBSITE-013 merge**: nhánh đó đang sửa fixtures, m�
 ### T5: Editor toàn màn hình
 Tách `editor-shell.tsx` (529 dòng): `editor-topbar.tsx`, `editor-panel.tsx` (hai tab), `inspector-panel.tsx`. Bỏ dải "Soạn trang" ở route; khung dùng
 `h-dvh` (P1). Trạng thái đóng/mở là `useState` trong phiên, không lưu lại.
-- [ ] Test trước: `-editor-layout.test.tsx` — mở trang thì cả hai bảng đóng; "Cài đặt" mở tab Thuộc tính, "Giao diện" mở tab màu; đóng bảng
+- [x] Test trước: `-editor-layout.test.tsx` — mở trang thì cả hai bảng đóng; "Cài đặt" mở tab Thuộc tính, "Giao diện" mở tab màu; đóng bảng
       khi theme chưa lưu vẫn nhắc như khi đổi tab; dưới 1024px hiện lời báo và **không** GET draft
-- [ ] Lỗi phải tự hiện dù bảng đang đóng: bấm "Chọn khối" ở lỗi xuất bản, hoặc bấm lỗi 422 ở `ValidationBanner` → chọn khối và mở bảng
-- [ ] Thêm hàm `openPanel()` vào `src/test/editor-helpers.ts`, dùng ở các test editor đang coi bảng luôn mở. Không nới lỏng ca nào
-- [ ] Nút khổ máy tính/điện thoại: bó khung trang còn 390px (xem R7)
-- [ ] Commit `feat(portal): editor toàn màn hình, bảng thuộc tính mở khi cần (WEBSITE-016)`
+- [x] Lỗi phải tự hiện dù bảng đang đóng: bấm "Chọn khối" ở lỗi xuất bản, hoặc bấm lỗi 422 ở `ValidationBanner` → chọn khối và mở bảng
+- [x] Thêm hàm `openPanel()` vào `src/test/editor-helpers.ts`, dùng ở các test editor đang coi bảng luôn mở. Không nới lỏng ca nào
+- [x] Nút khổ máy tính/điện thoại: bó khung trang còn 390px (xem R7)
+- [x] Commit `feat(portal): editor toàn màn hình, bảng thuộc tính mở khi cần (WEBSITE-016)`
 
 ### T6: Ảnh xem trước (#137)
 `apps/lab/scripts/shoot-previews.mjs` (dùng lại phần dựng server và chờ ảnh của `shoot.mjs`): fixture `default`, theme `a`, khung 1440 → WebP rộng 480px, cắt cao
 tối đa 360px, ghi `packages/builder-components/previews/{variant.preview}`. Lệnh gốc: `pnpm lab:previews [--only Hero]`.
-- [ ] Test trước: `packages/builder-components/tests/previews.test.ts` — mọi `variant.preview` có file, ≤ 40 KB, không có file thừa
-- [ ] `scripts/new-block.ts` in thêm bước "chụp ảnh xem trước"; `packages/builder-components/CLAUDE.md` mục 14 ghi lệnh
-- [ ] Mở cả 23 ảnh ra xem: đọc được khối là gì ở cỡ nhỏ
-- [ ] Commit `feat(builder): ảnh xem trước cho mọi kiểu khối (WEBSITE-016, #137)`
+- [x] Test trước: `packages/builder-components/tests/previews.test.ts` — mọi `variant.preview` có file, ≤ 40 KB, không có file thừa
+- [x] `scripts/new-block.ts` in thêm bước "chụp ảnh xem trước"; `packages/builder-components/CLAUDE.md` mục 14 ghi lệnh
+- [x] Mở cả 23 ảnh ra xem: đọc được khối là gì ở cỡ nhỏ
+- [x] Commit `feat(builder): ảnh xem trước cho mọi kiểu khối (WEBSITE-016, #137)`
 
 ### T7: Thư viện trượt ra
 `component-palette.tsx` → ngăn trượt đè lên trang. Vị trí chèn: `AddTarget` tường minh khi mở từ dấu +, không có thì `resolveAddTarget` như cũ.
 Ảnh nạp bằng `import.meta.glob(…/previews/**/*.webp, { query: '?url' })` ở `apps/portal/src/lib/block-previews.ts`.
-- [ ] Test trước: mở/đóng (nút, Escape, bấm ra ngoài); rê chuột **và** focus bàn phím đều hiện ảnh + mô tả; mở từ dấu + giữa khối 1 và 2 → khối vào vị trí 1,
+- [x] Test trước: mở/đóng (nút, Escape, bấm ra ngoài); rê chuột **và** focus bàn phím đều hiện ảnh + mô tả; mở từ dấu + giữa khối 1 và 2 → khối vào vị trí 1,
       kể cả khi đang chọn khối khác; thêm xong thì đóng và khối mới được chọn; dấu + trong Section chèn vào Section
-- [ ] Các ca ở `-editor-structure.test.tsx` vẫn đủ: khối bị chặn kèm lý do, trang hệ thống không có thư viện và không có dấu +
-- [ ] Bắt đầu kéo → ngăn thu lại nhưng phần tử đang kéo không bị gỡ khỏi DOM (gỡ là dnd-kit huỷ kéo)
-- [ ] Commit `feat(portal): thư viện khối trượt ra, ảnh khi rê chuột, chèn đúng chỗ (WEBSITE-016)`
+- [x] Các ca ở `-editor-structure.test.tsx` vẫn đủ: khối bị chặn kèm lý do, trang hệ thống không có thư viện và không có dấu +
+- [x] Bắt đầu kéo → ngăn thu lại nhưng phần tử đang kéo không bị gỡ khỏi DOM (gỡ là dnd-kit huỷ kéo)
+- [x] Commit `feat(portal): thư viện khối trượt ra, ảnh khi rê chuột, chèn đúng chỗ (WEBSITE-016)`
 
 ### T8: Khung chọn + header/footer
 `apps/portal/src/components/website/canvas-overlay.tsx`: lớp phủ **ngoài** cây render, đo vị trí theo `data-node-id` (ResizeObserver + cuộn), để thanh nổi không thừa hưởng phông
 và màu của shop. Kéo chỉ từ tay cầm (P6). `apps/portal/src/hooks/use-site-chrome.ts` rút từ `site-preview.tsx:71` và dùng chung cho hai nơi.
-- [ ] Test trước: thanh nổi hiện đúng tên khối theo nhãn manifest; Lên/Xuống/Xoá chạy đúng op; nút "Chọn khối ngoài" chọn Section cha (R6); kéo trên thân khối
+- [x] Test trước: thanh nổi hiện đúng tên khối theo nhãn manifest; Lên/Xuống/Xoá chạy đúng op; nút "Chọn khối ngoài" chọn Section cha (R6); kéo trên thân khối
       không bắt đầu kéo; trang hệ thống chỉ có Cài đặt
-- [ ] Header/footer: hiện tên shop và menu; bấm vào hiện lời dẫn, không điều hướng; API menu lỗi → vẫn sửa được nội dung; không có `data-node-id`
+- [x] Header/footer: hiện tên shop và menu; bấm vào hiện lời dẫn, không điều hướng; API menu lỗi → vẫn sửa được nội dung; không có `data-node-id`
       nên không chọn, không xoá được
-- [ ] Commit `feat(portal): khung chọn, thanh nổi, header/footer quanh trang (WEBSITE-016)`
+- [x] Commit `feat(portal): khung chọn, thanh nổi, header/footer quanh trang (WEBSITE-016)`
 - [ ] 🧑 **Cổng mắt S2**
 
 ## 10. Session S3: Sửa tại chỗ
@@ -243,38 +243,38 @@ và màu của shop. Kéo chỉ từ tay cầm (P6). `apps/portal/src/hooks/use-
 - `RichText`, `Media`, `Button`/`ButtonGroup` nhận thêm `edit?: string`. `ButtonGroup` lấy đường dẫn trước khi lọc nút trống.
 - Khối có danh sách: đổi `visible` thành cặp `{ item, index }` với `index` là vị trí gốc (P5): Gallery, LogoStrip, FeatureGrid, Stats, Steps, Faq, Testimonials.
 - Ô trống: tiêu đề và ảnh dùng chỗ giữ sẵn mà khối đã vẽ; Hero thiếu tiêu đề và FeatureGrid01 thiếu icon vẽ thêm **chỉ khi** `inlineEdit`. Ảnh thẻ của FeatureGrid02/03 thêm từ Cài đặt.
-- [ ] Test trước: `packages/builder-components/src/inline-edit.node.test.tsx`
+- [x] Test trước: `packages/builder-components/src/inline-edit.node.test.tsx`
   - mọi key `registryMap` × fixture `default`: tập `data-vs-edit` = tập prop text/richText/image/icon/nút trong `usesProps` của manifest có giá trị. Ngoại lệ nằm trong một
     danh sách có lý do (vd. `alt`, tên logo khi đã có ảnh)
   - cờ tắt → không có `data-vs-edit` và HTML trùng từng ký tự với trước T9 (chụp snapshot **trước** khi sửa)
   - Gallery `[ảnh, trống, ảnh]` → `items.0.image`, `items.2.image` (R4)
-- [ ] Snapshot SSR ở `builder-renderer` không đổi
-- [ ] `packages/builder-components/CLAUDE.md`: thêm luật "khối mới phải khai chỗ sửa", ghi test đang giữ
-- [ ] Commit `feat(builder): khối khai chỗ sửa trực tiếp (WEBSITE-016, #136)`
+- [x] Snapshot SSR ở `builder-renderer` không đổi
+- [x] `packages/builder-components/CLAUDE.md`: thêm luật "khối mới phải khai chỗ sửa", ghi test đang giữ
+- [x] Commit `feat(builder): khối khai chỗ sửa trực tiếp (WEBSITE-016, #136)`
 
 ### T10: Sửa chữ thường
 `apps/portal/src/lib/inline-edit/edit-target.ts` (thuần: phần tử → `{ nodeId, path, field }` theo `propertyPanel`; prop không sửa được ở trang hệ thống → không có đích) và `text-session.ts`
 (bật `contenteditable` trên chính phần tử, chốt bằng **một** `dispatch`, huỷ thì trả chữ cũ). Không gửi op khi đang gõ: React vẽ lại giữa chừng sẽ làm nhảy con trỏ.
-- [ ] Test trước: Enter và bấm ra ngoài → một op, một bước hoàn tác; Esc → không op; không đổi chữ → không op; Enter lúc `isComposing` không chốt (R1); dán HTML chỉ còn
+- [x] Test trước: Enter và bấm ra ngoài → một op, một bước hoàn tác; Esc → không op; không đổi chữ → không op; Enter lúc `isComposing` không chốt (R1); dán HTML chỉ còn
       chữ, xuống dòng thành dấu cách (R5); quá `maxLength` thì cắt lúc dán, chặn lúc gõ; ô `multiline` cho Shift+Enter; Delete và Ctrl+Z khi đang gõ không chạm cây (R3)
-- [ ] R2: `commitActiveEdit()` gọi trước Xuất bản, Xem trước, và trong `hasUnsaved` của `useBlocker` — test cả ba
-- [ ] FAQ: khi `inlineEdit`, khối đang chọn mở hết câu trả lời; phím cách trong câu hỏi gõ ra dấu cách, không đóng mở (P3)
-- [ ] Op bị Engine từ chối → trả chữ cũ, hiện lý do cạnh ô
-- [ ] Commit `feat(portal): sửa chữ ngay trên trang (WEBSITE-016)`
+- [x] R2: `commitActiveEdit()` gọi trước Xuất bản, Xem trước, và trong `hasUnsaved` của `useBlocker` — test cả ba
+- [x] FAQ: khi `inlineEdit`, khối đang chọn mở hết câu trả lời; phím cách trong câu hỏi gõ ra dấu cách, không đóng mở (P3)
+- [x] Op bị Engine từ chối → trả chữ cũ, hiện lý do cạnh ô
+- [x] Commit `feat(portal): sửa chữ ngay trên trang (WEBSITE-016)`
 
 ### T11: Sửa chữ có định dạng
 `RichTextEditor` thêm `appearance: 'panel' | 'inline'` (inline: không viền, thừa hưởng phông, thanh định dạng nổi). `Inspector.tsx` export bản `lazy` đang có để Portal dùng chung.
 Portal đặt trình soạn đè đúng chỗ phần tử gốc và gửi op khi gõ như Inspector hiện nay, nên khối cao lên theo chữ; các bước hoàn tác gộp theo nhịp 2 giây sẵn có.
-- [ ] Test trước: chỉ có nút định dạng mà `profile` cho phép; xoá hết chữ → trình soạn không biến mất giữa chừng; bấm ra ngoài thì đóng; Esc đóng và **giữ** phần đã gõ
-- [ ] `tests/lexical-isolation.test.ts` xanh; `pnpm --filter @vsite/web build` rồi tìm "lexical" trong output → không có
-- [ ] Commit `feat(portal): sửa chữ có định dạng ngay trên trang (WEBSITE-016)`
+- [x] Test trước: chỉ có nút định dạng mà `profile` cho phép; xoá hết chữ → trình soạn không biến mất giữa chừng; bấm ra ngoài thì đóng; Esc đóng và **giữ** phần đã gõ
+- [x] `tests/lexical-isolation.test.ts` xanh; `pnpm --filter @vsite/web build` rồi tìm "lexical" trong output → không có
+- [x] Commit `feat(portal): sửa chữ có định dạng ngay trên trang (WEBSITE-016)`
 
 ### T12: Icon, ảnh, nút
 Một khung nổi, nội dung theo `field.kind`: `IconPicker`, `ImagePickerControl` (dùng nguyên, kể cả cắt theo preset và bản sao #71), form chữ + đường dẫn cho nút.
-- [ ] Test trước: đổi icon, đổi ảnh thẻ thứ 3 → đúng `path`; Gallery có ảnh trống ở giữa → đúng ảnh (R4); "Đổi ảnh nền" có ở Hero01 và CtaBand02, không có ở Hero02;
+- [x] Test trước: đổi icon, đổi ảnh thẻ thứ 3 → đúng `path`; Gallery có ảnh trống ở giữa → đúng ảnh (R4); "Đổi ảnh nền" có ở Hero01 và CtaBand02, không có ở Hero02;
       đường dẫn không an toàn bị từ chối kèm lý do; bấm nút trên trang không điều hướng; mở dialog tải ảnh từ khung nổi → khung không tự đóng
-- [ ] ServiceGrid, ServiceHighlight: bấm tên hoặc giá → lời dẫn sang màn Dịch vụ (P7); tiêu đề khối vẫn sửa được
-- [ ] Commit `feat(portal): thay icon, ảnh, nút ngay trên trang (WEBSITE-016)`
+- [x] ServiceGrid, ServiceHighlight: bấm tên hoặc giá → lời dẫn sang màn Dịch vụ (P7); tiêu đề khối vẫn sửa được
+- [x] Commit `feat(portal): thay icon, ảnh, nút ngay trên trang (WEBSITE-016)`
 
 ### T13: Đóng task (trước Gate 2)
 - [ ] Nghiệm thu trên app thật với BE, tắt MSW: Flow 1–4 ở 1366 và 1920, khung ở 375. Người thử **gõ tiếng Việt bằng Unikey/Telex** (máy không giả lập đủ)

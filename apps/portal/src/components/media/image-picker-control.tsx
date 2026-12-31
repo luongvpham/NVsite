@@ -77,7 +77,7 @@ export function ImagePickerControl({
 
       <input
         className="w-full rounded border border-border px-2 py-1 text-xs"
-        placeholder="Alt text (tuỳ chọn)"
+        placeholder="Mô tả ảnh (tuỳ chọn)"
         value={value.alt ?? ''}
         onChange={(e) => {
           onChange({ ...value, alt: e.target.value });

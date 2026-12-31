@@ -29,6 +29,9 @@ if (typeof window.PointerEvent === 'undefined') {
   window.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
 }
 
+// jsdom không đo được vùng chọn — Lexical đo con trỏ để cuộn tới chỗ đang gõ (sửa chữ ngay trên trang, WEBSITE-016).
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' });
 });

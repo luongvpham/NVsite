@@ -5,7 +5,9 @@ import { FLOATING_PANEL } from '../lib/floating';
 
 export interface PopoverProps {
   /** Phần tử mở popover (phải nhận được `ref` + props, vd. `<Button>`). */
-  trigger: ReactElement;
+  trigger?: ReactElement;
+  /** Thay cho `trigger`: chỉ là chỗ neo, nơi gọi tự mở bằng `open`. */
+  anchor?: ReactElement;
   children: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -19,6 +21,7 @@ export interface PopoverProps {
 /** Khung nổi neo vào một nút. Escape hoặc bấm ra ngoài thì đóng; nằm trong Dialog thì chỉ popover đóng. */
 export function Popover({
   trigger,
+  anchor,
   children,
   open,
   onOpenChange,
@@ -29,7 +32,8 @@ export function Popover({
 }: PopoverProps) {
   return (
     <RadixPopover.Root open={open} onOpenChange={onOpenChange}>
-      <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
+      {trigger && <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>}
+      {anchor && <RadixPopover.Anchor asChild>{anchor}</RadixPopover.Anchor>}
       <RadixPopover.Portal>
         <RadixPopover.Content
           side={side}
@@ -37,7 +41,7 @@ export function Popover({
           sideOffset={6}
           collisionPadding={8}
           aria-label={label}
-          className={cn(FLOATING_PANEL, 'p-3', className)}
+          className={cn(FLOATING_PANEL, 'max-h-(--radix-popover-content-available-height) overflow-y-auto p-3', className)}
         >
           {children}
         </RadixPopover.Content>

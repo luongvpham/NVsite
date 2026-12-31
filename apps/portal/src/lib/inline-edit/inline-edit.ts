@@ -1,0 +1,113 @@
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { getAtPath } from '@vsite/builder-components';
+import { findNode, type EditorStore, type PropPathSegment } from '@vsite/builder-core';
+import type { Point } from './caret';
+import { findEditTarget, type EditTarget } from './edit-target';
+import { startTextSession, type TextSession } from './text-session';
+
+export interface OpenEditor {
+  target: EditTarget;
+  /** Chỗ bấm, theo cửa sổ (đặt con trỏ) và theo khung trang (neo khung nổi). */
+  point: Point;
+  at: Point;
+}
+
+export type InlineNotice = { at: Point } & ({ kind: 'service' } | { kind: 'error'; message: string });
+
+interface InlineEditState {
+  /** Trình soạn định dạng hoặc khung nổi đang mở. Chữ thường không ở đây: nó sửa thẳng trên phần tử, không cần vẽ gì. */
+  open: OpenEditor | null;
+  notice: InlineNotice | null;
+}
+
+/** Dữ liệu dịch vụ lấy từ màn Dịch vụ (bind) nên không sửa trên trang. */
+const SERVICE_SELECTOR = '[data-service-id], [data-group-id]';
+
+/**
+ * Sửa trực tiếp trên trang (WEBSITE-016 S3), một phiên editor một đối tượng. Quyết định cú bấm mở gì, và là nơi DUY NHẤT biết
+ * còn chữ chưa ghi vào cây hay không — ai cần cây mới nhất (Xuất bản, Xem trước, rời trang) gọi `commit()` trước.
+ */
+export class InlineEdit {
+  readonly state: StoreApi<InlineEditState> = createStore<InlineEditState>(() => ({ open: null, notice: null }));
+  private readonly editor: EditorStore;
+  private text: TextSession | null = null;
+  /** Trình soạn định dạng đang trống: chưa ghi `''` vì khối bỏ phần tử trống ⇒ trình soạn mất giữa chừng. */
+  private emptied = false;
+
+  constructor(editor: EditorStore) {
+    this.editor = editor;
+  }
+
+  /** Cú bấm trên trang. Chốt phần đang sửa dở trước, rồi mở đúng cách sửa của chỗ vừa bấm. */
+  activate(element: Element, point: Point): void {
+    if (this.text?.element.contains(element)) return;
+    this.commit();
+
+    const { tree, pageKind } = this.editor.getState();
+    const node = element.closest('[data-node-id]');
+    const spot = element.closest('[data-vs-edit]');
+    if (!tree || !node) return;
+    const at = toSurface(element, point);
+    if (!spot || !node.contains(spot)) {
+      if (element.closest(SERVICE_SELECTOR)) this.state.setState({ notice: { kind: 'service', at } });
+      return;
+    }
+
+    const target = findEditTarget(tree, pageKind, spot);
+    if (target === 'locked') {
+      this.state.setState({ notice: { kind: 'error', at, message: 'Phần này cố định ở trang hệ thống, không sửa được.' } });
+    } else if (target?.field.control === 'text' && spot instanceof HTMLElement) {
+      this.editText(spot, target, point, at);
+    } else if (target) {
+      this.state.setState({ open: { target, point, at } });
+    }
+  }
+
+  /** Ghi một giá trị vào cây. Trả lời từ chối của Engine, `null` nếu nhận. */
+  update(target: Pick<EditTarget, 'nodeId'>, path: readonly PropPathSegment[], value: unknown): string | null {
+    const result = this.editor.getState().dispatch({ type: 'update', nodeId: target.nodeId, path, value });
+    return result.ok ? null : result.message;
+  }
+
+  /** Trình soạn định dạng đổi nội dung — ghi ngay, trừ khi vừa xoá hết (đợi tới lúc đóng). */
+  updateRichText(target: EditTarget, html: string): string | null {
+    this.emptied = html === '';
+    return this.emptied ? null : this.update(target, target.path, html);
+  }
+
+  /** Ghi nốt phần đang sửa và đóng mọi thứ. Gọi thừa không sao. */
+  commit(): void {
+    const { open } = this.state.getState();
+    this.state.setState({ open: null, notice: null });
+    this.text?.commit();
+    if (open && this.emptied) this.update(open.target, open.target.path, '');
+    this.emptied = false;
+  }
+
+  private editText(element: HTMLElement, target: EditTarget, point: Point, at: Point): void {
+    this.text = startTextSession(element, {
+      label: target.field.label,
+      multiline: target.field.multiline ?? false,
+      maxLength: target.field.maxLength,
+      point,
+      currentText: () => {
+        const { tree } = this.editor.getState();
+        const value = tree && getAtPath(findNode(tree, target.nodeId)?.node.props, target.path);
+        return typeof value === 'string' ? value : '';
+      },
+      onEnd: () => {
+        this.text = null;
+      },
+      onCommit: (value) => {
+        const message = this.update(target, target.path, value);
+        if (message) this.state.setState({ notice: { kind: 'error', at, message } });
+      },
+    });
+  }
+}
+
+/** Toạ độ cửa sổ → toạ độ trong khung trang (`data-canvas-surface`), để lớp công cụ cuộn theo trang. */
+function toSurface(element: Element, point: Point): Point {
+  const box = element.closest('[data-canvas-surface]')?.getBoundingClientRect();
+  return { x: point.x - (box?.left ?? 0), y: point.y - (box?.top ?? 0) };
+}

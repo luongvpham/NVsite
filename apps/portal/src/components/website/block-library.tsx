@@ -6,6 +6,7 @@ import { Button, HoverCard, cn } from '@vsite/ui';
 import { componentManifests } from '@vsite/builder-components';
 import { collectIds, createNode, validateOperation, type EditorStore, type TreeEnvelope } from '@vsite/builder-core';
 import { resolveAddTarget, type AddTarget } from '../../lib/add-target';
+import { friendlyDescription } from '../../lib/block-label';
 import { blockPreviewUrl } from '../../lib/block-previews';
 import { PROBE_NODE_ID, type DragSource } from '../../lib/drop-operation';
 import { useIsDragging } from './editor-dnd';
@@ -95,7 +96,7 @@ export function BlockLibrary({ store, target, onClose, onAdded }: BlockLibraryPr
                       <VariantCard
                         blockLabel={manifest.label}
                         label={variant.label}
-                        description={friendlyDescription(manifest.variants, variant.description)}
+                        description={friendlyDescription(manifest.type, variant.description)}
                         previewUrl={blockPreviewUrl(variant.preview)}
                         source={{ kind: 'palette', type: manifest.type, variant: variant.key }}
                         blockedReason={check.ok ? null : check.message}
@@ -214,11 +215,6 @@ function VariantCard({
       </div>
     </HoverCard>
   );
-}
-
-/** Mô tả trong manifest viết cho cả AI nên gọi kiểu khác bằng `key` ("chọn FeatureGrid01") ⇒ đổi sang tên người dùng thấy. */
-function friendlyDescription(variants: readonly { key: string; label: string }[], description: string): string {
-  return variants.reduce((text, v) => text.replaceAll(v.key, `“${v.label}”`), description);
 }
 
 /** Ảnh chỉ để nhận mặt khối; tên và mô tả đã có chữ nên `alt` để trống. */

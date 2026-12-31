@@ -21,7 +21,8 @@ export function AutosaveStatus({ state, controller }: { state: AutosaveState; co
     <div role="status" aria-live="polite" data-testid="autosave-status" className="flex items-center gap-2 text-sm">
       <span
         data-status={state.status}
-        className={state.status === 'saved' || state.status === 'saving' ? 'text-muted-foreground' : 'text-destructive'}
+        // `unsaved` chỉ là khoảng chờ trước khi tự lưu — sửa chữ nào cũng qua đây, không phải lỗi.
+        className={['saved', 'saving', 'unsaved'].includes(state.status) ? 'text-muted-foreground' : 'text-destructive'}
       >
         {STATUS_LABEL[state.status]}
       </span>
