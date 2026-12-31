@@ -64,6 +64,9 @@
     **Máy giữ:** `FIXTURES: Record<ComponentType, …>` (thiếu fixture ⇒ lỗi typecheck); test 11–13 tự phủ khối mới;
     `scripts/new-block.test.ts`. Thêm type vào Registry vẫn là đổi contract — người duyệt (Gate 1).
 
+**Ảnh cho fixture và demo:** kho icon màu, nền có mô tả từng ảnh ở [`apps/image_template/INDEX.md`](../../apps/image_template/INDEX.md)
+— đọc để chọn, nhập vào lab theo lệnh trong đó, fixture dùng `imageId: 'template/…'`. Component **không** import hay trỏ thẳng tới thư mục đó.
+
 ## Ranh giới kiến trúc
 
 - `packages/` không import từ `apps/`.
